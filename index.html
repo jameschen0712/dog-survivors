@@ -30,7 +30,7 @@ h1{font:900 clamp(28px,4vw,40px)/1.05 "Noto Sans TC",sans-serif;margin:0;color:v
 .cab{background:linear-gradient(#7a5535,#5a3c24);padding:10px;border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.18)}
 .frame{position:relative;height:min(calc(100svh - 40px),680px);min-height:420px;border-radius:14px;overflow:hidden;background:#5a9a46;outline:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.35)}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,22,14,.62);padding:12px;overflow:auto}
+.ov{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:rgba(8,22,14,.62);padding:12px;overflow:auto}
 .hide{display:none!important}
 .card{background:var(--paper);color:var(--pink);border-radius:18px;padding:clamp(14px,3vw,24px);width:min(560px,100%);box-shadow:0 8px 0 #c99a3a,0 18px 30px rgba(0,0,0,.4);text-align:center}
 .card.wide{width:min(820px,100%)}
@@ -257,7 +257,7 @@ kbd{font:700 13px Fredoka,sans-serif;background:#24452d;border-radius:6px;paddin
       <div class="ov hide" id="raidov" style="z-index:40"><div class="card" id="raidc"></div></div>
       <div id="invbox" class="hide"></div>
       <div class="ov hide" id="lvlup"><div class="card"><h2>升級！選一項強化</h2><p class="note" id="slotInfo" style="text-align:center;margin:-4px 0 6px"></p><div id="choices" class="choices"></div><p class="hint" id="lvHint">也可以按數字鍵選擇</p><button class="btn sm ghost" id="autoOnLv">之後都自動幫我選</button></div></div>
-      <div class="ov hide" id="pause"><div class="card"><h2>暫停中</h2><div class="plist" id="plist"></div><div class="vol"><span>音樂</span><input type="range" min="0" max="1" step="0.05" data-vol="m" aria-label="音樂音量"><span>音效</span><input type="range" min="0" max="1" step="0.05" data-vol="s" aria-label="音效音量"></div><button class="btn ghost" id="autoPickBtn"></button><button class="btn ghost" id="miniBtn"></button><p class="note" style="margin:2px 0 6px;font-size:12px">小地圖：<b style="color:#ffb43a">■</b> 寶箱　<b style="color:#e84a5f">∩</b> 磁鐵　<b style="color:#5fe38a">✚</b> 大骨頭（回血）　<b style="color:#fff6b0">★</b> 祭壇　<b style="color:#ffa53a">●</b> 菁英　<b style="color:#c45aff">●</b> 魔王</p><button class="btn ghost" id="lowPowBtn"></button><br><button class="btn" id="resume">繼續</button><button class="btn ghost" id="quit">撤退回城鎮</button></div></div>
+      <div class="ov hide" id="pause"><div class="card"><h2>暫停中</h2><p class="note" id="pcount" style="margin:-4px 0 6px;text-align:center;font-weight:700"></p><div class="plist" id="plist"></div><div class="vol"><span>音樂</span><input type="range" min="0" max="1" step="0.05" data-vol="m" aria-label="音樂音量"><span>音效</span><input type="range" min="0" max="1" step="0.05" data-vol="s" aria-label="音效音量"></div><button class="btn ghost" id="autoPickBtn"></button><button class="btn ghost" id="miniBtn"></button><p class="note" style="margin:2px 0 6px;font-size:12px">小地圖：<b style="color:#ffb43a">■</b> 寶箱　<b style="color:#e84a5f">∩</b> 磁鐵　<b style="color:#5fe38a">✚</b> 大骨頭（回血）　<b style="color:#fff6b0">★</b> 祭壇　<b style="color:#ffa53a">●</b> 菁英　<b style="color:#c45aff">●</b> 魔王</p><button class="btn ghost" id="lowPowBtn"></button><br><button class="btn" id="resume">繼續</button><button class="btn ghost" id="quit">撤退回城鎮</button></div></div>
       <div class="ov hide" id="moveov" style="z-index:40"><div class="card" style="max-width:440px"><h2>🏠 汪汪倖存者搬家了！</h2><p>新網址：<br><b style="font-size:1.05em;white-space:nowrap;user-select:all">wangwang-survivors.pages.dev</b></p><p style="font-size:.92em;opacity:.85">按下面的按鈕，會把這台裝置上的進度一起帶過去。<br>有登入雲端存檔的話，到新網址登入同一個帳號也可以。</p><p><button class="btn" id="moveGo">帶著存檔搬過去</button></p><p><button class="btn ghost" id="moveStay" style="font-size:.85em">先留在舊網址</button></p></div></div>
       <div class="ov hide" id="newsov" style="z-index:25"><div class="card wide" style="text-align:left"><h2 style="text-align:center">最新消息</h2><div class="news"><div class="nlist" id="newsList"></div><div class="nbody" id="newsBody"></div></div><p style="text-align:center"><button class="btn" id="newsClose">關閉</button></p></div></div>
       <div class="ov hide" id="acctov" style="z-index:26"><div class="card"><h2 id="acctT">帳號與雲端存檔</h2><div id="acctB" style="text-align:left"></div><p class="note" id="acctMsg" role="status" aria-live="polite" style="min-height:1.4em;text-align:center"></p><button class="btn ghost" id="acctClose">關閉</button></div></div>
@@ -760,7 +760,7 @@ function shopInfo(s){const pct=v=>(v*100<1?(v*100).toFixed(1):Math.round(v*100))
   <p class="note">額外詞條從這些裡面隨機抽：${Object.values(AFF).map(a=>a[0]).join('、')}，數值隨關卡等級和品質變高（例如傷害詞條在這個等級、${RAR[2].n}品質大約 +${Math.round(AFF.atk[2]*(1+s*.6)*RAR[2].m*.7)}～${Math.round(AFF.atk[2]*(1+s*.6)*RAR[2].m*1.25)}%）。寶箱等級跟著你解鎖到的最高關卡。</p></div>`}
 function rollRar(stage,minR){const w=[60,26,10,3.4,.6].map((v,i)=>v*(1+stage*.35*i));let r=0;const s=w.reduce((a,b)=>a+b);let x=Math.random()*s;for(let i=0;i<5;i++){x-=w[i];if(x<=0){r=i;break}}return Math.max(r,minR||0)}
 function genItem(stage,minR,o){o=o||{};
-  const myLn=JM[SV.job].line,wls=Object.keys(WLINE),wt=o.wt||(FREEW.includes(myLn)?(Math.random()<.5?'nov':wls[Math.floor(Math.random()*wls.length)]):(Math.random()<.75?myLn:wls[Math.floor(Math.random()*wls.length)]));
+  const myLn=JM[SV.job].line,wls=Object.keys(WLINE),wt=o.wt||(FREEW.includes(myLn)?(Math.random()<.5?'nov':wls[Math.floor(Math.random()*wls.length)]):(Math.random()<((typeof G!=='undefined'&&G&&state!=='hub')?.9:.75)?myLn:wls[Math.floor(Math.random()*wls.length)]));
   const rb=(typeof G!=='undefined'&&G&&G.heat&&state!=='hub')?G.heat*.6:0;
   const slot=o.slot||['weapon','armor','acc'][Math.floor(Math.random()*3)],rar=rollRar(stage+rb,minR),RR=RAR[rar];
   const main=slot==='weapon'?Math.round((10+stage*12)*RR.m):slot==='armor'?Math.round((25+stage*40)*RR.m):Math.round((2+stage*1.5)*RR.m);
@@ -1276,7 +1276,7 @@ function newRun(stage,trialJob,o){
   if(!trialJob)showTip('run','怎麼玩',`・<b>移動</b>：WASD／方向鍵，或按住滑鼠讓狗跟著游標走；手機按住畫面拖曳<br>・<b>攻擊</b>：招式會自動瞄準最近的怪物施放<br>・<b>升級</b>：撿寶石累積經驗，升級時從幾個強化裡挑一個<br>・<b>紅色磁鐵</b>：撿到會把畫面上的東西全部吸過來<br>・${mode==='tower'?'每層撐 40 秒後打倒守衛就能上樓':'撐到時間到、打倒魔王就通關'}`)
 }
 /* V0.33 平衡參數（用機器人實測調出來的） */
-const BAL={ehp:1.3,edmg:1.5,bhp:6,skg:.25,xp:1,might:.08};
+const BAL={ehp:1.3,edmg:1.5,bhp:4.5,skg:.25,xp:1,might:.08};
 /* 前期地圖的難度提升打折，新手比較好上手 */
 const BAL_RAMP=[0,.4,.7,1,1,1,1],balK=(k,st)=>1+(BAL[k]-1)*(BAL_RAMP[st]??1);
 /* 各職業打魔王的傷害校正：讓每個職業打同級魔王都差不多 50 秒（V0.33 實測） */
@@ -1284,7 +1284,7 @@ const BOSST={"lknight":1.38,"dknight":1.51,"paladin":0.9,"guard":1.0,"hwiz":2.22
 const xpNeed=l=>Math.floor((3+l*2.5+l*l*.45)*(typeof G!=='undefined'&&G&&!G.coop?balK('xp',G.stage):BAL.xp));
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function pause(){if(G&&G.coop&&!G.coop.ended){if(state==='play'||state==='level')coopAskLeave();return}if(state!=='play')return;state='pause';keys.clear();joy.on=false;
-  $('plist').innerHTML=Object.values(G.wep).map(w=>`<div><b style="background:${w.evo?'#ffd35a':w.s.c}">${w.s.g}</b><span><strong>${w.s.n}${w.evo?'・進化':''}</strong> Lv ${w.l}<small>${skDesc(w.s,w.evo?8:w.l)}${!w.evo&&EVO[w.s.k]?`（Lv5 ＋ ${PD[EVO[w.s.k]].n} 可進化）`:''}</small></span></div>`).join('')+Object.keys(G.pas).map(k=>`<div><b style="background:${PD[k].c}">${PD[k].g}</b><span><strong>${PD[k].n}</strong> Lv ${G.pas[k]}<small>${PD[k].d()}</small></span></div>`).join('');
+  $('pcount').textContent=`招式 ${Object.keys(G.wep).length}/${G.wcap||wepCap(G.job)}　被動 ${Object.values(G.pas).filter(v=>v>0).length}/${PAS_CAP}　遺物 ${Object.keys(G.rel||{}).length}/${REL_MAX}`;$('plist').innerHTML=Object.values(G.wep).map(w=>`<div><b style="background:${w.evo?'#ffd35a':w.s.c}">${w.s.g}</b><span><strong>${w.s.n}${w.evo?'・進化':''}</strong> Lv ${w.l}<small>${skDesc(w.s,w.evo?8:w.l)}${!w.evo&&EVO[w.s.k]?`（Lv5 ＋ ${PD[EVO[w.s.k]].n} 可進化）`:''}</small></span></div>`).join('')+Object.keys(G.pas).map(k=>`<div><b style="background:${PD[k].c}">${PD[k].g}</b><span><strong>${PD[k].n}</strong> Lv ${G.pas[k]}<small>${PD[k].d()}</small></span></div>`).join('')+Object.keys(G.rel||{}).map(k=>`<div><b style="background:#fff1c4;font-size:18px">${RELICS[k].g}</b><span><strong>${RELICS[k].n}</strong> 遺物<small>${RELICS[k].d}</small></span></div>`).join('')+((G.blessed||[]).length?`<div><b style="background:#ffe27a">福</b><span><strong>祭壇效果</strong><small>${G.blessed.join('、')}</small></span></div>`:'');
   $('lowPowBtn').textContent=lowPower()?'省電模式：開（30 FPS，點一下關閉）':'省電模式：關（點一下開啟）';
   $('miniBtn').textContent=SV.minimap!==false?'小地圖：開（點一下關閉）':'小地圖：關（點一下開啟）';
   $('autoPickBtn').textContent=SV.autoPick?'自動選技能：開（點一下關閉）':'自動選技能：關（點一下開啟）';
@@ -2281,8 +2281,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.35.1';
+const VERSION='0.35.2';
 const NEWS=[
+ {v:'0.35.2',d:'11/29',t:'暫停畫面・掉寶・魔王血量',items:[['新增','暫停畫面會列出這局拿到的遺物和祭壇效果，以及招式、被動、遺物各用了幾格'],['調整','打怪掉的武器更常是自己職業能用的'],['調整','魔王血量稍微下修，同級打魔王的時間更剛好'],['修正','暫停時「衝刺」和「音樂」按鈕會蓋在暫停畫面上的問題']]},
  {v:'0.35.1',d:'11/29',t:'戰鬥手感調整',items:[['調整','幼犬見習生開場改帶「骨頭飛鏢」，會自動追蹤敵人，邊跑邊打也打得到；撲咬改成升級時學'],['調整','一般怪物血量下修，擊倒更爽快；越強的怪掉的經驗越多，升級節奏更順'],['調整','開場的怪物數量增加，第一分鐘不會空蕩蕩'],['調整','青青草原的難度回到比較輕鬆的程度，新手更好上手'],['調整','精英小隊事件：精英血量減半，時間改成 45 秒'],['調整','第一次進主城只會跳出一個說明；每日登入獎勵從打完第一局後開始領'],['修正','局內事件的進度條會擋住血條的問題']]},
  {v:'0.35.0',d:'11/29',t:'登入獎勵・本週塔賽季・掉寶演出',items:[['新增','每日登入獎勵：每天進主城可以領一次，連續登入 7 天一輪，第 7 天有 🦴12'],['新增','無限之塔賽季：排行榜新增「本週塔」，每週一重新開始；上週前 3 名 🦴30／20／15，第 4～10 名 🦴8，下次上線自動發放'],['新增','新的每日任務：完成局內事件、一局拿 3 個遺物、達成 100 無傷連殺、撐過詛咒、抓到寶箱怪；每週任務也多了「完成 15 個局內事件」'],['新增','結算畫面會提醒你「差一點」就完成的目標，例如快完成的每日任務、快升級的等級和流派熟練度'],['新增','掉落史詩、傳說裝備時會出現光柱，傳說還有特別演出；招式進化時有慢動作特寫']]},
  {v:'0.34.0',d:'11/29',t:'局內事件・遺物・魔王狂暴',items:[['新增','局內事件：關卡中會隨機發生事件——擊倒挑戰、寶箱怪（會逃跑，快去抓！）、精英小隊、詛咒祭壇（接受詛咒換獎勵）、流星雨，完成就能選一個遺物'],['新增','遺物：16 種會改變打法的本局效果，例如擊倒的怪會爆炸、定時落雷、冰凍周圍、站著不動回血、倒下復活一次，一局最多 6 個'],['新增','魔王狂暴：魔王血量剩一半時會狂暴，攻擊變快、更痛，還會叫出精英手下'],['新增','無傷連殺：不被打到持續擊倒怪物會累積連殺，達到 50、100、200……連殺會獲得金幣獎勵，被打到就中斷']]},
