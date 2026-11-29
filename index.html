@@ -433,7 +433,7 @@ const JOBS=[
 const TM=[1,1.15,1.5,1.95,2.6],TIERN=['見習','一轉','二轉','進階二轉','三轉'],JREQ=[10,30,40,40],JCAP=[10,40,50,50,60];
 const JM={},SKL={};
 /* 職業平衡（V0.24 模擬結果）：太弱的職業招式加傷害，太強的稍微降 */
-const JTUNE={"sage":1.06,"hunter":0.94,"dancer":2.4,"alch":0.94,"assassin":1.33,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.8,"rogue":0.95,"snov2":0.95,"gun2":3.2,"dknight":1.8,"wander":1.16,"bishop":0.55,"genetic":0.62,"guard":0.93,"maestro":1.11,"fist":1.11,"snov4":1.05,"gun4":0.85,"hwiz":0.93,"clown":1.5,"champ":1.22,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.8,"snov":1.56,"gun":2.2,"sword":0.88,"archer":1.6,"aco":2.7};
+const JTUNE={"sage":1.06,"hunter":0.94,"dancer":2.4,"alch":0.94,"assassin":1.33,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.8,"rogue":0.95,"snov2":0.95,"gun2":3.2,"dknight":1.8,"wander":1.16,"bishop":0.55,"genetic":0.62,"guard":0.93,"maestro":1.11,"fist":1.11,"snov4":1.05,"gun4":0.85,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.8,"snov":1.56,"gun":2.2,"sword":0.88,"archer":1.6,"aco":2.7,"savant":1.3};
 for(const r of JOBS){const j={id:r[0],n:r[1],line:r[2],tier:r[3],p:r[4],c:r[5],acc:r[6]};j.sk=r[7].map((s,i)=>{const o={id:r[0]+'_'+i,n:s[0],g:s[1],k:s[2],c:s[3],x:s[4]||{},m:TM[r[3]]*(JTUNE[r[0]]||1),sig:i===0,job:r[0]};SKL[o.id]=o;return o});JM[j.id]=j}
 const kids=id=>JOBS.filter(r=>r[4]===id).map(r=>r[0]);
 function chain(id){const a=[];while(id){a.unshift(id);id=JM[id].p}return a}
@@ -861,7 +861,7 @@ function calcStats(){
   st.lo=Math.min(.95,.72+(stv('dex')-1)*.0015+(JM[SV.job]?JM[SV.job].tier:0)*.035);
   st.exp+=comfortExp()/100;
   if(SV.pet&&PM[SV.pet]){const [k,v]=petBon(SV.pet);applyMod(st,k,v)}
-  st.hp=Math.round(st.hp*(1+st.hpPct));return st;
+  st.hp=Math.round(st.hp*(1+st.hpPct));st.hp=Math.round(st.hp*(JHP[SV.job]||1));return st;
 }
 
 /* ---------- drawing helpers ---------- */
@@ -1280,7 +1280,9 @@ const BAL={ehp:1.3,edmg:1.5,bhp:4.5,skg:.25,xp:1,might:.08};
 /* 前期地圖的難度提升打折，新手比較好上手 */
 const BAL_RAMP=[0,.4,.7,1,1,1,1],balK=(k,st)=>1+(BAL[k]-1)*(BAL_RAMP[st]??1);
 /* 各職業打魔王的傷害校正：讓每個職業打同級魔王都差不多 50 秒（V0.33 實測） */
-const BOSST={"lknight":1.38,"dknight":1.51,"paladin":0.9,"guard":1.0,"hwiz":2.22,"star":1.46,"savant":2.18,"elem":4,"sniper":0.58,"ranger":0.5,"clown":0.85,"maestro":1.48,"diva":0.45,"wander":2.48,"hpriest":1.24,"bishop":1.22,"champ":0.6,"fist":1.06,"wsmith":1.64,"mech":3,"creator":1.22,"genetic":2.14,"across":0.78,"gcross":1.06,"stalker":0.58,"chaser":0.54,"snov3":1.13,"snov4":4,"gun3":0.45,"gun4":0.45};
+const BOSST={"lknight":1.38,"dknight":1.51,"paladin":0.9,"guard":1.0,"hwiz":2.22,"star":1.46,"savant":2.18,"elem":4,"sniper":0.58,"ranger":0.5,"clown":0.85,"maestro":1.48,"diva":0.45,"wander":2.48,"hpriest":1.24,"bishop":1.22,"champ":0.78,"fist":1.06,"wsmith":2.13,"mech":3,"creator":1.22,"genetic":2.14,"across":0.78,"gcross":1.06,"stalker":0.58,"chaser":0.54,"snov3":1.13,"snov4":4,"gun3":0.45,"gun4":0.45};
+/* 各職業生命校正（生存力實測後補強） */
+const JHP={savant:1.25,wsmith:1.2,champ:1.2,hwiz:1.15};
 const xpNeed=l=>Math.floor((3+l*2.5+l*l*.45)*(typeof G!=='undefined'&&G&&!G.coop?balK('xp',G.stage):BAL.xp));
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function pause(){if(G&&G.coop&&!G.coop.ended){if(state==='play'||state==='level')coopAskLeave();return}if(state!=='play')return;state='pause';keys.clear();joy.on=false;
@@ -1351,6 +1353,7 @@ function gainRelic(k){const r=RELICS[k];G.rel=G.rel||{};G.rel[k]=1;if(r.f)r.f(G)
 function refHit(){return Math.max(8,G.ah||0)}
 function burstAt(x,y,R0,dmg,col){fx({k:'ring',x,y,R:R0,c:col,life:.35,max:.35,fill:1});near(x,y,R0+40,t=>{if(!t.dead&&Math.hypot(t.x-x,t.y-y)<R0+t.r)hurt(t,t.boss?dmg*.5:dmg,0,0,0,col,1)})}
 function runKill(e){
+  if(G.coop){if(G.coop.role==='host')tevKill(e);return}
   G.combo=(G.combo||0)+1;G.comboT=2.5;G.comboP=.25;if(G.combo>(G.comboMax||0))G.comboMax=G.combo;
   const MS=[50,100,200,300,500,750,1000,1500,2000];if(MS.includes(G.combo)){const z=Math.round(G.combo*1.5*STAGES[G.stage].rw*G.st.zeny);G.rw.zeny+=z;banner(`🔥 ${G.combo} 無傷連殺！金幣 +${z}`);sfx('lvl');G.comboFlash=1}
   (G.kHist=G.kHist||[]).push(G.t);
@@ -1390,7 +1393,7 @@ function runTick(dt){
   else if(ev.k==='meteor'){ev.mt-=dt;if(ev.mt<=0){ev.mt=.55;const a=R(0,TAU),d=R(0,170);G.Z.push({k:'bz',x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,R:58,life:1.3,max:1.3,dmg:Math.round(22*STAGES[G.stage].dmg*G.mul.dmg),c:'#ff6a2e'})}if(ev.t<=0)return evDone(true,'撐過流星雨了！')}}
 function touchCurse(z){if(!G.ev||G.ev.k!=='curse'||G.ev.stage!==0)return;z.life=0;
   openPick('詛咒祭壇','要接受詛咒嗎？',[{n:'接受詛咒',g:'🔮',bg:'#c9a0ff',bad:1,tag:'有風險',d:'接下來 35 秒，怪物血量和攻擊 ×1.5；撐過去可以選一個遺物'},{n:'算了',g:'🚶',d:'什麼都不會發生'}],o=>{if(o.n==='算了'){G.ev=null;G.evT=R(40,55);return}G.ev.stage=1;G.ev.t=35;G.ev.max=35;G.cur.hp*=1.5;G.mul.dmg*=1.5;banner('🔮 詛咒開始！撐過 35 秒！');G.shake=.3})}
-function drawRunHUD(c){if(!G)return;const ev=G.ev;
+function drawRunHUD(c){if(!G)return;if(G.coop)return drawTeamEv(c);const ev=G.ev;
   if(ev&&!(ev.k==='curse'&&ev.stage===0&&false)){const E=EVENTS[ev.k],x=12,w=Math.min(320,W-x-118),y=104;let lab=`${E.g} ${E.n}`,fr=Math.max(0,ev.t/ev.max);
     if(ev.k==='rush'){lab+=`　${ev.have}/${ev.need}`;fr=Math.min(1,ev.have/ev.need)}else if(ev.k==='squad')lab+=`　${ev.es.filter(e=>e.dead).length}/3`;else if(ev.k==='curse')lab+=ev.stage?'　撐住！':'　去碰祭壇';lab+=`　⏱${Math.ceil(ev.t)}`;
     rr(c,x,y,w,30,15,'rgba(20,14,8,.72)');rr(c,x+4,y+22,(w-8)*fr,4,2,ev.k==='rush'?'#ffd35a':'#ff8a5a');c.font='800 14px "Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(lab,x+w/2,y+12);
@@ -1905,7 +1908,8 @@ function coopSnap(m,ws){const cx=m.p.x,cy=m.p.y,R2=1150*1150,e=[],j=[],b=[],z=[]
   return s}
 function raidObj(){if(G.coop&&G.coop.role==='client')return G.raidObj||{};const o={};const r=G.raid;if(!r)return o;
   if(G.crys)o.cr=[Math.round(G.crys.hp),G.crys.max];if(r.pillars)o.pi=r.pillars.map(q=>[Math.round(q.x),Math.round(q.y),q.R,+q.fill.toFixed(2)]);
-  if(G.coop&&G.coop.mode==='def'){o.wv=r.wave;o.br=r.brk>0?Math.ceil(r.brk):0}return o}
+  if(G.coop&&G.coop.mode==='def'){o.wv=r.wave;o.br=r.brk>0?Math.ceil(r.brk):0}
+  if(G.tev){const v=G.tev;o.ev=[v.k,+v.t.toFixed(1),v.max,v.have|0,v.need|0]}if(G.coop&&G.coop.evb)o.eb=G.coop.evb;return o}
 
 /* ---------- client per-frame ---------- */
 function coopClient(dt){const C=G.coop,p=G.p;if(C.ended)return;
@@ -1983,15 +1987,37 @@ function coopFinish(win,why){const C=G&&G.coop;if(!C||C.ended)return;C.ended=tru
   if(C.role==='host'){const msg={k:'end',win:win?1:0,why:C.why,rw:{bxp:Math.round(G.rw.bxp),jxp:Math.round(G.rw.jxp),zeny:Math.round(G.rw.zeny)},kl:G.kills,t:+G.t.toFixed(1)};for(const m of C.mates)if(!m.ai)C.room.send(m.id,msg,true)}
   else if(C.endMsg&&C.endMsg.rw){const r=C.endMsg.rw;G.rw.bxp=numIn(r.bxp,0,1e8,0);G.rw.jxp=numIn(r.jxp,0,1e8,0);G.rw.zeny=numIn(r.zeny,0,1e8,0);G.kills=numIn(C.endMsg.kl,0,1e6,G.kills)|0}
   const tier=C.tier|0,st=RTIER[tier].stage;
-  C.tok=win?6+tier*4+(C.mode==='boss'?2:0):1;G.rw.bones+=win?4+tier*2:1;
+  if(C.role==='client')C.evb=(G.raidObj||{}).eb|0;
+  C.tok=(win?6+tier*4+(C.mode==='boss'?2:0):1)+2*(C.evb|0);G.rw.bones+=win?4+tier*2:1;
   if(C.role==='client'||C.mode==='def'){const nItems=(win?2:0)+tier;for(let i=0;i<nItems;i++)G.rw.items.push(genItem(st,win&&i===0?2:0))}
   if(win&&C.mode==='boss'&&!G.bossPick)G.bossPick=[genItem(st,2),genItem(st,2),genItem(st,Math.random()<.4?3:2)];
   state='play';show(null);end(!!win);
   setTimeout(()=>{try{C.room.close()}catch(e){}},1500);
 }
 
+
+/* ---------- coop team events (host) ---------- */
+function tevKill(e){(G.kHist=G.kHist||[]).push(G.t);if(G.kHist.length>400)G.kHist.splice(0,200);const ev=G.tev;if(!ev)return;if(ev.k==='rush')ev.have++;else if(ev.k==='squad'&&ev.es.includes(e)){ev.have=ev.es.filter(a=>a.dead).length;if(ev.have>=ev.need)tevDone(true,'精英小隊全滅！')}}
+function teamEvTick(dt){const C=G.coop,r=G.raid;if(!C||C.role!=='host'||C.ended)return;
+  (G.kHist=G.kHist||[]);const ev=G.tev;
+  if(!ev){const busy=G.boss&&!G.boss.dead||(C.mode==='def'&&r.brk>0)||(C.mode==='boss'&&r.bossSp);if(G.tevT===undefined)G.tevT=25;if(busy)return;G.tevT-=dt;if(G.tevT<=0)tevStart();return}
+  ev.t-=dt;
+  if(G.boss&&!G.boss.dead&&ev.k!=='meteor'){if(ev.k==='squad')for(const e of ev.es)if(!e.dead)e.elite=true;G.tev=null;G.tevT=R(40,55);return}
+  if(ev.k==='rush'){if(ev.have>=ev.need)return tevDone(true,'團隊擊倒挑戰成功！');if(ev.t<=0)return tevDone(false,`團隊擊倒挑戰失敗（${ev.have}/${ev.need}）`)}
+  else if(ev.k==='squad'){if(ev.t<=0){for(const e of ev.es)if(!e.dead)e.elite=true;return tevDone(false,'精英小隊沒有全部擊倒')}}
+  else if(ev.k==='meteor'){ev.mt-=dt;if(ev.mt<=0){const ps=coopPlayers();ev.mt=.75/Math.max(1,Math.sqrt(ps.length));if(ps.length){const t=ps[Math.floor(Math.random()*ps.length)],a=R(0,TAU),d=R(0,170);G.Z.push({k:'bz',x:t.x+Math.cos(a)*d,y:t.y+Math.sin(a)*d,R:58,life:1.3,max:1.3,dmg:Math.round(22*STAGES[G.stage].dmg),c:'#ff6a2e'})}}if(ev.t<=0)return tevDone(true,'全隊撐過流星雨了！')}}
+function tevStart(){const C=G.coop,kinds=['rush','squad','meteor'].filter(k=>k!==G.tevLast),k=kinds[Math.floor(Math.random()*kinds.length)],sg=STAGES[G.stage],ps=coopPlayers();G.tevLast=k;
+  if(k==='rush'){const h=G.kHist.filter(t=>t>G.t-20).length/20;const need=Math.max(40,Math.round(h*20*1.3/5)*5);G.tev={k,t:20,max:20,have:0,need};banner(`⚔️ 團隊挑戰：全隊 20 秒內擊倒 ${need} 隻！`)}
+  else if(k==='squad'){const es=[],n=Math.min(5,2+ps.length);for(let i=0;i<n;i++){const t=ps[i%Math.max(1,ps.length)]||G.p,a=R(0,TAU),e=spawnEnemy(sg.pool[Math.floor(Math.random()*sg.pool.length)],true,t.x+Math.cos(a)*300,t.y+Math.sin(a)*300);e.hp=e.max=e.max*.5;es.push(e)}G.tev={k,t:45,max:45,es,have:0,need:n};banner(`💀 精英小隊來襲！全隊 45 秒內擊倒 ${n} 隻精英`)}
+  else{G.tev={k,t:20,max:20,mt:0,have:0,need:0};banner('☄️ 流星雨！大家閃開紅色圈圈，撐過 20 秒！')}
+  sfx('bossin')}
+function tevDone(ok,msg){const C=G.coop;G.tev=null;G.tevT=R(40,55);
+  if(!ok){banner('❌ '+msg);sfx('lose');return}
+  C.evb=(C.evb||0)+1;banner(`✅ ${msg}全隊回血 30%，團隊徽章 +2`);sfx('lvl');
+  if(!G.p.down&&!G.p.dead)heal(G.p.max*.3);for(const m of C.mates){const p=m.p;if(!p.down&&!p.dead)p.hp=Math.min(p.max,p.hp+p.max*.3)}}
+
 /* ---------- raid world (host) ---------- */
-function raidWorld(dt){const r=G.raid,C=G.coop,TT=tE(),n=C.n;r.t+=dt;
+function raidWorld(dt){const r=G.raid,C=G.coop,TT=tE(),n=C.n;r.t+=dt;teamEvTick(dt);
   if(G.winT>0){G.winT-=dt;if(G.winT<=0){coopFinish(true);return true}}
   const sg=STAGES[G.stage];
   if(C.mode==='boss'){
@@ -2049,6 +2075,10 @@ function drawRaidGround(t){const o=raidObj();if(!o)return;
     for(let i=0;i<6;i++){ctx.fillStyle=cols[i];ctx.beginPath();ctx.moveTo(x,y-46+Math.sin(t*2)*3);const a1=-Math.PI/2+(i-3)*.18,a2=a1+.18;ctx.lineTo(x+Math.cos(a1)*28,y+12);ctx.lineTo(x+Math.cos(a2)*28,y+12);ctx.closePath();ctx.fill()}
     ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-46+Math.sin(t*2)*3);ctx.lineTo(x-24,y+12);ctx.lineTo(x+24,y+12);ctx.closePath();ctx.stroke();
     rr(ctx,x-40,y+22,80,7,3,'rgba(0,0,0,.45)');rr(ctx,x-40,y+22,80*k,7,3,k>.35?'#7fd8ff':'#ff6b6b');ctx.restore()}}
+function drawTeamEv(c){const o=raidObj()||{},v=o.ev;if(!v)return;const [k,t,max,have,need]=v,E=EVENTS[k];if(!E)return;
+  const x=12,w=Math.min(320,W-x-118),y=Math.min(H-200,(G.hudY||84)+29*G.coop.mates.length+8);let lab=`${E.g} 團隊${E.n}`,fr=Math.max(0,t/max);
+  if(k==='rush'){lab+=`　${have}/${need}`;fr=Math.min(1,have/Math.max(1,need))}else if(k==='squad')lab+=`　${have}/${need}`;lab+=`　⏱${Math.ceil(t)}`;
+  rr(c,x,y,w,30,15,'rgba(20,14,8,.72)');rr(c,x+4,y+22,(w-8)*fr,4,2,k==='rush'?'#ffd35a':'#ff8a5a');c.font='800 14px "Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(lab,x+w/2,y+12)}
 function coopHud(c){const C=G.coop,o=raidObj()||{};let y=G.hudY||84;
   c.font='700 12px "Noto Sans TC",sans-serif';c.textAlign='left';
   for(const m of C.mates){const p=m.p,nm=m.name;rr(c,12,y,130,26,8,'rgba(0,0,0,.42)');c.textBaseline='top';c.fillStyle=p.dead?'#999':p.down?'#ffd35a':'#fff';c.fillText((nm.length>7?nm.slice(0,7)+'…':nm)+(p.dead?'（陣亡）':p.down?'（倒地）':''),18,y+3);
@@ -2281,8 +2311,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.35.3';
+const VERSION='0.36.0';
 const NEWS=[
+ {v:'0.36.0',d:'11/29',t:'團隊事件・職業補強',items:[['新增','組隊（打魔王、守水晶）時會隨機出現團隊事件：團隊擊倒挑戰、精英小隊、流星雨'],['新增','團隊事件成功時全隊回血 30%，結算時每次成功多拿 2 個團隊徽章'],['調整','賢者犬、大師工匠犬、拳霸犬、大巫犬的生命值提高，比較不容易被圍死'],['調整','賢者犬、拳霸犬的招式傷害提高'],['調整','大師工匠犬、拳霸犬打魔王的傷害提高']]},
  {v:'0.35.3',d:'11/29',t:'畫面調整',items:[['修正','比較長的提示文字在小螢幕上會超出畫面的問題'],['修正','連殺數和提示文字疊在一起的問題'],['調整','詛咒祭壇沒有去碰而消失時，會跳出提示']]},
  {v:'0.35.2',d:'11/29',t:'暫停畫面・掉寶・魔王血量',items:[['新增','暫停畫面會列出這局拿到的遺物和祭壇效果，以及招式、被動、遺物各用了幾格'],['調整','打怪掉的武器更常是自己職業能用的'],['調整','魔王血量稍微下修，同級打魔王的時間更剛好'],['修正','暫停時「衝刺」和「音樂」按鈕會蓋在暫停畫面上的問題']]},
  {v:'0.35.1',d:'11/29',t:'戰鬥手感調整',items:[['調整','幼犬見習生開場改帶「骨頭飛鏢」，會自動追蹤敵人，邊跑邊打也打得到；撲咬改成升級時學'],['調整','一般怪物血量下修，擊倒更爽快；越強的怪掉的經驗越多，升級節奏更順'],['調整','開場的怪物數量增加，第一分鐘不會空蕩蕩'],['調整','青青草原的難度回到比較輕鬆的程度，新手更好上手'],['調整','精英小隊事件：精英血量減半，時間改成 45 秒'],['調整','第一次進主城只會跳出一個說明；每日登入獎勵從打完第一局後開始領'],['修正','局內事件的進度條會擋住血條的問題']]},
