@@ -376,7 +376,7 @@ const FXC={sakura:['#ffb3cc','#ffffff'],gold:['#ffe27a','#fff6c0'],candy:['#ffb3
 /* ---------- jobs & skills ---------- */
 /* id, name, line, tier, parent, colour, accessory, skills [name, glyph, mechanic, colour, extras] */
 const JOBS=[
-['novice','幼犬見習生','nov',0,null,'#ffd35a','bandana',[['撲咬','咬','bash','#ffd35a'],['舔舔急救','救','heal','#7fe3a0']]],
+['novice','幼犬見習生','nov',0,null,'#ffd35a','bandana',[['骨頭飛鏢','骨','bolt','#fff3c4'],['撲咬','咬','bash','#ffd35a'],['舔舔急救','救','heal','#7fe3a0']]],
 ['sword','護衛犬','sw',1,'novice','#9fd3ff','helm',[['猛撲','擊','bash','#ffb36b',{big:1}],['怒吠衝擊','爆','burst','#ff7a2e']]],
 ['knight','巡邏犬','sw',2,'sword','#cfd8e3','helm',[['甩尾橫掃','氣','wave','#9fd3ff'],['連咬突進','刺','pierce','#cfe9ff']]],
 ['lknight','警犬隊長','sw',3,'knight','#ff7a5a','helm',[['旋轉撲擊','旋','pierce','#ff9a6a',{big:1}],['暴怒猛撲','怒','burst','#ff5a3a',{big:1}]]],
@@ -681,7 +681,7 @@ const Q_DAY_BONES=3,Q_DAY_ALL=5,Q_WEEK_BONES=15;
 /* 連續登入獎勵（7 天一輪） */
 const LOGIN_RW=[['金幣',1],['🦴',3],['金幣',2],['🦴',5],['稀有裝備',1],['金幣',4],['🦴',12]];
 function loginZ(m){return Math.round(1500*(1+(SV.stage||0))*m)}
-function loginCheck(){if(!SV.breed)return;const L=SV.login=SV.login||{d:'',s:0,c:0},td=new Date().toDateString();if(L.d===td){if(!L.c)openLogin();return}
+function loginCheck(){if(!SV.breed||(SV.runs||0)<1)return;const L=SV.login=SV.login||{d:'',s:0,c:0},td=new Date().toDateString();if(L.d===td){if(!L.c)openLogin();return}
   const y=new Date(Date.now()-864e5).toDateString();L.s=L.d===y?L.s+1:1;L.d=td;L.c=0;save();openLogin()}
 function openLogin(){const L=SV.login,day=((L.s-1)%7);$('loginB').innerHTML=LOGIN_RW.map((r,i)=>`<div class="lday${i<day?' got':i===day?' now':''}"><small>第 ${i+1} 天</small><b>${r[0]==='金幣'?'💰':r[0]==='🦴'?'🦴':'🎁'}</b><span>${r[0]==='金幣'?loginZ(r[1]).toLocaleString():r[0]==='🦴'?'×'+r[1]:'稀有裝備'}</span></div>`).join('');$('loginS').textContent=`已連續登入 ${L.s} 天${L.s>=7?'，太厲害了！':''}　明天再來可以領第 ${day===6?1:day+2} 天的獎勵`;$('loginov').classList.remove('hide')}
 function claimLogin(){const L=SV.login;if(!L||L.c)return;const r=LOGIN_RW[(L.s-1)%7];L.c=1;let msg='';if(r[0]==='金幣'){const z=loginZ(r[1]);SV.zeny+=z;msg=`金幣 +${z.toLocaleString()}`}else if(r[0]==='🦴'){SV.bones+=r[1];msg=`🦴 +${r[1]}`}else{const it=genItem(Math.min(STAGES.length-1,SV.stage||0),2);(SV.inv.length<BAG?SV.inv:(SV.stor=SV.stor||[])).push(it);msg=`獲得 ${it.n||'稀有裝備'}`}save();$('loginov').classList.add('hide');sfx('drop');try{say('登入獎勵：'+msg)}catch(e){}if(state==='hub')renderHub()}
@@ -1276,12 +1276,12 @@ function newRun(stage,trialJob,o){
   if(!trialJob)showTip('run','怎麼玩',`・<b>移動</b>：WASD／方向鍵，或按住滑鼠讓狗跟著游標走；手機按住畫面拖曳<br>・<b>攻擊</b>：招式會自動瞄準最近的怪物施放<br>・<b>升級</b>：撿寶石累積經驗，升級時從幾個強化裡挑一個<br>・<b>紅色磁鐵</b>：撿到會把畫面上的東西全部吸過來<br>・${mode==='tower'?'每層撐 40 秒後打倒守衛就能上樓':'撐到時間到、打倒魔王就通關'}`)
 }
 /* V0.33 平衡參數（用機器人實測調出來的） */
-const BAL={ehp:2.5,edmg:1.5,bhp:6,skg:.25,xp:1.4,might:.08};
+const BAL={ehp:1.3,edmg:1.5,bhp:6,skg:.25,xp:1,might:.08};
 /* 前期地圖的難度提升打折，新手比較好上手 */
-const BAL_RAMP=[.1,.4,.7,1,1,1,1],balK=(k,st)=>1+(BAL[k]-1)*(BAL_RAMP[st]??1);
+const BAL_RAMP=[0,.4,.7,1,1,1,1],balK=(k,st)=>1+(BAL[k]-1)*(BAL_RAMP[st]??1);
 /* 各職業打魔王的傷害校正：讓每個職業打同級魔王都差不多 50 秒（V0.33 實測） */
 const BOSST={"lknight":1.38,"dknight":1.51,"paladin":0.9,"guard":1.0,"hwiz":2.22,"star":1.46,"savant":2.18,"elem":4,"sniper":0.58,"ranger":0.5,"clown":0.85,"maestro":1.48,"diva":0.45,"wander":2.48,"hpriest":1.24,"bishop":1.22,"champ":0.6,"fist":1.06,"wsmith":1.64,"mech":3,"creator":1.22,"genetic":2.14,"across":0.78,"gcross":1.06,"stalker":0.58,"chaser":0.54,"snov3":1.13,"snov4":4,"gun3":0.45,"gun4":0.45};
-const xpNeed=l=>Math.floor((3+l*2.5+l*l*.45)*BAL.xp);
+const xpNeed=l=>Math.floor((3+l*2.5+l*l*.45)*(typeof G!=='undefined'&&G&&!G.coop?balK('xp',G.stage):BAL.xp));
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function pause(){if(G&&G.coop&&!G.coop.ended){if(state==='play'||state==='level')coopAskLeave();return}if(state!=='play')return;state='pause';keys.clear();joy.on=false;
   $('plist').innerHTML=Object.values(G.wep).map(w=>`<div><b style="background:${w.evo?'#ffd35a':w.s.c}">${w.s.g}</b><span><strong>${w.s.n}${w.evo?'・進化':''}</strong> Lv ${w.l}<small>${skDesc(w.s,w.evo?8:w.l)}${!w.evo&&EVO[w.s.k]?`（Lv5 ＋ ${PD[EVO[w.s.k]].n} 可進化）`:''}</small></span></div>`).join('')+Object.keys(G.pas).map(k=>`<div><b style="background:${PD[k].c}">${PD[k].g}</b><span><strong>${PD[k].n}</strong> Lv ${G.pas[k]}<small>${PD[k].d()}</small></span></div>`).join('');
@@ -1363,7 +1363,7 @@ function runKill(e){
 function evStart(){G.evCount=(G.evCount||0)+1;const kinds=['rush','mimic','squad','curse','meteor'].filter(k=>k!==G.lastEv),k=kinds[Math.floor(Math.random()*kinds.length)],p=G.p,sg=STAGES[G.stage];G.lastEv=k;
   if(k==='rush'){const h=(G.kHist||[]).filter(t=>t>G.t-20).length/20;const need=Math.max(30,Math.round(h*20*1.3/5)*5);G.ev={k,t:20,max:20,have:0,need};banner(`⚔️ 擊倒挑戰：20 秒內擊倒 ${need} 隻！`)}
   else if(k==='mimic'){const a=R(0,TAU),e=spawnEnemy(sg.pool[0],false,p.x+Math.cos(a)*320,p.y+Math.sin(a)*320);e.type='mimic';e.mimic=1;e.flee=1;e.spd=128;e.r=16;e.dmg=0;e.hp=e.max=e.hp*30;G.ev={k,t:18,max:18,e};banner('🎁 寶箱怪出現了！快去抓牠！')}
-  else if(k==='squad'){const es=[];for(let i=0;i<3;i++){const a=R(0,TAU);es.push(spawnEnemy(sg.pool[Math.floor(Math.random()*sg.pool.length)],true,p.x+Math.cos(a)*300,p.y+Math.sin(a)*300))}G.ev={k,t:40,max:40,es};banner('💀 精英小隊來襲！40 秒內全部擊倒有獎勵')}
+  else if(k==='squad'){const es=[];for(let i=0;i<3;i++){const a=R(0,TAU);const e=spawnEnemy(sg.pool[Math.floor(Math.random()*sg.pool.length)],true,p.x+Math.cos(a)*300,p.y+Math.sin(a)*300);e.hp=e.max=e.max*.5;es.push(e)}G.ev={k,t:45,max:45,es};banner('💀 精英小隊來襲！45 秒內全部擊倒有獎勵')}
   else if(k==='curse'){const a=R(0,TAU);G.Z.push({k:'calt',x:p.x+Math.cos(a)*220,y:p.y+Math.sin(a)*220,life:25,max:25});G.ev={k,t:25,max:25,stage:0};banner('🔮 附近出現了詛咒祭壇…')}
   else if(k==='meteor'){G.ev={k,t:20,max:20,mt:0};banner('☄️ 流星雨！閃開紅色圈圈，撐過 20 秒！')}
   sfx('bossin')}
@@ -1391,11 +1391,11 @@ function runTick(dt){
 function touchCurse(z){if(!G.ev||G.ev.k!=='curse'||G.ev.stage!==0)return;z.life=0;
   openPick('詛咒祭壇','要接受詛咒嗎？',[{n:'接受詛咒',g:'🔮',bg:'#c9a0ff',bad:1,tag:'有風險',d:'接下來 35 秒，怪物血量和攻擊 ×1.5；撐過去可以選一個遺物'},{n:'算了',g:'🚶',d:'什麼都不會發生'}],o=>{if(o.n==='算了'){G.ev=null;G.evT=R(40,55);return}G.ev.stage=1;G.ev.t=35;G.ev.max=35;G.cur.hp*=1.5;G.mul.dmg*=1.5;banner('🔮 詛咒開始！撐過 35 秒！');G.shake=.3})}
 function drawRunHUD(c){if(!G)return;const ev=G.ev;
-  if(ev&&!(ev.k==='curse'&&ev.stage===0&&false)){const E=EVENTS[ev.k],x=12,w=Math.min(320,W-x-118),y=88;let lab=`${E.g} ${E.n}`,fr=Math.max(0,ev.t/ev.max);
+  if(ev&&!(ev.k==='curse'&&ev.stage===0&&false)){const E=EVENTS[ev.k],x=12,w=Math.min(320,W-x-118),y=104;let lab=`${E.g} ${E.n}`,fr=Math.max(0,ev.t/ev.max);
     if(ev.k==='rush'){lab+=`　${ev.have}/${ev.need}`;fr=Math.min(1,ev.have/ev.need)}else if(ev.k==='squad')lab+=`　${ev.es.filter(e=>e.dead).length}/3`;else if(ev.k==='curse')lab+=ev.stage?'　撐住！':'　去碰祭壇';lab+=`　⏱${Math.ceil(ev.t)}`;
     rr(c,x,y,w,30,15,'rgba(20,14,8,.72)');rr(c,x+4,y+22,(w-8)*fr,4,2,ev.k==='rush'?'#ffd35a':'#ff8a5a');c.font='800 14px "Noto Sans TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(lab,x+w/2,y+12);
     const tg=ev.k==='mimic'?ev.e:ev.k==='curse'&&!ev.stage?G.Z.find(z=>z.k==='calt'):null;if(tg&&!tg.dead){const sx=W/2+(tg.x-G.p.x)*S,sy=H/2+(tg.y-G.p.y)*S;if(sx<20||sx>W-20||sy<110||sy>H-20){const a=Math.atan2(sy-H/2,sx-W/2),ax=W/2+Math.cos(a)*(Math.min(W,H)/2-36),ay=H/2+Math.sin(a)*(Math.min(W,H)/2-36);c.save();c.translate(ax,ay);c.rotate(a);c.fillStyle=ev.k==='mimic'?'#ffd35a':'#c9a0ff';c.beginPath();c.moveTo(16,0);c.lineTo(-8,-11);c.lineTo(-3,0);c.lineTo(-8,11);c.closePath();c.fill();c.restore()}}}
-  const rs=Object.keys(G.rel||{});if(rs.length){c.font='17px sans-serif';c.textAlign='left';c.textBaseline='top';rs.forEach((k,i)=>c.fillText(RELICS[k].g,12+i*22,ev?124:92))}
+  const rs=Object.keys(G.rel||{});if(rs.length){c.font='17px sans-serif';c.textAlign='left';c.textBaseline='top';rs.forEach((k,i)=>c.fillText(RELICS[k].g,12+i*22,ev?140:104))}
   if((G.combo||0)>=10){const sc=1+(G.comboP>0?G.comboP*1.2:0),hot=G.combo>=100;c.save();c.translate(W-14,204);c.scale(sc,sc);c.textAlign='right';c.textBaseline='middle';c.font=`900 ${hot?22:18}px Fredoka,"Noto Sans TC",sans-serif`;c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.55)';const t2=`${G.combo} 無傷連殺`;c.strokeText(t2,0,0);c.fillStyle=hot?'#ff8a3a':'#ffd35a';c.fillText(t2,0,0);c.globalAlpha=Math.max(0,G.comboT/2.5);rr(c,-70,13,70*Math.max(0,G.comboT/2.5),3,1.5,'#fff');c.restore()}}
 
 function dropShow(it,x,y){if(!it)return;const RR=RAR[it.rar]||RAR[0];if(it.rar>=3){fx({k:'pillar',x,y,c:RR.c,life:1.6,max:1.6});txt(x,y-56,`${RR.n}！${it.n||''}`,RR.c,true);sfx('job');if(it.rar>=4){banner(`✨ 掉落傳說裝備：${it.n||''}！`);flash=.35;G.hs=.25;G.shake=Math.max(G.shake,.3)}}else{txt(x,y-30,'掉落裝備！','#ffab3d',true);sfx('drop')}}
@@ -1409,7 +1409,7 @@ function kill(e){
   if(e.guard){floorUp();return}
   if(e.boss&&G.coop&&G.coop.mode==='def'){G.boss=null;banner(`${sg.boss}被打倒了！`);flash=.4;return}
   if(e.boss){G.bossDone=true;G.boss=null;G.winT=1.6;banner(G.coop?'灰霧大魔王被打倒了！':`${sg.boss}倒下了！`);flash=.6;return}
-  G.J.push({x:e.x,y:e.y,v:e.elite?12:ET[e.type].xp,m:false});
+  G.J.push({x:e.x,y:e.y,v:(e.elite?12:ET[e.type].xp)*(G.coop?1:Math.pow(balK('ehp',G.stage),.7)),m:false});
   if(e.elite||Math.random()<.012)G.J.push({x:e.x+10,y:e.y,v:0,heal:30,m:false});
   if(e.elite)G.J.push({x:e.x,y:e.y+14,v:0,chest:1,m:false});
   if((e.elite&&Math.random()<.35)||Math.random()<.0035||(G.J.length>260&&!G.J.some(j=>j.mag)&&Math.random()<.02))G.J.push({x:e.x-10,y:e.y,v:0,mag:1,m:false});
@@ -1543,7 +1543,7 @@ function updWorld(dt){const p=G.p;
   if(G.coop)return raidWorld(dt);
   G.spawn-=dt;
   const TT=tE();
-  if(G.spawn<=0){G.spawn=Math.max(.16,.9-TT/330)*(G.boss&&!G.boss.guard?2.2:G.boss?1.6:1);const nf=(1+TT/60)*G.cur.spawn,n=Math.floor(nf)+(Math.random()<nf%1?1:0);for(let i=0;i<n&&G.E.length<(IS_TOUCH?260:380);i++)spawnEnemy(pickType(TT))}
+  if(G.spawn<=0){G.spawn=Math.max(.16,.9-TT/330)*(G.boss&&!G.boss.guard?2.2:G.boss?1.6:1);const nf=(1.4+TT/55)*G.cur.spawn,n=Math.floor(nf)+(Math.random()<nf%1?1:0);for(let i=0;i<n&&G.E.length<(IS_TOUCH?260:380);i++)spawnEnemy(pickType(TT))}
   if(G.t>=G.eliteT){G.eliteT+=G.eliteGap;spawnEnemy(pickType(TT),true)}
   if(G.mode!=='tower'){const P=STAGES[G.stage].pool;if(!G.ringW&&G.t>=105){G.ringW=1;banner('小心！怪物要從四面八方包圍過來了')}if(!G.ring2&&G.t>=110){G.ring2=1;ring(P[1],G.stage===0&&!G.heat?18:28)}if(!G.ring4&&G.t>=220){G.ring4=1;ring(P[2],32)}}
   if(G.mode==='tower'){G.ft+=dt;if(!G.boss&&G.ft>=40){const a=R(0,TAU),d=Math.hypot(W,H)/S/2,sg=STAGES[G.stage],hp=4200*sg.hp*G.mul.hp*.16;const e={type:sg.bt,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,r:34,hp,max:hp,spd:46,dmg:Math.round(18*sg.dmg*G.mul.dmg),boss:true,guard:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:5};G.E.push(e);G.boss=e;banner(`第 ${G.floor} 層守衛出現了！`);sfx('bossin');playMusic('boss'+G.stage)}}
@@ -2281,8 +2281,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.35.0';
+const VERSION='0.35.1';
 const NEWS=[
+ {v:'0.35.1',d:'11/29',t:'戰鬥手感調整',items:[['調整','幼犬見習生開場改帶「骨頭飛鏢」，會自動追蹤敵人，邊跑邊打也打得到；撲咬改成升級時學'],['調整','一般怪物血量下修，擊倒更爽快；越強的怪掉的經驗越多，升級節奏更順'],['調整','開場的怪物數量增加，第一分鐘不會空蕩蕩'],['調整','青青草原的難度回到比較輕鬆的程度，新手更好上手'],['調整','精英小隊事件：精英血量減半，時間改成 45 秒'],['調整','第一次進主城只會跳出一個說明；每日登入獎勵從打完第一局後開始領'],['修正','局內事件的進度條會擋住血條的問題']]},
  {v:'0.35.0',d:'11/29',t:'登入獎勵・本週塔賽季・掉寶演出',items:[['新增','每日登入獎勵：每天進主城可以領一次，連續登入 7 天一輪，第 7 天有 🦴12'],['新增','無限之塔賽季：排行榜新增「本週塔」，每週一重新開始；上週前 3 名 🦴30／20／15，第 4～10 名 🦴8，下次上線自動發放'],['新增','新的每日任務：完成局內事件、一局拿 3 個遺物、達成 100 無傷連殺、撐過詛咒、抓到寶箱怪；每週任務也多了「完成 15 個局內事件」'],['新增','結算畫面會提醒你「差一點」就完成的目標，例如快完成的每日任務、快升級的等級和流派熟練度'],['新增','掉落史詩、傳說裝備時會出現光柱，傳說還有特別演出；招式進化時有慢動作特寫']]},
  {v:'0.34.0',d:'11/29',t:'局內事件・遺物・魔王狂暴',items:[['新增','局內事件：關卡中會隨機發生事件——擊倒挑戰、寶箱怪（會逃跑，快去抓！）、精英小隊、詛咒祭壇（接受詛咒換獎勵）、流星雨，完成就能選一個遺物'],['新增','遺物：16 種會改變打法的本局效果，例如擊倒的怪會爆炸、定時落雷、冰凍周圍、站著不動回血、倒下復活一次，一局最多 6 個'],['新增','魔王狂暴：魔王血量剩一半時會狂暴，攻擊變快、更痛，還會叫出精英手下'],['新增','無傷連殺：不被打到持續擊倒怪物會累積連殺，達到 50、100、200……連殺會獲得金幣獎勵，被打到就中斷']]},
  {v:'0.33.0',d:'11/26',t:'戰鬥平衡調整・招式欄位',items:[['新增','招式欄位：一局能帶的招式一轉、二轉 4 招，三轉 5 招，四轉 6 招；被動最多 4 種。欄位滿了之後，升級只會出現已學會招式和被動的升級'],['調整','開場最多帶 2 招（流派招式和職業招牌招式），其他招式在升級時挑選；升級畫面會顯示目前用了幾格'],['調整','怪物和魔王變得更強，挑戰同級地圖更有手感；草原、森林、熔岩只稍微變強'],['調整','戰鬥中的成長稍微放慢：招式每升一級傷害 +25%、「力量」被動 +8%、升級所需經驗提高'],['調整','取消越級挑戰的傷害降低；等級低於推薦時，怪物會明顯比你強，差越多越危險'],['調整','各職業對魔王的傷害重新平衡']]},
@@ -2792,7 +2793,7 @@ function openBreeds(mode){
   show('breedov');
 }
 function pickBreed(k){SV.breed=k;save();if(breedMode==='newchar'){$('breedov').classList.add('hide');tab='char';renderHub();show('hub');buildDex();openName(()=>{renderHub()});return}if(breedMode==='new'){tab='go';goTown()}else{renderHub();show('hub')}buildDex();
-  if(breedMode==='new'){const tipNow=()=>showTip('hub','歡迎來到主城！','這遊戲很簡單：<br><b>① 出戰</b>：狗狗會自動攻擊，你只要<b>移動躲怪、撿寶石升級</b>，撐到魔王出現把牠打倒<br><b>② 回城變強</b>：用打回來的經驗、金幣、裝備讓狗狗變強<br><b>③ 再打下一關</b><br>不知道下一步做什麼，就看畫面上方的<b>🎯 黃色目標</b>，按「帶我去」就好。<br>其他像抽毛色、時裝、寵物、團隊副本，之後慢慢玩就可以。');openName(()=>playStory('intro',tipNow))}}
+  if(breedMode==='new'){const tipNow=()=>showTip('hub','歡迎來到主城！','這遊戲很簡單：<br><b>① 出戰</b>：狗狗會自動攻擊，你只要<b>移動躲怪、撿寶石升級</b>，撐到魔王出現把牠打倒<br><b>② 回城變強</b>：用打回來的經驗、金幣、裝備讓狗狗變強<br><b>③ 再打下一關</b><br>不知道下一步做什麼，就看畫面上方的<b>🎯 黃色目標</b>，按「帶我去」就好。<hr style="border:0;border-top:1px dashed #d8c99a;margin:8px 0"><small>・<b>走路</b>：手機按住畫面拖曳，或點一下想去的地方；電腦用方向鍵／WASD<br>・<b>點 NPC</b> 就會走過去打開功能，頭上有紅色 <b>!</b> 代表有事要處理</small>');SV.tut=SV.tut||{};SV.tut.town2=1;openName(()=>playStory('intro',tipNow))}}
 
 /* ---------- render ---------- */
 const GCACHE={};
@@ -3446,7 +3447,7 @@ function runMats(){if(!G||G.trial)return null;const k=1+G.stage*.6,win=G.bossDon
 function openPanel(t,scrollTo){tab=t;state='hub';keys.clear();blurActive();renderHub();show('hub');$('hbody').scrollTop=0;if(scrollTo){const el=$('hbody').querySelector('[data-anchor="'+scrollTo+'"]');if(el)try{el.scrollIntoView({block:'start'})}catch(e){}}sfx('ui')}
 function backToTown(){blurActive();show(null);state=inHouse?'house':'town';last=performance.now();renderTownUI()}
 function goTown(){G=null;inHouse=false;state='town';show(null);document.body.classList.add('app');document.body.classList.remove('playing');TP.x=0;TP.y=110;TP.go=TP.tgt=null;playMusic('town');renderTownUI();blurActive();{let n=0;const tryL=()=>{if(state!=='town')return;if([...document.querySelectorAll('.ov')].some(o=>!o.classList.contains('hide'))){if(++n<20)setTimeout(tryL,1500);return}loginCheck()};setTimeout(tryL,900)}
-  showTip('town2','歡迎來到主城！','・<b>走路</b>：電腦用方向鍵／WASD；手機按住畫面拖曳，或點一下想去的地方<br>・<b>使用功能</b>：直接<b>點 NPC</b>，狗狗會自己走過去打開；或走到 NPC 旁邊按下方黃色按鈕（電腦可按 E／空白鍵／Enter）<br>・NPC 頭上的<b>黃色標籤</b>是他負責的功能，有紅色 <b>!</b> 代表有事要處理<br>・不想走路也可以按下方「出戰」「選單」<br>・按 <kbd>Esc</kbd> 可以關掉視窗')}
+  if((SV.runs||0)>=1)showTip('town2','主城操作','・<b>走路</b>：電腦用方向鍵／WASD；手機按住畫面拖曳，或點一下想去的地方<br>・<b>使用功能</b>：直接<b>點 NPC</b>，狗狗會自己走過去打開；或走到 NPC 旁邊按下方黃色按鈕（電腦可按 E／空白鍵／Enter）<br>・NPC 頭上的<b>黃色標籤</b>是他負責的功能，有紅色 <b>!</b> 代表有事要處理<br>・不想走路也可以按下方「出戰」「選單」<br>・按 <kbd>Esc</kbd> 可以關掉視窗')}
 function blurActive(){try{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}catch(e){}}
 const MODALS=['loginov','bldov','rankov','stlogov','rebov','nameov','moveov','acctov','newsov','tipov','pullov','resumeov','breedov','jobov','chestov','shrineov'];
 const modalOpen=()=>MODALS.some(id=>{const el=$(id);return el&&!el.classList.contains('hide')});
