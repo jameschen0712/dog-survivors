@@ -227,7 +227,7 @@ kbd{font:700 13px Fredoka,sans-serif;background:#24452d;border-radius:6px;paddin
 @media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.htop canvas{width:64px;height:50px}}
 @media(max-width:560px){.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px 6px 0;overflow:visible}.tab{min-width:0;border-radius:10px;padding:5px 2px 4px;font-size:12px;display:flex;flex-direction:column;align-items:center;line-height:1.2}.tab .tic{font-size:17px}.tab.on{border-radius:10px}.tabs{padding-bottom:6px}
 .htop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;row-gap:6px}.htop .hinfo{min-width:0}.htop #newsBtn,.htop #rankBtn,.htop #acctBtn{font-size:12px;padding:5px 8px;min-height:32px}.htop #hzeny{font-size:14px;grid-column:3;grid-row:1}.htop #hubBack{padding:6px 10px;font-size:13px}.htop .hbtns{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}}
-.tab .tic{display:none}@media(max-width:560px){.tab .tic{display:block}}
+.tab .tic{display:none}body.app #tabs{display:none!important}body.app #newsBtn,body.app #acctBtn{display:none}@media(max-width:560px){.tab .tic{display:block}}
 
 @media(prefers-reduced-motion:reduce){.ch,.jb,.br{transition:none}.ch:hover,.jb:hover,.br:hover{transform:none}}
 </style>
@@ -1293,7 +1293,7 @@ const xpNeed=l=>Math.floor((3+l*2.5+l*l*.45)*(typeof G!=='undefined'&&G&&!G.coop
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const DNUM=['全部','只看爆擊','關閉'],dnLab=()=>`傷害數字：${DNUM[SV.dnum||0]}（點一下切換）`;
 function pause(){if(G&&G.coop&&!G.coop.ended){if(state==='play'||state==='level')coopAskLeave();return}if(state!=='play')return;state='pause';keys.clear();joy.on=false;
-  $('pcount').textContent=`招式 ${Object.keys(G.wep).length}/${G.wcap||wepCap(G.job)}　被動 ${Object.values(G.pas).filter(v=>v>0).length}/${PAS_CAP}　遺物 ${Object.keys(G.rel||{}).length}/${REL_MAX}`;$('plist').innerHTML=Object.values(G.wep).map(w=>`<div><b style="background:${w.evo?'#ffd35a':w.s.c}">${w.s.g}</b><span><strong>${w.s.n}${w.evo?'・進化':''}</strong> Lv ${w.l}<small>${skDesc(w.s,w.evo?8:w.l)}${!w.evo&&EVO[w.s.k]?`（Lv5 ＋ ${PD[EVO[w.s.k]].n} 可進化）`:''}</small></span></div>`).join('')+Object.keys(G.pas).map(k=>`<div><b style="background:${PD[k].c}">${PD[k].g}</b><span><strong>${PD[k].n}</strong> Lv ${G.pas[k]}<small>${PD[k].d()}</small></span></div>`).join('')+Object.keys(G.rel||{}).map(k=>`<div><b style="background:#fff1c4;font-size:18px">${RELICS[k].g}</b><span><strong>${RELICS[k].n}</strong> 遺物<small>${RELICS[k].d}</small></span></div>`).join('')+((G.blessed||[]).length?`<div><b style="background:#ffe27a">福</b><span><strong>祭壇效果</strong><small>${G.blessed.join('、')}</small></span></div>`:'');
+  $('pcount').innerHTML=`${JM[G.job].n}${G.build&&G.build!=='balance'?'・'+buildName(G.job,G.build):''}　${G.heat?`難${G.heat}・`:''}${G.coop?RAIDM[G.coop.mode].n:G.mode==='tower'?`無限之塔 ${G.floor} 層`:G.mode==='dungeon'?DUNG[G.dtype].n:STAGES[G.stage].n}<br>擊倒 ${G.kills}${G.trial?'':`　金幣 ${G.rw.zeny}　裝備 ${G.rw.items.length}　卡片 ${G.rw.cards.length}`}<br>`+`招式 ${Object.keys(G.wep).length}/${G.wcap||wepCap(G.job)}　被動 ${Object.values(G.pas).filter(v=>v>0).length}/${PAS_CAP}　遺物 ${Object.keys(G.rel||{}).length}/${REL_MAX}`;$('plist').innerHTML=Object.values(G.wep).map(w=>`<div><b style="background:${w.evo?'#ffd35a':w.s.c}">${w.s.g}</b><span><strong>${w.s.n}${w.evo?'・進化':''}</strong> Lv ${w.l}<small>${skDesc(w.s,w.evo?8:w.l)}${!w.evo&&EVO[w.s.k]?`（Lv5 ＋ ${PD[EVO[w.s.k]].n} 可進化）`:''}</small></span></div>`).join('')+Object.keys(G.pas).map(k=>`<div><b style="background:${PD[k].c}">${PD[k].g}</b><span><strong>${PD[k].n}</strong> Lv ${G.pas[k]}<small>${PD[k].d()}</small></span></div>`).join('')+Object.keys(G.rel||{}).map(k=>`<div><b style="background:#fff1c4;font-size:18px">${RELICS[k].g}</b><span><strong>${RELICS[k].n}</strong> 遺物<small>${RELICS[k].d}</small></span></div>`).join('')+((G.blessed||[]).length?`<div><b style="background:#ffe27a">福</b><span><strong>祭壇效果</strong><small>${G.blessed.join('、')}</small></span></div>`:'');
   $('lowPowBtn').textContent=lowPower()?'省電模式：開（30 FPS，點一下關閉）':'省電模式：關（點一下開啟）';
   $('miniBtn').textContent=SV.minimap!==false?'小地圖：開（點一下關閉）':'小地圖：關（點一下開啟）';
   $('dnumBtn').textContent=dnLab();
@@ -2320,8 +2320,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.37.0';
+const VERSION='0.38.0';
 const NEWS=[
+ {v:'0.38.0',d:'11/30',t:'冒險配樂・介面精簡',items:[['調整','七張地圖的關卡配樂重新編曲，改成更有冒險感的風格：銅管主旋律、弦樂快速伴奏、行進小鼓，最後一段會升調'],['調整','城鎮拿掉「選單」按鈕，每個功能直接找對應的 NPC；NPC 只會打開自己負責的那一頁'],['新增','城鎮右上角新增地圖，點開後點地點，角色會自動走過去'],['調整','戰鬥畫面上方資訊再精簡：只留等級、血量、時間；職業、地圖、擊倒數、戰利品移到暫停選單'],['調整','招式圖示放大，下方顯示招式名稱，進化的招式有星星標記']]},
  {v:'0.37.0',d:'11/30',t:'職業平衡・全新配樂・介面整理',items:[['調整','四轉職業整體傷害下修：之前站著不動就能把小怪清光，現在要邊走位邊打'],['調整','流派加成下修：近戰流傷害 +35%（生命 +20%、減傷 10%）、遠程流 +30%、範圍流 +30%（範圍 +25%）；均衡流改為所有招式 +20%'],['調整','結界類招式（守門結界、祝福結界等）的回血減少'],['調整','各職業打魔王的傷害重新校正，打魔王的時間更平均'],['新增','16 首配樂全部重新作曲編曲：主城更溫馨，每張地圖有自己的風格，魔王戰更有氣勢'],['調整','戰鬥畫面上方改成整理好的資訊面板（等級、血量、時間、擊倒數、戰利品），魔王血條獨立一列'],['新增','暫停選單可以切換傷害數字：全部／只看爆擊／關閉'],['調整','傷害數字縮小，畫面不再被數字蓋滿'],['調整','部分招式的擊退距離縮短（守護怒吼、陷阱、聖光、連拳等）'],['調整','手機的選單分頁改成兩排圖示，不用左右滑就能看到全部'],['調整','明亮地圖上的技能光效不再白成一片']]},
  {v:'0.36.0',d:'11/29',t:'團隊事件・職業補強',items:[['新增','組隊（打魔王、守水晶）時會隨機出現團隊事件：團隊擊倒挑戰、精英小隊、流星雨'],['新增','團隊事件成功時全隊回血 30%，結算時每次成功多拿 2 個團隊徽章'],['調整','賢者犬、大師工匠犬、拳霸犬、大巫犬的生命值提高，比較不容易被圍死'],['調整','賢者犬、拳霸犬的招式傷害提高'],['調整','大師工匠犬、拳霸犬打魔王的傷害提高']]},
  {v:'0.35.3',d:'11/29',t:'畫面調整',items:[['修正','比較長的提示文字在小螢幕上會超出畫面的問題'],['修正','連殺數和提示文字疊在一起的問題'],['調整','詛咒祭壇沒有去碰而消失時，會跳出提示']]},
@@ -2972,18 +2973,13 @@ function hud(){
   c.textBaseline='top';
   const T=(s,x,y,al,f)=>{c.font=f;c.textAlign=al;c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.5)';c.strokeText(s,x,y);c.fillStyle='#fff';c.fillText(s,x,y)};
   {const sh=n=>n>=1e8?(n/1e8).toFixed(1)+'億':n>=1e6?Math.round(n/1e4)+'萬':n>=1e4?(n/1e4).toFixed(1)+'萬':String(Math.round(n));
-   const PX=8,PY=12,PW=Math.min(W-PX-58,560),PH=58,f=(w,px)=>`${w} ${px}px "Noto Sans TC", Fredoka, sans-serif`;
-   rr(c,PX,PY,PW,PH,14,'rgba(10,22,16,.62)');
-   const bx=PX+27,by=PY+29,xpk=Math.min(1,G.xp/G.need);circ(c,bx,by,20,'#2a3a2e');c.save();c.strokeStyle='#f5c542';c.lineWidth=4;c.lineCap='round';c.beginPath();c.arc(bx,by,20,-Math.PI/2,-Math.PI/2+TAU*xpk);c.stroke();c.restore();circ(c,bx,by,16,'#f5c542');
-   c.textAlign='center';c.fillStyle='#3a2a08';c.font='800 9px Fredoka, sans-serif';c.fillText('Lv',bx,by-13);c.font=`800 ${G.lvl>=100?13:15}px Fredoka, sans-serif`;c.fillText(String(G.lvl),bx,by-3);
-   const lx=PX+54,rw=112,lw=Math.max(80,PW-54-rw-8);
-   const nm=`${j.n}${G.build&&G.build!=='balance'?'・'+buildName(G.job,G.build):''}`,sg=`${G.heat?`難${G.heat}・`:''}${G.coop?RAIDM[G.coop.mode].n+'・'+RTIER[G.coop.tier].n:G.mode==='tower'?`無限之塔 ${G.floor} 層`:G.mode==='dungeon'?DUNG[G.dtype].n:G.mode==='weekly'?'本週魔王・'+STAGES[G.stage].n:STAGES[G.stage].n}`;
-   const fit=(t,mw)=>{if(c.measureText(t).width<=mw)return t;while(t.length>1&&c.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'};
-   c.textAlign='left';c.font=f(800,12);c.fillStyle='#fff';c.fillText(fit(nm,lw),lx,PY+6);c.font=f(700,10);c.fillStyle='rgba(255,255,255,.72)';c.fillText(fit(sg,lw),lx,PY+22);
-   {const p=G.p,k=Math.max(0,Math.min(1,p.hp/p.max));rr(c,lx,PY+37,lw,14,7,'rgba(0,0,0,.55)');rr(c,lx,PY+37,Math.max(k>0?10:0,lw*k),14,7,k>.5?'#5ad17a':k>.25?'#f5c542':'#ff5a5a');c.font='800 10px Fredoka, sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText(`${Math.max(0,Math.ceil(p.hp))} / ${Math.round(p.max)}`,lx+lw/2,PY+39)}
-   const rx=PX+PW-rw/2-6;c.textAlign='center';c.font='800 21px Fredoka, sans-serif';c.fillStyle='#fff';c.fillText(fmt(G.t),rx,PY+4);
-   c.font=f(800,11);c.fillStyle='#ffd8a8';c.fillText(`擊倒 ${sh(G.kills)}`,rx,PY+29);
-   if(!G.trial){c.font=f(700,10);c.fillStyle='rgba(255,255,255,.75)';c.fillText(`金${sh(G.rw.zeny)}・裝${G.rw.items.length}・卡${G.rw.cards.length}`,rx,PY+43)}
+   const PX=8,PY=12,PW=Math.min(W-PX-58,420),PH=40,f=(w,px)=>`${w} ${px}px "Noto Sans TC", Fredoka, sans-serif`;
+   rr(c,PX,PY,PW,PH,20,'rgba(10,22,16,.62)');
+   const bx=PX+20,by=PY+20,xpk=Math.min(1,G.xp/G.need);circ(c,bx,by,16,'#2a3a2e');c.save();c.strokeStyle='#f5c542';c.lineWidth=3.5;c.lineCap='round';c.beginPath();c.arc(bx,by,16,-Math.PI/2,-Math.PI/2+TAU*xpk);c.stroke();c.restore();circ(c,bx,by,12.5,'#f5c542');
+   c.textAlign='center';c.fillStyle='#3a2a08';c.font=`800 ${G.lvl>=100?11:13}px Fredoka, sans-serif`;c.fillText(String(G.lvl),bx,by-7);
+   const rw=66,lx=PX+42,lw=Math.max(70,PW-42-rw-6);
+   {const p=G.p,k=Math.max(0,Math.min(1,p.hp/p.max));rr(c,lx,PY+12,lw,16,8,'rgba(0,0,0,.55)');rr(c,lx,PY+12,Math.max(k>0?12:0,lw*k),16,8,k>.5?'#5ad17a':k>.25?'#f5c542':'#ff5a5a');c.font='800 11px Fredoka, sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText(`${Math.max(0,Math.ceil(p.hp))} / ${Math.round(p.max)}`,lx+lw/2,PY+14)}
+   c.textAlign='center';c.font='800 19px Fredoka, sans-serif';c.fillStyle='#fff';c.fillText(fmt(G.t),PX+PW-rw/2-4,PY+9);
    let yb=PY+PH+4;
    if(G.boss){const bw=Math.min(W-16,PW+50),bxx=8,bh=22,k=Math.max(0,G.boss.hp/G.boss.max);rr(c,bxx,yb,bw,bh,11,'rgba(10,22,16,.7)');rr(c,bxx+3,yb+3,(bw-6)*k,bh-6,8,G.boss.enr?'#ff6b5a':'#b46bff');
      c.font=f(900,12);c.textAlign='left';c.fillStyle='#fff';c.fillText((G.boss.enr?'💢 ':'👑 ')+(G.boss.guard?`第 ${G.floor} 層守衛・${STAGES[G.stage].boss}`:STAGES[G.stage].boss),bxx+12,yb+4);
@@ -2992,11 +2988,13 @@ function hud(){
      if(tip){c.font=f(800,11);const tw=c.measureText(tip).width+22;const cxx=PX+Math.min(W-16,PW+50)/2;rr(c,cxx-tw/2,yb,tw,20,10,'rgba(10,22,16,.55)');c.textAlign='center';c.fillStyle='#fff3c0';c.fillText(tip,cxx,yb+4);yb+=24}}
    G.hudB=yb;G.hudY=yb}
   if(G.coop)coopHud(c);
-  const items=[...Object.values(G.wep).map(w=>[w.evo?{...w.s,c:'#ffd35a'}:w.s,w.evo?5:w.l]),...Object.keys(G.pas).map(k=>[PD[k],G.pas[k]])],per=Math.max(1,Math.floor((W-20-(state==='play'||state==='pause'?150:0))/36));
-  items.forEach(([d,l],i)=>{const x=12+(i%per)*36,y=H-46-Math.floor(i/per)*42;
-    rr(c,x,y,30,30,8,'rgba(16,38,26,.82)');c.strokeStyle=d.c;c.lineWidth=2;c.beginPath();if(c.roundRect)c.roundRect(x,y,30,30,8);else c.rect(x,y,30,30);c.stroke();
-    c.font='900 15px "Noto Sans TC", sans-serif';c.textAlign='center';c.fillStyle=d.c;c.fillText(d.g,x+15,y+7);
-    for(let q=0;q<5;q++)rr(c,x+3+q*5.2,y+33,4,3,1,q<l?d.c:'rgba(255,255,255,.25)')});
+  const items=[...Object.values(G.wep).map(w=>[w.evo?{...w.s,c:'#ffd35a'}:w.s,w.evo?5:w.l,w.evo]),...Object.keys(G.pas).map(k=>[PD[k],G.pas[k],0,1])],TS=46,GP=5,per=Math.max(1,Math.floor((W-20-150)/(TS+GP)));
+  items.forEach(([d,l,evo,pas],i)=>{const x=10+(i%per)*(TS+GP),y=H-TS-16-Math.floor(i/per)*(TS+14),ts=pas?TS-8:TS,xo=x+(TS-ts)/2,yo=y+(TS-ts);
+    rr(c,xo,yo,ts,ts,10,'rgba(16,38,26,.85)');c.strokeStyle=d.c;c.lineWidth=pas?1.5:2.5;c.beginPath();if(c.roundRect)c.roundRect(xo,yo,ts,ts,10);else c.rect(xo,yo,ts,ts);c.stroke();
+    c.textAlign='center';c.font=`900 ${pas?15:19}px "Noto Sans TC", sans-serif`;c.fillStyle=d.c;c.fillText(d.g,xo+ts/2,yo+4);
+    const nm=(d.n||'').replace(/[・（(].*$/,'');c.font='700 9px "Noto Sans TC", sans-serif';c.fillStyle='rgba(255,255,255,.9)';c.fillText(nm.length>4?nm.slice(0,4):nm,xo+ts/2,yo+ts-13);
+    if(evo){c.font='900 10px Fredoka, sans-serif';c.fillStyle='#ffd35a';c.fillText('★',xo+ts-6,yo-2)}
+    for(let q=0;q<5;q++)rr(c,xo+ts/2-12.5+q*5.2,yo+ts+3,4,3,1,q<l?d.c:'rgba(255,255,255,.25)')});
   if(G.boss){const b=G.boss,sxp=W/2+(b.x-G.p.x)*S,syp=H/2+(b.y-G.p.y)*S,m=46;if(sxp<-20||sxp>W+20||syp<-20||syp>H+20){const a=Math.atan2(syp-H/2,sxp-W/2),k=Math.min((W/2-m)/Math.abs(Math.cos(a)||1e-6),(H/2-m)/Math.abs(Math.sin(a)||1e-6)),ax=W/2+Math.cos(a)*k,ay=H/2+Math.sin(a)*k,pu=1+.12*Math.sin(G.t*8);c.save();c.translate(ax,ay);c.rotate(a);c.scale(pu,pu);c.beginPath();c.moveTo(18,0);c.lineTo(-10,-13);c.lineTo(-4,0);c.lineTo(-10,13);c.closePath();c.fillStyle='#c45aff';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();c.restore();c.font='900 11px "Noto Sans TC", sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText('魔王',ax-Math.cos(a)*26,ay-Math.sin(a)*26+4);c.fillStyle='#fff';c.fillText('魔王',ax-Math.cos(a)*26,ay-Math.sin(a)*26+4)}}
   for(const z of G.Z)if(z.k==='shrine'&&!z.used){const dx=(z.x-G.p.x)*S,dy=(z.y-G.p.y)*S;if(Math.abs(dx)>W/2-20||Math.abs(dy)>H/2-20){const a=Math.atan2(dy,dx),k=Math.min((W/2-30)/Math.abs(Math.cos(a)||1e-6),(H/2-30)/Math.abs(Math.sin(a)||1e-6)),ax=W/2+Math.cos(a)*k,ay=H/2+Math.sin(a)*k;c.save();c.translate(ax,ay);c.rotate(a);tri(c,12,0,-6,-8,-6,8,'#ffe27a');c.restore()}}
   if(SV.minimap!==false){const ms=Math.round(Math.min(104,W*.24)),mx=W-ms-10,my=(G.hudB||84)+(G.coop?0:2),rad=700,k=ms/2/rad,cx=mx+ms/2,cy=my+ms/2;
@@ -3295,11 +3293,11 @@ function voice(f,t,d,kind,v){const c=AU.ctx,g=c.createGain(),lp=c.createBiquadFi
 function drum(kind,t,v){const c=AU.ctx;
   if(kind==='k'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.22);o.connect(g);g.connect(AU.mg);o.start(t);o.stop(t+.25)}
   else{const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type=kind==='h'?'highpass':'bandpass';f.frequency.value=kind==='h'?8000:1700;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+(kind==='h'?.04:.14));s.connect(f);f.connect(g);g.connect(kind==='h'?AU.mg:AU.bus);s.start(t,Math.random()*.5);s.stop(t+.2)}}
-const MLEN={"boss0":57.6,"boss1":54.0,"boss2":56.8421,"boss3":60.0,"boss5":56.1039,"boss6":52.0482,"boss":58.3784,"s1":83.0769,"s2":60.0,"s3":46.9565,"s4":68.5714,"s5":74.4828,"s6":58.3784,"town":86.4,"s0":65.4545,"boss4":55.3846};
+const MLEN={"boss0":57.6,"boss1":54.0,"boss2":56.8421,"boss3":60.0,"boss5":56.1039,"boss6":52.0482,"boss":58.3784,"s1":63.5294,"s2":57.6,"s3":65.4545,"s4":65.4545,"s5":65.4545,"s6":57.6,"town":86.4,"s0":61.7143,"boss4":55.3846};
 /* 真實樂器錄好的音檔（audio/*.mp3）：用到才下載，無縫循環；下載失敗才退回即時合成 */
 AU.buf={};AU.ld={};
 function musLoad(name){if(!AU.ctx||!MLEN[name])return Promise.resolve(null);if(AU.buf[name])return Promise.resolve(AU.buf[name]);if(AU.ld[name])return AU.ld[name];
-  return AU.ld[name]=fetch('audio/'+name+'.mp3?v=2').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>AU.ctx.decodeAudioData(b,res,rej))).then(buf=>{AU.buf[name]=buf;const keep=new Set(['town',AU.cur,AU.want,AU.pre]);for(const k in AU.buf)if(!keep.has(k)){delete AU.buf[k];delete AU.ld[k]}return buf}).catch(()=>{delete AU.ld[name];return null})}
+  return AU.ld[name]=fetch('audio/'+name+'.mp3?v=3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>AU.ctx.decodeAudioData(b,res,rej))).then(buf=>{AU.buf[name]=buf;const keep=new Set(['town',AU.cur,AU.want,AU.pre]);for(const k in AU.buf)if(!keep.has(k)){delete AU.buf[k];delete AU.ld[k]}return buf}).catch(()=>{delete AU.ld[name];return null})}
 function musPrefetch(name){AU.pre=name;musLoad(name)}
 function musStopSrc(){const o=AU.src;if(!o)return;AU.src=null;try{const c=AU.ctx,t=c.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(.0001,t+.7);o.s.stop(t+.75)}catch(e){}}
 function musStartBuf(name,buf){musStopSrc();const c=AU.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=buf;s.loop=true;s.loopStart=0;s.loopEnd=Math.min(buf.duration,MLEN[name]||buf.duration);g.gain.setValueAtTime(.0001,c.currentTime);g.gain.linearRampToValueAtTime(.62,c.currentTime+.5);s.connect(g);g.connect(AU.mg);s.start(c.currentTime+.02);AU.src={s,g,name}}
@@ -3512,7 +3510,7 @@ function renderTownUI(){const tu=$('townui');if(!tu||!SV.breed)return;const h=ho
   $('tinfo').innerHTML=`<b>${esc(dogName())}${SV.reb?`<span class="rebb">${SV.reb} 轉</span>`:''}</b><small>${JM[SV.job].n} · Base Lv ${SV.blv}</small><small>${SV.zeny.toLocaleString()} 金幣　🦴 ${SV.bones}</small>`;
   homeSync();
   $('tbtns').innerHTML=VISIT?`<button class="btn sm" data-tw="foot">留下腳印</button><button class="btn sm ghost" data-tw="out">回主城</button>`:inHouse?`<button class="btn sm" data-tw="edit">${houseEdit?'完成擺放':'擺放家具'}</button><button class="btn sm ghost" data-tw="shop">家具店</button><button class="btn sm ghost" data-tw="vis">訪客${MYVIS&&MYVIS.length?`（${MYVIS.length}）`:''}</button><button class="btn sm ghost" data-tw="out">出門</button>`
-    :`<button class="btn sm" data-tw="go">出戰</button><button class="btn sm ghost" data-tw="emote">社交</button><button class="btn sm ghost" data-tw="menu">選單</button><button class="btn sm ghost" data-tw="home">回家</button>`;
+    :`<button class="btn sm" data-tw="go">出戰</button><button class="btn sm ghost" data-tw="emote">社交</button><button class="btn sm ghost" data-tw="home">回家</button>`;
   $('tinfo2').innerHTML=VISIT?`<b>${esc(VISIT.n)}的家</b><small>${HOUSE_LV[VISIT.h.lv].n}・家具 ${VISIT.h.items.length} 件</small>`:inHouse?`<b>${esc(dogName())}的家・${HOUSE_LV[h.lv].n}</b><small>舒適度 ${homeComfort()}　出戰經驗 +${comfortExp().toFixed(1)}%　離線收入 +${Math.round(comfortIdle()*100)}%</small>`:'';
   $('tinfo2').classList.toggle('hide',!inHouse);
   const eb=$('editbar');eb.classList.toggle('hide',!(inHouse&&houseEdit));
@@ -3645,6 +3643,28 @@ function updateTown(dt){dt=Math.max(0,dt);townT+=dt;menuT+=dt;netTick(dt);
  if(near!==TP.near||(near&&near.dog)){TP.near=near;const tb=$('talkb');if(near){tb.textContent=near.exit?'出門':actLabel(near);tb.classList.remove('hide')}else tb.classList.add('hide')}
 }
 function townInteract(){const n=TP.near;if(!n)return;if(n.exit){leaveHouse();return}doAct(n)}
+
+/* 城鎮地圖：右上角小地圖，點開放大，點 NPC 自動走過去 */
+let townMapOpen=false;
+const TMAP_SHORT={gate:'出戰',tower:'無限塔',cave:'副本',jobm:'轉職',smith:'裝備',elder:'天賦',card:'卡片',salon:'毛色',cos:'時裝',pet:'寵物',board:'任務',shop:'商店',news:'消息',mail:'存檔',furn:'家具',home:'我家'};
+function tmapRect(big){const tw=TOWN.x1-TOWN.x0,th=TOWN.y1-TOWN.y0;if(big){const w=Math.min(W-24,520),h=w*th/tw;return{x:(W-w)/2,y:Math.max(60,(H-h)/2-20),w,h}}const w=Math.min(118,W*.3),h=w*th/tw;return{x:W-w-10,y:72,w,h}}
+function drawTownMap(c){const big=townMapOpen,R=tmapRect(big),k=R.w/(TOWN.x1-TOWN.x0),px=x=>R.x+(x-TOWN.x0)*k,py=y=>R.y+(y-TOWN.y0)*k,t=townT;
+  if(big){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,W,H)}
+  rr(c,R.x-3,R.y-3,R.w+6,R.h+6,12,'rgba(16,38,26,.82)');rr(c,R.x,R.y,R.w,R.h,9,'#7dbb5f');
+  c.fillStyle='#e6d3a6';c.fillRect(px(-34),py(-430),68*k,880*k);c.fillRect(px(-760),py(-34),1560*k,68*k);
+  circ(c,px(0),py(0),Math.max(3,60*k),'#8fd0f0');
+  c.textAlign='center';
+  for(const n of NPCS){if(n.id==='didi')continue;const x=px(n.x),y=py(n.y),bang=(n.id==='jobm'&&canJob())||(n.id==='elder'&&SV.tpe-tSpent()>0)||(n.id==='board'&&(achReady().length||questReady()));
+    if(big){c.font='800 12px "Noto Sans TC",sans-serif';const lb=TMAP_SHORT[n.id]||n.r,tw=c.measureText(lb).width+12;rr(c,x-tw/2,y-10,tw,20,10,n.id==='gate'?'#f5c542':'#fff8e6');c.fillStyle='#5a3a10';c.fillText(lb,x,y-6);if(bang){circ(c,x+tw/2-2,y-9,5,'#ff4a5a')}}
+    else{circ(c,x,y,2.6,n.id==='gate'?'#f5c542':'#fff8e6');if(bang)circ(c,x+3,y-3,2,'#ff4a5a')}}
+  const mx=px(TP.x),my=py(TP.y);circ(c,mx,my,big?7:4,'#ff6a3a');c.lineWidth=2;c.strokeStyle='#fff';c.beginPath();c.arc(mx,my,big?7:4,0,TAU);c.stroke();
+  if(big){c.font='800 13px "Noto Sans TC",sans-serif';c.fillStyle='#fff';c.fillText('點地點就會自動走過去・點空白處關閉',W/2,R.y+R.h+12)}
+  else{c.font='800 10px "Noto Sans TC",sans-serif';c.fillStyle='#fff';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.5)';c.strokeText('地圖',R.x+R.w/2,R.y+R.h+5);c.fillText('地圖',R.x+R.w/2,R.y+R.h+5)}}
+function townMapTap(sx,sy){const sm=tmapRect(false);
+  if(!townMapOpen){if(sx>=sm.x-6&&sx<=sm.x+sm.w+6&&sy>=sm.y-6&&sy<=sm.y+sm.h+18){townMapOpen=true;sfx('ui');return true}return false}
+  const R=tmapRect(true),k=R.w/(TOWN.x1-TOWN.x0);let best=null,bd=1e9;
+  for(const n of NPCS){if(n.id==='didi')continue;const d=Math.hypot(R.x+(n.x-TOWN.x0)*k-sx,R.y+(n.y-TOWN.y0)*k-sy);if(d<bd){bd=d;best=n}}
+  townMapOpen=false;if(best&&bd<32){const a=townTargets().find(o=>o.n===best);if(a){TP.go=a;TP.tgt=null;sfx('ui')}}return true}
 function renderTown(){const c=ctx,t=townT;c.setTransform(DPR,0,0,DPR,0,0);const [cx,cy]=camOf();
  if(inHouse){renderHouse(c,t);return}
  c.fillStyle='#6aaa50';c.fillRect(0,0,W,H);c.save();c.translate(W/2,H/2);c.scale(S,S);c.translate(-cx,-cy);
@@ -3677,7 +3697,7 @@ function renderTown(){const c=ctx,t=townT;c.setTransform(DPR,0,0,DPR,0,0);const 
  drawGuideArrow(c,t);for(const f of townFx){c.globalAlpha=Math.min(1,f.life);if(f.p)circ(c,f.x,f.y,f.dust?4:3,f.dust?'#efe4c8':'#9a7048');else{c.font='900 14px "Noto Sans TC",sans-serif';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.5)';c.strokeText(f.s,f.x,f.y);c.fillStyle=f.s==='♥'?'#ff5a7a':'#fff6b0';c.fillText(f.s,f.x,f.y)}c.globalAlpha=1}
  if(TP.near&&!TP.near.exit){const a=TP.near;c.globalAlpha=.5+.3*Math.sin(t*6);c.strokeStyle='#fff6b0';c.lineWidth=3;c.beginPath();c.ellipse(a.x,a.y+(a.n?(a.r||0):0)+4,26,9,0,0,TAU);c.stroke();c.globalAlpha=1}
  if(TP.tgt){c.globalAlpha=.6;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(TP.tgt[0],TP.tgt[1],10,4,0,0,TAU);c.stroke();c.globalAlpha=1}
- c.restore()}
+ c.restore();if(state==='town'&&!inHouse&&SV.breed)drawTownMap(c)}
 function drawTownPlayer(c,t){if(NET.duo){const dp=duoPose(NET.duo,NET.duo.a===myId()?'a':'b');drawEmoteDog(c,curSkin(),SV.job,dp.x,dp.y,t,dp.face,dp.mv,SV.wear,null,1.2,{pose:dp.P})}else drawEmoteDog(c,curSkin(),SV.job,TP.x,TP.y,t,TP.face,TP.mv,SV.wear,NET.me.em,1.2,{nap:(NET.me.nap&&!inHouse)||(inHouse&&TP.idle>4),sit:NET.me.sit});if(NET.me.say)drawBubble(c,TP.x,TP.y-40,PHRASES[NET.me.say.k],Math.min(1,(4-NET.me.say.t)*2));
  if(SV.pet&&PM[SV.pet]){TP.px=(TP.px===undefined?TP.x:TP.px)+((TP.x-TP.face*26)-(TP.px===undefined?TP.x:TP.px))*.08;TP.py=(TP.py===undefined?TP.y:TP.py)+((TP.y+8)-(TP.py===undefined?TP.y:TP.py))*.08;drawPet(c,SV.pet,TP.px,TP.py,t)}
  if(!VISIT||true){c.textAlign='center';c.font='900 12px "Noto Sans TC",sans-serif';const lb=dogName();c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(lb,TP.x,TP.y-30);c.fillStyle='#fff3a0';c.fillText(lb,TP.x,TP.y-30);drawHalo(c,TP.x,TP.y-46,t,SV.reb||0)}
@@ -3701,6 +3721,7 @@ function renderHouse(c,t){const h=curHome(),hb=houseBounds(),T=hb.T,wall=(WALLS.
 const HS={sc:1};
 function screenToWorld(px,py){if(inHouse){return [(px-W/2)/HS.sc,(py-H/2-30)/HS.sc]}const [cx,cy]=camOf();return [(px-W/2)/S+cx,(py-H/2)/S+cy]}
 function townDown(e){if(state!=='town'&&state!=='house')return;const r=cv.getBoundingClientRect(),[wx,wy]=screenToWorld(e.clientX-r.left,e.clientY-r.top);
+ if(!inHouse&&state==='town'&&townMapTap(e.clientX-r.left,e.clientY-r.top))return;
  if(inHouse&&houseEdit){const hb=houseBounds(),gx=Math.floor((wx-hb.x0)/hb.T),gy=Math.floor((wy-hb.y0)/hb.T);if(gx<0||gy<0||gx>=hb.L.w||gy>=hb.L.h)return;const h=homeData(),idx=h.items.findIndex(it=>it.x===gx&&it.y===gy);
    if(houseSel){if(idx>=0)return;if((h.inv[houseSel]||0)<=0){houseSel=null;renderTownUI();return}h.inv[houseSel]--;h.items.push({f:houseSel,x:gx,y:gy});sfx('drop');if(h.inv[houseSel]<=0)houseSel=null}
    else if(idx>=0){const it=h.items.splice(idx,1)[0];h.inv[it.f]=(h.inv[it.f]||0)+1;houseSel=it.f;sfx('ui')}
