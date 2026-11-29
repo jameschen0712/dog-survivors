@@ -185,6 +185,12 @@
     if (error) throw new Error(zh(error));
     return data || [];
   };
+  api.topWeek = async function (wk, n) {
+    if (!enabled) return [];
+    const { data, error } = await sb.from('leaderboard').select('user_id, username, name, sk, j, reb, lv, para, w').eq('w->>wk', wk).limit(300);
+    if (error) throw new Error(zh(error));
+    return (data || []).map(r => Object.assign(r, { wtower: +((r.w || {}).wt) || 0 })).filter(r => r.wtower > 0).sort((a, b) => b.wtower - a.wtower).slice(0, n || 50);
+  };
   api.topScores = async function (kind, n) {
     if (!enabled) return [];
     const col = kind === 'tower' ? 'tower' : 'score';

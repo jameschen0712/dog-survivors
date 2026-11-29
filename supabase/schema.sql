@@ -265,3 +265,4 @@ grant select on public.leaderboard_chars to anon;
 grant select, insert, update on public.leaderboard_chars to authenticated;
 drop trigger if exists leaderboard_chars_fill on public.leaderboard_chars;
 create trigger leaderboard_chars_fill before insert or update on public.leaderboard_chars for each row execute function public.leaderboard_fill();
+
