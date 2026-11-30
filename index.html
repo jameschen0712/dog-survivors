@@ -1889,7 +1889,7 @@ function end(win){
       if(rw.items.some(it=>it.uq))showTip('m2u','魔王專屬裝備！','<p>穿著它，<b>每局開場會自動獲得對應的遺物</b>。精煉要小心，碎掉就沒了！</p>')},1200);
     {const sp=rw.items.filter(it=>it.set!==undefined);if(sp.length){const own=new Set([...SV.inv,...SV.stor,...Object.values(SV.eq)].filter(x=>x&&x.set!==undefined).map(x=>x.set+x.slot));lines.push(`<div style="color:#2a7a8a;font-weight:700">撿到套裝：${sp.map(it=>`${it.n}`).join('、')}（${SETS[sp[0].set].n}套裝收集 ${['weapon','armor','acc'].filter(sl=>own.has(sp[0].set+sl)||sp.some(x=>x.slot===sl&&x.set===sp[0].set)).length}/3）</div>`)}}
     {const good=rw.items.filter(it=>it.rar>=2).sort((a,b)=>b.rar-a.rar),cnt=[0,0,0,0,0];for(const it of rw.items)cnt[it.rar]++;
-     const low=[0,1].filter(r=>cnt[r]).map(r=>`<b style="color:${RAR[r].c}">${RAR[r].n} ×${cnt[r]}</b>`).join('、');
+     const low=[4,3,2,1,0].filter(r=>cnt[r]).map(r=>`<b style="color:${RAR[r].c}">${RAR[r].n} ×${cnt[r]}</b>`).join('、');
      lines.push(rw.items.length?`<div>獲得裝備 ${rw.items.length} 件${low?`（${low}）`:''}</div><div class="lootgrid">`+[...good,...rw.items.filter(it=>it.rar<2)].slice(0,12).map((it,i)=>`<div class="lc r${it.rar}" style="--d:${.35+i*.32}s;--c:${RAR[it.rar].c}">${(ITEMREF[it.id]=it,'')}<div class="lcb">?</div><div class="lcf"><canvas class="iic" width="88" height="88" data-it="${it.id}"></canvas><b>${RAR[it.rar].n}</b><span>${it.n}</span></div></div>`).join('')+'</div>':'<div>這局沒有撿到裝備（打倒金框菁英怪必掉）</div>');
      G.lootFlip=[...good,...rw.items.filter(it=>it.rar<2)].slice(0,12).map(it=>it.rar);}
     if(G.matsGot&&Object.keys(G.matsGot).length)lines.push(`<div>狗屋材料：${Object.entries(G.matsGot).map(([k,v])=>`${MATN[k]} +${v}`).join('、')}</div>`);
@@ -2478,8 +2478,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.45.6';
+const VERSION='0.45.7';
 const NEWS=[
+ {v:'0.45.7',d:'11/30',t:'結算與屬性說明',items:[['調整','結算畫面的「獲得裝備」會列出每種稀有度各幾件，原本只列普通和精良'],['調整','角色屬性表：冷卻縮短超過 30% 時，會說明多的部分效果打折']]},
  {v:'0.45.6',d:'11/30',t:'提醒驚嘆號',items:[['新增','卡片碎片集滿 300 片時，研究員頭上會出現紅色「!」；手上有卡片、身上裝備又有對應的空卡槽時，工匠犬頭上也會出現「!」'],['新增','「前往」清單裡，有事情可以做的 NPC 旁邊也會標「!」']]},
  {v:'0.45.5',d:'11/30',t:'修正幸運流',items:[['修正','「幸運流」（會心流派）的效果沒有套用：爆擊率 +20%、爆擊傷害 +100% 都沒生效。已修好']]},
  {v:'0.45.4',d:'11/30',t:'修正跑腿犬不能攻擊',items:[['修正','跑腿犬（商人系一轉）的「金幣灑灑」不會發動，轉職後幾乎打不到怪。已修好，所有職業的招式都重新檢查過一遍'],['調整','撿金幣的音效換成比較清脆的鈴聲']]},
@@ -3726,7 +3727,7 @@ function statSheet(){const st=calcStats(),j=JM[SV.job],pc=v=>(Math.round(v*1000)
   const base=STATS.map(([k,n,ab])=>`${ab} ${stv(k)}`).join('　');
   $('statBody').innerHTML=`<div class="srh">${dogName()}　<small>${j.n}・Base Lv ${SV.blv}${SV.para?` ★${SV.para}`:''}・Job Lv ${SV.jlv}${SV.reb?`・轉生 ${SV.reb}`:''}</small></div>
    <p class="note" style="margin:2px 0 8px">${base}</p>
-   <h4>戰鬥</h4>${row('傷害倍率','×'+st.dmg.toFixed(2),'所有傷害')}${row('爆擊率',pc(Math.min(.75,st.crit)),st.crit>.75?'超過 75% 的部分轉成爆擊傷害':'')}${row('爆擊傷害','×'+st.critD.toFixed(2))}${row('招式冷卻',pc(1-st.cd)+' 縮短')}${row('招式範圍','×'+st.area.toFixed(2))}${row('傷害浮動',Math.round((st.lo||.75)*100)+'%～100%','DEX、轉職越高越穩定')}${st.bossDmg?row('對菁英/魔王傷害','+'+pc(st.bossDmg)):''}${row('物理／遠程／魔法招式','×'+st.phy.toFixed(2)+'／×'+st.rng.toFixed(2)+'／×'+st.mgc.toFixed(2),'STR／DEX／INT')}
+   <h4>戰鬥</h4>${row('傷害倍率','×'+st.dmg.toFixed(2),'所有傷害')}${row('爆擊率',pc(Math.min(.75,st.crit)),st.crit>.75?'超過 75% 的部分轉成爆擊傷害':'')}${row('爆擊傷害','×'+st.critD.toFixed(2))}${row('招式冷卻',pc(1-st.cd)+' 縮短',1-st.cd>.3?'超過 30% 的部分效果打折；一局內最多縮短 62%':'')}${row('招式範圍','×'+st.area.toFixed(2))}${row('傷害浮動',Math.round((st.lo||.75)*100)+'%～100%','DEX、轉職越高越穩定')}${st.bossDmg?row('對菁英/魔王傷害','+'+pc(st.bossDmg)):''}${row('物理／遠程／魔法招式','×'+st.phy.toFixed(2)+'／×'+st.rng.toFixed(2)+'／×'+st.mgc.toFixed(2),'STR／DEX／INT')}
    <h4>生存</h4>${row('最大生命',Math.round(st.hp))}${row('每秒回復',(Math.round(st.regen*10)/10))}${row('受到傷害減少',pc(Math.min(.6,st.dr)))}${row('閃避',pc(st.dodge||0))}${st.leech?row('擊倒回血','+'+Math.round(st.leech*10)/10):''}${st.revive?row('復活次數',st.revive):''}
    <h4>其他</h4>${row('移動速度','×'+st.spd.toFixed(2))}${row('撿取範圍',Math.round(st.mag))}${row('經驗加成','×'+st.exp.toFixed(2))}${row('金幣加成','×'+st.zeny.toFixed(2))}
    <h4>裝備</h4>${eq}${sets}
