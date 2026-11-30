@@ -456,7 +456,7 @@ const JOBS=[
 const TM=[1,1.15,1.5,1.95,2.6],TIERN=['見習','一轉','二轉','三轉','四轉'],JREQ=[10,30,40,40],JCAP=[10,40,50,50,60];
 const JM={},SKL={};
 /* 職業平衡（V0.24 模擬結果）：太弱的職業招式加傷害，太強的稍微降 */
-const JTUNE={"priest":0.88,"smith":0.92,"sage":1.06,"hunter":0.88,"dancer":2.4,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.8,"rogue":1.1,"snov2":0.85,"gun2":2.3,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.75,"snov":1.25,"gun":1.4,"sword":0.95,"archer":1.25,"aco":1.8,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.5};
+const JTUNE={"priest":0.88,"smith":0.92,"sage":1.06,"hunter":0.88,"dancer":2.0,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.5,"rogue":1.1,"snov2":0.78,"gun2":2.3,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.75,"snov":1.25,"gun":1.4,"sword":0.95,"archer":1.25,"aco":1.5,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.5};
 for(const r of JOBS){const j={id:r[0],n:r[1],line:r[2],tier:r[3],p:r[4],c:r[5],acc:r[6]};j.sk=r[7].map((s,i)=>{const o={id:r[0]+'_'+i,n:s[0],g:s[1],k:s[2],c:s[3],x:s[4]||{},m:TM[r[3]]*(JTUNE[r[0]]||1),sig:i===0,job:r[0]};SKL[o.id]=o;return o});JM[j.id]=j}
 const kids=id=>JOBS.filter(r=>r[4]===id).map(r=>r[0]);
 function chain(id){const a=[];while(id){a.unshift(id);id=JM[id].p}return a}
@@ -1570,12 +1570,12 @@ const FIRE={
   storm(w,l,ar){const s=w.s,t=cluster();if(!t)return;G.Z.push({k:'storm',x:t.x,y:t.y,R:(110+10*l)*ar,life:3,max:3,tick:0,dmg:skDmg(s,l,1),c:s.c,s})},
   lov(w,l,ar){const s=w.s,t=cluster();if(!t)return;G.Z.push({k:'lov',x:t.x,y:t.y,R:(130+10*l)*ar,life:2.5,max:2.5,tick:0,dmg:skDmg(s,l,1),c:s.c})},
   meteor(w,l,ar){const s=w.s,n=1+(l>>1);for(let i=0;i<n;i++){const t=cluster();if(!t)return;G.Z.push({k:'met',x:t.x+R(-30,30),y:t.y+R(-30,30),R:(75+8*l)*ar*(s.x.big?1.25:1),dmg:skDmg(s,l,1),life:.8+i*.25,max:.8+i*.25,c:s.c})}},
-  arrow(w,l,ar){const s=w.s,p=G.p,x=s.x,[a0]=aim(700),n=(x.n||1)+(l>=3)+(l>=5),sp=x.bullet?820:x.big?760:600,d=skDmg(s,l,1);
-    for(let i=0;i<n;i++){const off=x.spread?(i-(n-1)/2)*.18:0,delay=x.spread?0:i*.07;setTimeout0(delay,()=>{const [aa]=x.spread?[a0]:aim(700);const A=aa+off;G.P.push({k:x.bullet?'bullet':x.knife?'knife':'arrow',x:G.p.x,y:G.p.y-4,vx:Math.cos(A)*sp,vy:Math.sin(A)*sp,r:x.big?7:5,dmg:d,pr:(x.pr||0)+(l>>1)+1,life:1.1,hits:new Set(),c:s.c,big:x.big});if(x.bullet)fx({k:'impact',x:G.p.x+Math.cos(A)*16,y:G.p.y-4+Math.sin(A)*16,c:'#fff27a',R:10,life:.08,max:.08})})}},
+  arrow(w,l,ar){const s=w.s,p=G.p,x=s.x,[a0]=aim(x.bullet?430:700),n=(x.n||1)+(l>=3)+(l>=5),sp=x.bullet?820:x.big?760:600,d=skDmg(s,l,1);
+    for(let i=0;i<n;i++){const off=x.spread?(i-(n-1)/2)*.18:0,delay=x.spread?0:i*.07;setTimeout0(delay,()=>{const [aa]=x.spread?[a0]:aim(x.bullet?430:700);const A=aa+off;G.P.push({k:x.bullet?'bullet':x.knife?'knife':'arrow',x:G.p.x,y:G.p.y-4,vx:Math.cos(A)*sp,vy:Math.sin(A)*sp,r:x.big?7:5,dmg:d,pr:(x.pr||0)+(l>>1)+1,life:x.bullet?.55:1.1,hits:new Set(),c:s.c,big:x.big});if(x.bullet)fx({k:'impact',x:G.p.x+Math.cos(A)*16,y:G.p.y-4+Math.sin(A)*16,c:'#fff27a',R:10,life:.08,max:.08})})}},
   shower(w,l,ar){const s=w.s,t=cluster();if(!t)return;G.Z.push({k:'shower',x:t.x,y:t.y,R:(80+8*l)*ar*(s.x.big?1.3:1),life:.55,max:.55,dmg:skDmg(s,l,1),c:s.c,done:false,arrows:Array.from({length:18},()=>[R(-1,1),R(-1,1),R(0,.25)])})},
   trap(w,l,ar){const s=w.s,p=G.p;if(G.Z.filter(z=>z.k==='trap').length>=10)return;G.Z.push({k:'trap',x:p.x+R(-10,10),y:p.y+8,R:(65+8*l)*ar*(s.x.big?1.25:1),dmg:skDmg(s,l,1),arm:.5,life:14,max:14,c:s.c,plant:s.x.plant})},
   falcon(w,l,ar){const s=w.s,p=G.p,n=1+(l>>1),ts=nearestN(p.x,p.y,n,600);ts.forEach((t,i)=>G.Z.push({k:'falcon',sx:p.x-60,sy:p.y-220,t:t,life:.4+i*.12,max:.4+i*.12,dmg:skDmg(s,l,1),c:s.c,big:s.x.big}))},
-  heal(w,l,ar){const s=w.s,p=G.p,v=10+6*l;heal(v,1);txt(p.x,p.y-34,'+'+Math.max(1,Math.round(v)),'#7fe3a0',true);fx({k:'beam',x:p.x,y:p.y,w:30,c:'#c8ffd8',life:.5,max:.5});
+  heal(w,l,ar){const s=w.s,p=G.p,v=skLine(s)==='ac'?6+3.5*l:10+6*l;heal(v,1);txt(p.x,p.y-34,'+'+Math.max(1,Math.round(v)),'#7fe3a0',true);fx({k:'beam',x:p.x,y:p.y,w:30,c:'#c8ffd8',life:.5,max:.5});
     for(let i=0;i<10;i++)fx({k:'plus',x:p.x+R(-20,20),y:p.y+R(-10,10),vy:-R(30,70),c:'#7fe3a0',life:.9,max:.9});areaHit(p.x,p.y,(80+8*l)*ar,skDmg(s,l,1),200);fx({k:'ring',x:p.x,y:p.y,R:(80+8*l)*ar,c:'#bfffd0',life:.35,max:.35})},
   holy(w,l,ar){const s=w.s,n=(s.x.n||1)+(l>>1),v=inView();for(let i=0;i<n&&v.length;i++){const t=v.splice(Math.floor(Math.random()*v.length),1)[0];G.Z.push({k:'pillar',x:t.x,y:t.y,life:.12+i*.08,max:.12+i*.08,dmg:skDmg(s,l,1),R:(36+(s.x.big?14:0))*ar,c:s.c,fire:s.x.fire})}},
   combo(w,l,ar){const s=w.s,[a,t]=aim(130*ar),d=skDmg(s,l,1),n=s.x.big?5:3;if(!t){fx({k:'swing',x:G.p.x,y:G.p.y,a,R:36,w:10,c:s.c,life:.15,max:.15});return}
@@ -1595,8 +1595,9 @@ const FIRE={
     lineHit(p.x-L,p.y,0,L*2,wd,d,120);lineHit(p.x,p.y-L,Math.PI/2,L*2,wd,d,120);flash=Math.max(flash,.15)},
   breath(w,l,ar){const s=w.s,[a]=aim(260);G.Z.push({k:'breath',a,life:.6,max:.6,tick:0,dmg:skDmg(s,l,1),c:s.c,L:(170+12*l)*ar})},
   bolt(w,l){const s=w.s,p=G.p,n=1+(l>>1),ts=nearestN(p.x,p.y,n);for(let i=0;i<n;i++){const t=ts.length?ts[i%ts.length]:null;let a=t?Math.atan2(t.y-p.y,t.x-p.x):Math.atan2(p.fy,p.fx)+R(-.5,.5);a+=R(-.3,.3);
-    G.P.push({k:'bolt',x:p.x,y:p.y-6,vx:Math.cos(a)*360,vy:Math.sin(a)*360,r:7,dmg:skDmg(s,l,1),pr:1+(l>>2),life:2.2,tg:t,hits:new Set(),c:s.c,heart:s.x.heart})}}
+    G.P.push({k:'bolt',x:p.x,y:p.y-6,vx:Math.cos(a)*360,vy:Math.sin(a)*360,r:7,dmg:skDmg(s,l,1),pr:1+(l>>2),life:skLine(s)==='gs'?1.2:2.2,tg:t,hits:new Set(),c:s.c,heart:s.x.heart})}}
 };
+const skLine=s=>{const j=JM[String(s.id||'').split('_')[0]];return j?j.line:''};
 function setTimeout0(delay,fn){G.Z.push({k:'later',life:delay,max:delay||1,fn})}
 function orbN(w){return Math.min(w.evo?8:6,1+(w.evo?8:w.l))}
 function orbPos(w,i){const n=orbN(w),Rr=(70+6*(w.evo?8:w.l))*G.st.area,a=w.a+i*TAU/n;return [G.p.x+Math.cos(a)*Rr,G.p.y+Math.sin(a)*Rr,a]}
@@ -1703,10 +1704,10 @@ function updWorld(dt){const p=G.p;
 function updWeapons(dt){const p=G.p;
   const ar=G.st.area;
   for(const id in G.wep){const w=G.wep[id],s=w.s,l=w.evo?8:w.l,k=s.k;
-    if(k==='orb'){w.a+=(2.4+.2*l)*dt;const n=orbN(w);
+    if(k==='orb'){w.a+=(2.4+.2*l)*dt;const n=orbN(w);if(skLine(s)==='sn'){w.ot=((w.ot||0)+dt)%3.6;if(w.ot>2.4)continue}
       for(let i=0;i<n;i++){const [ox,oy,a]=orbPos(w,i);near(ox,oy,M,e=>{if(e.dead||e.orbT>0)return;if(Math.hypot(e.x-ox,e.y-oy)<e.r+11){e.orbT=.4;hurt(e,skDmg(s,l,1),Math.cos(a),Math.sin(a),60);sparks(ox,oy,3,s.c,120)}})}
       continue}
-    if(k==='aura'||k==='sanct'){w.tick-=dt;w.a+=dt;if(w.tick<=0){w.tick=.5;areaHit(p.x,p.y,auraR(w),skDmg(s,l,1),25);if(k==='sanct')heal(.3+.25*l,1)}continue}
+    if(k==='aura'||k==='sanct'){w.tick-=dt;w.a+=dt;if(w.tick<=0){w.tick=.5;areaHit(p.x,p.y,auraR(w),skDmg(s,l,1),25);if(k==='sanct')heal(skLine(s)==='ac'?.18+.15*l:.3+.25*l,1)}continue}
     w.cd-=dt;if(w.cd>0)continue;w.cd=Math.max(.15,MECH[k].cd*(1-.06*(l-1)))*Math.max(.38,G.st.cd)*(G.bfav&&G.bfav.includes(k)?G.bcd:1);FIRE[k](w,l,ar);skillSfx(s);
   }
 }
@@ -2478,8 +2479,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.46.1';
+const VERSION='0.46.2';
 const NEWS=[
+ {v:'0.46.2',d:'11/30',t:'招式調整',items:[['調整','槍手系子彈射程縮短約一半（牛仔犬、快槍牛仔犬），要靠近一點才打得到；快槍牛仔犬的追蹤子彈飛行時間也縮短'],['調整','聖職系補血量下修：療癒犬的治療約少 40%，聖職系的結界回血約少 40%（其他職業的結界不變）'],['調整','超級幼犬的「萬能小星星」改成轉 2.4 秒、停 1.2 秒，停下來的時候要靠其他招式保護自己'],['調整','療癒犬、功夫犬、舞步犬、超級幼犬・進化傷害小幅下修：實測同階裡最難輸的幾個職業']]},
  {v:'0.46.1',d:'11/30',t:'全職業平衡',items:[['調整','冰霜山脈、天空之城的魔王血量再提高（比原本 +30%）：二轉之後幾乎不會輸，現在要認真打'],['調整','幾乎不會輸的職業小幅削弱：療癒犬、天使犬、超級幼犬、超級幼犬・進化、小獵犬、獵犬、牛仔犬、快槍牛仔犬、跑腿犬、工匠犬的傷害和生命都降一些'],['調整','護衛犬（劍士一轉）傷害小幅提高：原本是前期最容易輸的職業']]},
  {v:'0.46.0',d:'11/30',t:'魔王加強・職業平衡',items:[['調整','前五張地圖（青青草原到天空之城）的魔王血量 +15%，預警大招放得更頻繁，一定要走位'],['新增','超級幼犬（超級初心者一轉）開場多一招遠距離的「星星飛鏢」，不用一直貼著魔王打'],['調整','牛仔犬、快槍牛仔犬（槍手一轉、二轉）傷害 -20%、生命 -10%：原本太輕鬆，幾乎不會輸'],['調整','難度越高，近戰和遠程招式的傷害加成越多（每級 +1.5%，最多 +15%），讓近戰、遠程也能往高難度爬；範圍招式不變']]},
  {v:'0.45.11',d:'11/30',t:'屬性表顯示流派',items:[['新增','角色屬性表（點左上角名字）最上面會顯示目前的流派和效果，並註明流派加成是出戰時才套用']]},
@@ -3160,7 +3162,7 @@ function render(){
     if(!drawn)drawPlayer();
     if(G.pet)drawPet(ctx,G.pet.id,G.pet.x,G.pet.y,t);
     for(const cc of (G.coop?coopAll():[null])){if(cc){if(cc.p.down||cc.p.dead)continue;useCtx(cc)}
-    for(const w of Object.values(G.wep))if(w.s.k==='orb'){const n=orbN(w),x0=w.s.x;for(let i=0;i<n;i++){const [x,y,a]=orbPos(w,i);
+    for(const w of Object.values(G.wep))if(w.s.k==='orb'&&!(skLine(w.s)==='sn'&&(w.ot||0)>2.4)){const n=orbN(w),x0=w.s.x;for(let i=0;i<n;i++){const [x,y,a]=orbPos(w,i);
       if(x0.petal){for(let q=0;q<5;q++)ell(ctx,x+Math.cos(q*1.256+t*4)*5,y+Math.sin(q*1.256+t*4)*5,5,3,q*1.256+t*4,w.s.c);circ(ctx,x,y,3,'#fff27a')}
       else if(x0.axe){ctx.save();ctx.translate(x,y);ctx.rotate(t*12);rr(ctx,-1.5,-11,3,22,1,'#8a5a2b');ctx.beginPath();ctx.moveTo(1,-11);ctx.quadraticCurveTo(13,-7,9,2);ctx.lineTo(1,-2);ctx.closePath();ctx.fillStyle=w.s.c;ctx.fill();ctx.restore()}
       else if(x0.drone){rr(ctx,x-8,y-4,16,8,3,'#5a6a7a');circ(ctx,x,y,2.5,'#ff5a5a');ctx.fillStyle='rgba(200,230,255,.6)';ell(ctx,x-9,y-6,6,1.5,Math.sin(t*40),'rgba(200,230,255,.7)');ell(ctx,x+9,y-6,6,1.5,-Math.sin(t*40),'rgba(200,230,255,.7)')}
