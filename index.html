@@ -453,7 +453,7 @@ const JOBS=[
 ['gun2','快槍牛仔犬','gs',2,'gun','#ffb347','cowboy',[['追蹤子彈','追','bolt','#ffb347'],['快拔槍','拔','arrow','#fff27a',{n:3,bullet:1}]]],
 ['gun3','叛逆牛仔犬','gs',3,'gun2','#ff8a3d','cowboy',[['迴旋彈鏈','鏈','boomer','#ff8a3d',{shape:'blade'}],['爆破地雷','雷','trap','#ff8a3d']]],
 ['gun4','傳奇牛仔神犬','gs',4,'gun3','#ff5a3a','cowboy',[['火力全開','火','meteor','#ff5a3a'],['西部大決鬥','亡','nova','#ffcf7a',{big:1}]]]];
-const TM=[1,1.15,1.5,1.95,2.6],TIERN=['見習','一轉','二轉','進階二轉','三轉'],JREQ=[10,30,40,40],JCAP=[10,40,50,50,60];
+const TM=[1,1.15,1.5,1.95,2.6],TIERN=['見習','一轉','二轉','三轉','四轉'],JREQ=[10,30,40,40],JCAP=[10,40,50,50,60];
 const JM={},SKL={};
 /* 職業平衡（V0.24 模擬結果）：太弱的職業招式加傷害，太強的稍微降 */
 const JTUNE={"sage":1.06,"hunter":0.94,"dancer":2.4,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.8,"rogue":1.1,"snov2":0.95,"gun2":3.2,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.8,"snov":1.56,"gun":2.2,"sword":0.88,"archer":1.6,"aco":2.7,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.35};
@@ -654,7 +654,7 @@ const CM={};for(const r of CARDS)CM[r[0]]={id:r[0],n:r[1],slot:r[2],mods:r[3],sr
 const MODN={atk:['傷害','%'],cd:['冷卻縮短','%'],spd:['移速','%'],area:['範圍','%'],hp:['生命',''],regen:['回復/秒',''],mag:['撿取範圍','%'],crit:['爆擊率','%'],exp:['經驗','%'],zeny:['金幣','%'],dr:['減傷','%'],critD:['爆擊傷害','%']};
 const modTxt=mods=>mods.map(([k,v])=>`${MODN[k][0]} ${k==='cd'?'-':'+'}${v}${MODN[k][1]}`).join('、');
 function applyMod(st,k,v){if(k==='atk')st.dmg+=v/100;else if(k==='cd')st.cd*=1-v/100;else if(k==='spd')st.spd+=v/100;else if(k==='area')st.area+=v/100;else if(k==='hp')st.hp+=v;else if(k==='regen')st.regen+=v;else if(k==='mag')st.mag*=1+v/100;else if(k==='crit')st.crit+=v/100;else if(k==='exp')st.exp+=v/100;else if(k==='zeny')st.zeny+=v/100;else if(k==='dr')st.dr+=v/100;else if(k==='critD')st.critD+=v/100}
-const CARD_RATE={normal:.0001,elite:.003,boss:.03};
+const CARD_RATE={normal:.00002,elite:.003,boss:.03};
 
 /* ---------- pets ---------- */
 const PETS=[['chick','小雞','#ffe27a',['mag',25],0],['bird','小藍鳥','#7fc8ff',['cd',4],0],['turtle','小烏龜','#6ab070',['dr',4],0],['bunny','小白兔','#ffffff',['spd',5],1],['fox','小狐狸','#ff9a4a',['crit',5],1],['owlet','小貓頭鷹','#a8865a',['exp',12],1],['penguin2','小企鵝','#2a3040',['area',6],2],['wyvern','小飛龍','#ff5a3a',['atk',8],3],['cat_silver','錢錢','#dfe3ea',['zeny',18],3],['cat_calico','阿咪','#e8954a',['crit',6],2],['cat_grey','小卡','#8f98a6',['hp',30],1],['pup_gold','金金','#e0a94a',['atk',6],2],['pup_malt','棉棉','#fbf8f2',['spd',6],2]];
@@ -691,7 +691,7 @@ function drawPet(c,id,x,y,t){const pt=PM[id],b=Math.sin(t*8)*1.5;if(id==='pup_go
 const ACH=[
  ['a_run1','第一次出戰',()=>(SV.st||{}).runs>=1,3],['a_k500','擊倒 500 隻怪物',()=>(SV.st||{}).kills>=500,5],['a_k5000','擊倒 5,000 隻怪物',()=>(SV.st||{}).kills>=5000,10],['a_k30000','擊倒 30,000 隻怪物',()=>(SV.st||{}).kills>=30000,20],
  ['a_clear1','第一次通關',()=>(SV.cleared||0)>=1,5],['a_clear3','通關熔岩洞窟',()=>(SV.cleared||0)>=3,10],['a_clear5','通關全部關卡',()=>(SV.cleared||0)>=5,30],
- ['a_job1','完成一轉',()=>JM[SV.job].tier>=1,5],['a_job2','完成二轉',()=>JM[SV.job].tier>=2,10],['a_job3','完成進階二轉',()=>JM[SV.job].tier>=3,15],['a_job4','完成三轉',()=>JM[SV.job].tier>=4,30],
+ ['a_job1','完成一轉',()=>JM[SV.job].tier>=1,5],['a_job2','完成二轉',()=>JM[SV.job].tier>=2,10],['a_job3','完成三轉',()=>JM[SV.job].tier>=3,15],['a_job4','完成四轉',()=>JM[SV.job].tier>=4,30],
  ['a_t10','無限之塔 10 層',()=>(SV.towerBest||0)>=10,5],['a_t30','無限之塔 30 層',()=>(SV.towerBest||0)>=30,15],['a_t60','無限之塔 60 層',()=>(SV.towerBest||0)>=60,30],
  ['a_card5','收集 5 種卡片',()=>Object.keys(SV.cardSeen||{}).length>=5,5],['a_card15','收集 15 種卡片',()=>Object.keys(SV.cardSeen||{}).length>=15,15],
  ['a_skin10','收集 10 款毛色',()=>SV.owned.length>=10,10],['a_skin30','收集 30 款毛色',()=>SV.owned.length>=30,30],['a_cos20','收集 20 件時裝',()=>(SV.cown||[]).length>=20,15],['a_cos80','收集 80 件時裝',()=>(SV.cown||[]).length>=80,40],['a_cosset','集滿一整套時裝',()=>cosSets().length>=1,20],
@@ -750,7 +750,7 @@ const dogName=()=>cleanName(SV.name)||SKM[curSkin()].n;
 const curSkin=()=>(SV.skin&&SV.skin[SV.breed])||BASE[SV.breed||'shiba'];
 const owns=id=>SKM[id]&&(SKM[id].rar===0||SV.owned.includes(id));
 /* 練等速度：一轉約 5 局、二轉約 35 局、三轉約 75 局、四轉約 160 局 */
-const JNM=[8,15,22,100,100],bNeed=l=>Math.floor(42*l**1.5*1.05**Math.max(0,l-40)*(6.4+.4*l)),jNeed=(l,t)=>Math.floor((25+22*t)*l**1.5*(JNM[t]||45));
+const JNM=[8,15,22,135,135],bNeed=l=>Math.floor(42*l**1.5*1.05**Math.max(0,l-40)*(6.4+.4*l)),jNeed=(l,t)=>Math.floor((25+22*t)*l**1.5*(JNM[t]||45));
 
 /* ---------- talents ---------- */
 const TB=[
@@ -792,7 +792,7 @@ function codexNote(items){SV.codex=SV.codex||{set:{},uq:{}};for(const it of item
 function codexHTML(){const C=SV.codex||{set:{},uq:{}};let ns=0,nu=0;const rows=SETS.map((S,i)=>{const pcs=ITYPES.map(sl=>{const h=C.set[i+':'+sl];if(h)ns++;return `<span class="cx ${h?'on':''}">${S.n}${SETPC[sl]}</span>`}).join('');const u=UNIQ[i],hu=C.uq[i+1];if(hu)nu++;return `<div class="cxr"><b>${STAGES[i].n}</b>${pcs}<span class="cx uq ${hu?'on':''}">${u.n}</span></div>`}).join('');
   return `<h3>收藏圖鑑　<span class="note">套裝 ${ns}/${SETS.length*ITYPES.length}・魔王專屬 ${nu}/${UNIQ.length}（只記錄，不給額外加成）</span></h3><div class="box">${rows}</div>`}
 function dropInfo(i){const S=STAGES[i],own=[...SV.inv,...(SV.stor||[]),...Object.values(SV.eq||{})].filter(Boolean),pc=v=>(v*100<.1?(v*100).toFixed(2):v*100<1?(v*100).toFixed(1):Math.round(v*100))+'%';
-  const cards=S.pool.map(k=>{const c=CM['c_'+k];return c?`${SV.cards['c_'+k]?'✓':'・'}${EN[k]}：${c.n} ${pc(CARD_RATE.normal)}（菁英 ${pc(CARD_RATE.elite)}）`:''}).filter(Boolean).join('<br>');
+  const cards=S.pool.map(k=>{const c=CM['c_'+k];return c?`${SV.cards['c_'+k]?'✓':'・'}${EN[k]}：${c.n} ${(CARD_RATE.normal*100).toFixed(3)}%（菁英 ${pc(CARD_RATE.elite)}）`:''}).filter(Boolean).join('<br>');
   const bc=CM['c_b'+i];const st=SETS[i],u=UNIQ[i];
   const setOwn=ITYPES.map(sl=>`${own.some(x=>x.set===i&&x.slot===sl)?'✓':'・'}${st.n}${SETPC[sl]}`).join('　');
   return `<details class="dinfo"><summary>掉落資訊</summary><div><b>卡片</b><br>${cards}${bc?`<br>${SV.cards['c_b'+i]?'✓':'・'}${S.boss}：${bc.n} ${pc(CARD_RATE.boss)}`:''}<br><b>${st.n}套裝</b>（稀有以上裝備有 6% 機率是套裝，8 個部位都有，穿滿 2 件、3 件就有效果）<br>${setOwn}<br><small>${setTxt(i)}</small><br><b>魔王專屬</b>：${own.some(x=>x.uq===i+1)?'✓':'・'}${u.n} ${pc(UNIQ_RATE)}（難度越高越容易）<br><small>每局自動獲得遺物「${RELICS[u.rel].g} ${RELICS[u.rel].n}」</small><br><b>素材</b>：🪨 精煉礦石（菁英 25%、魔王 ${2+Math.floor(i/2)} 個）、💎 升階石（魔王 25%）、📜 保護卷（魔王 8%）、🧩 卡片碎片</div></details>`}
@@ -942,7 +942,7 @@ function calcStats0(){
   st.lo=Math.min(.95,.72+(stv('dex')-1)*.0015+(JM[SV.job]?JM[SV.job].tier:0)*.035);
   st.exp+=comfortExp()/100;
   if(SV.pet&&PM[SV.pet]){const [k,v]=petBon(SV.pet);applyMod(st,k,v)}
-  st.hp=Math.round(st.hp*(1+st.hpPct));st.hp=Math.round(st.hp*(JHP[SV.job]||1));return st;
+  {const r=1-st.cd;if(r>.3)st.cd=1-(.3+(r-.3)*.45)}st.hp=Math.round(st.hp*(1+st.hpPct));st.hp=Math.round(st.hp*(JHP[SV.job]||1));return st;
 }
 
 /* ---------- drawing helpers ---------- */
@@ -1707,7 +1707,7 @@ function updWeapons(dt){const p=G.p;
       for(let i=0;i<n;i++){const [ox,oy,a]=orbPos(w,i);near(ox,oy,M,e=>{if(e.dead||e.orbT>0)return;if(Math.hypot(e.x-ox,e.y-oy)<e.r+11){e.orbT=.4;hurt(e,skDmg(s,l,1),Math.cos(a),Math.sin(a),60);sparks(ox,oy,3,s.c,120)}})}
       continue}
     if(k==='aura'||k==='sanct'){w.tick-=dt;w.a+=dt;if(w.tick<=0){w.tick=.5;areaHit(p.x,p.y,auraR(w),skDmg(s,l,1),25);if(k==='sanct')heal(.3+.25*l,1)}continue}
-    w.cd-=dt;if(w.cd>0)continue;w.cd=Math.max(.15,MECH[k].cd*(1-.06*(l-1)))*G.st.cd*(G.bfav&&G.bfav.includes(k)?G.bcd:1);FIRE[k](w,l,ar);skillSfx(s);
+    w.cd-=dt;if(w.cd>0)continue;w.cd=Math.max(.15,MECH[k].cd*(1-.06*(l-1)))*Math.max(.38,G.st.cd)*(G.bfav&&G.bfav.includes(k)?G.bcd:1);FIRE[k](w,l,ar);skillSfx(s);
   }
 }
 function updProj(dt){const p=G.p,CO=G.coop;
@@ -2478,8 +2478,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.45.1';
+const VERSION='0.45.2';
 const NEWS=[
+ {v:'0.45.2',d:'11/30',t:'加成上限・卡片掉率',items:[['調整','冷卻縮短設了上限：裝備冷卻縮短超過 30% 後，多的部分效果打折，一局內最快也只能縮到原本的 38%。一般裝備幾乎不受影響，只有全身頂級裝才會被壓下來'],['調整','一般怪卡片掉率改成 0.002%：一局會打倒上千隻怪，原本的機率平均三局就掉一張，太好拿了。菁英 0.3%、魔王 3% 不變'],['調整','四轉需要的經驗再多一些，大約 160 局'],['修正','職業等級名稱統一成一轉到四轉（原本有些地方寫「進階二轉」）'],['調整','主城裡閒晃的狗狗走到 NPC 旁邊時，名字會變淡，不會蓋住 NPC 的名字']]},
  {v:'0.45.1',d:'11/30',t:'培養節奏・新手引導',items:[['調整','練等節奏重新校正（從 Lv1 實際玩上百局驗證）：一轉約 5 局、二轉約 35 局、三轉約 75 局，四轉要更久'],['調整','卡片更難拿：一般怪 0.01%、菁英 0.3%，魔王維持 3%'],['調整','卡片碎片：菁英有機率掉 1 片、魔王 3 片，兌換改成 300 片換一張'],['調整','盜賊系一轉、二轉（偷襪小賊、影子犬、搗蛋鬼）傷害提高，前期比較不會卡關'],['新增','新手目標多兩步：精煉一件裝備、看掉落資訊挑地圖刷'],['調整','開局說明、關卡提示、本週魔王和每日副本的說明，都改成怪物潮的新玩法']]},
  {v:'0.45.0',d:'11/30',t:'九格裝備欄',items:[['新增','裝備欄擴充成 9 格：頭飾、眼鏡、嘴巴、武器、身體、披風、鞋子、飾品×2，每個部位都有自己的造型和圖示'],['新增','裝備頁改成裝備視窗：中間是你的狗狗，兩側是 9 個裝備格，點格子就能看詳細、精煉、升階、插卡，下面直接列出背包裡可以換上的同部位裝備並比較好壞'],['調整','總強度和原本差不多：生命分給身體、頭飾、披風、鞋子、嘴巴；爆擊分給兩個飾品和眼鏡；詞條和卡片效果依部位分攤（頭飾、眼鏡、嘴巴、披風、鞋子的卡片效果減半）。原本的裝備會先變弱一點，把新部位穿滿就會回到原本的強度'],['調整','套裝擴充到 8 個部位都會掉，穿 2、3 件有效果；部分魔王專屬裝改到新部位（古樹之冠＝頭飾、蛛后絲袍＝披風、猛獁冰牙＝嘴巴、法老黃金面具＝眼鏡）']]},
  {v:'0.44.0',d:'11/30',t:'新怪物・魔王招牌大招・圖鑑',items:[['新增','4 種新怪物職責：🎯射手會瞄準開槍（會先出現瞄準線）、💣自爆怪靠近會閃紅光後爆炸、💚補師會幫附近的怪回血、⛏️鑽地怪會從地底突襲（冒出前地上有紅圈）。越後面的地圖越常出現'],['新增','7 隻魔王各有招牌大招：古樹王藤蔓追擊、巨蛛女王蛛網、熔岩巨人火山噴發、雪原猛獁雪崩（找缺口）、雷鳥連續落雷、法老詛咒陣（只有一格安全）、時計魔王指針轉圈'],['新增','背包裡的裝備會直接顯示「比身上：主屬性 +X↑、綜合較好／較差」'],['新增','卡片研究所新增收藏圖鑑：記錄拿過的套裝和魔王專屬裝（只記錄，不給額外加成）'],['新增','第一次拿到素材、套裝、魔王專屬裝、集滿卡片碎片時，會跳出說明'],['調整','音效升級：打擊更厚實、升級和撿寶改成鈴聲加閃亮音、轉職和通關更有氣勢，傳說裝備掉落有專屬音效'],['調整','「怎麼玩」說明更新成怪物潮和新怪物的玩法']]},
@@ -2682,7 +2683,7 @@ function renderHub(){
       <h3 data-anchor="stor">倉庫（${SV.stor.length}/${STOR}）　<span class="note">所有狗狗共用：把裝備放進來，換另一隻狗就能拿出來用</span></h3>${SV.invMoved?`<p class="note" style="color:#b86a10;font-weight:700">背包改成每隻狗各自一個，原本背包裡的 ${SV.invMoved} 件裝備都先放進倉庫了，要用的拿出來就好。</p>`:''}<div class="items">${SV.stor.length?SV.stor.slice().sort((a,b)=>b.rar-a.rar||b.stage-a.stage).map(it=>itemHTML(it,`<button class="btn sm" data-wd="${it.id}" ${SV.inv.length>=BAG?'disabled':''}>拿到背包</button>`)).join(''):'<p class="note">倉庫是空的。</p>'}</div>`;
   }else if(tab==='card'){
     const have=CARDS.filter(r=>SV.cards[r[0]]).length;
-    H.innerHTML=`<h3>卡片圖鑑（收集 ${have}/${CARDS.length}）</h3><p class="note">打倒怪物有機率掉牠的卡片：一般怪 ${(CARD_RATE.normal*100).toFixed(2)}%、金框菁英怪 ${CARD_RATE.elite*100}%、魔王 ${CARD_RATE.boss*100}%（掉該關卡的魔王卡）。卡片要插在對應部位、而且有空卡槽的裝備上。</p><div class="box">🧩 卡片碎片 <b>${m2().shard||0}</b> / ${SHARD_NEED}　<span class="note">打倒菁英有機率掉 1 片、魔王 +3。集滿 ${SHARD_NEED} 片可以換一張指定的卡片（只能換已通關地圖的卡片）。</span></div><div class="cards">${CARDS.map(r=>{const st=typeof r[4]==='number'?r[4]:STAGES.findIndex(S=>S.pool.includes(r[4]));const ok=st>=0&&st<=(SV.cleared||0)-1+1&&(SV.cleared||0)>Math.max(0,st);return cardHTML(r[0],ok?`<button class="btn sm ghost" data-shard="${r[0]}" ${(m2().shard||0)<SHARD_NEED?'disabled':''}>🧩${SHARD_NEED} 兌換</button>`:'',true)}).join('')}</div>${codexHTML()}`;
+    H.innerHTML=`<h3>卡片圖鑑（收集 ${have}/${CARDS.length}）</h3><p class="note">打倒怪物有機率掉牠的卡片：一般怪 ${(CARD_RATE.normal*100).toFixed(3)}%、金框菁英怪 ${CARD_RATE.elite*100}%、魔王 ${CARD_RATE.boss*100}%（掉該關卡的魔王卡）。卡片要插在對應部位、而且有空卡槽的裝備上。</p><div class="box">🧩 卡片碎片 <b>${m2().shard||0}</b> / ${SHARD_NEED}　<span class="note">打倒菁英有機率掉 1 片、魔王 +3。集滿 ${SHARD_NEED} 片可以換一張指定的卡片（只能換已通關地圖的卡片）。</span></div><div class="cards">${CARDS.map(r=>{const st=typeof r[4]==='number'?r[4]:STAGES.findIndex(S=>S.pool.includes(r[4]));const ok=st>=0&&st<=(SV.cleared||0)-1+1&&(SV.cleared||0)>Math.max(0,st);return cardHTML(r[0],ok?`<button class="btn sm ghost" data-shard="${r[0]}" ${(m2().shard||0)<SHARD_NEED?'disabled':''}>🧩${SHARD_NEED} 兌換</button>`:'',true)}).join('')}</div>${codexHTML()}`;
   }else if(tab==='pet'){
     const own=Object.keys(SV.pets||{});
     H.innerHTML=`<div class="box"><strong>寵物行動</strong>　${[['auto','自動（推薦）'],['atk','只攻擊'],['fetch','專心撿東西']].map(([k,n])=>`<button class="btn sm ${(SV.petMode||'auto')===k?'':'ghost'}" data-petmode="${k}">${n}</button>`).join('')}<p class="note" style="margin:4px 0 0">自動：平常跟著你攻擊，地上掉的東西一多（8 個以上）就跑去叼回來，撿完再回來打。專心撿東西：只要附近有東西就去撿。撿東西的時候攻擊速度會減半。</p></div><h3>寵物　<span class="note">帶一隻寵物出戰：牠會跟在身邊自動攻擊，並給你一項加成。重複孵到同一隻會升級（最多 Lv5），也可以用金幣餵點心一路養到 Lv10。</span></h3>
@@ -3915,7 +3916,7 @@ function renderTown(){const c=ctx,t=townT;c.setTransform(DPR,0,0,DPR,0,0);const 
  if(NET.ctl){c.textAlign='center';c.font='700 11px "Noto Sans TC",sans-serif';const lb=dogName();c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(lb,TP.x,TP.y-30);c.fillStyle='#fff6b0';c.fillText(lb,TP.x,TP.y-30)}
  c.textAlign='center';for(const n of NPCS){if(!n.skin)continue;const ly=n.y-34;c.font='700 11px "Noto Sans TC",sans-serif';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(n.n,n.x,ly);c.fillStyle='#fff';c.fillText(n.n,n.x,ly);c.font='900 11px "Noto Sans TC",sans-serif';const rw=n.r?c.measureText(n.r).width+12:c.measureText(n.n).width;if(n.r){rr(c,n.x-rw/2,ly-26,rw,16,8,'#ffd23a');c.fillStyle='#4a2a00';c.fillText(n.r,n.x,ly-14)}
    const bang=(n.id==='jobm'&&canJob())||(n.id==='elder'&&SV.tpe-tSpent()>0);if(bang){c.font='900 18px Fredoka,sans-serif';c.fillStyle='#ff4a5a';c.fillText('!',n.x+rw/2+6,ly-12+Math.sin(t*6)*2)}}
- for(const dg of TDOGS){c.font='700 10px "Noto Sans TC",sans-serif';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.45)';c.strokeText(dg.n,dg.x,dg.y-26);c.fillStyle='#fff';c.fillText(dg.n,dg.x,dg.y-26);if(dg.say){const al=Math.min(1,(3-dg.say.t)*2);drawBubble(c,dg.x,dg.y-34,dg.say.s,al);if(dg.say.h){c.globalAlpha=al;for(let q=0;q<dg.say.h;q++)heart(c,dg.x-(dg.say.h-1)*5+q*10,dg.y-64-Math.sin(townT*4+q)*2,4,'#ff5a7a');c.globalAlpha=1}if(dg.say.q){c.globalAlpha=al;c.font='900 16px Fredoka,sans-serif';c.fillStyle='#fff6b0';for(let q=0;q<3;q++)c.fillText('?',dg.x+14+q*7,dg.y-60-Math.abs(Math.sin(townT*5+q))*5);c.globalAlpha=1}}}
+ for(const dg of TDOGS){const lbX=NPCS.some(n=>n.skin&&Math.abs(n.x-dg.x)<56&&Math.abs(n.y-34-(dg.y-26))<30);c.globalAlpha=lbX?.18:1;c.font='700 10px "Noto Sans TC",sans-serif';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.45)';c.strokeText(dg.n,dg.x,dg.y-26);c.fillStyle='#fff';c.fillText(dg.n,dg.x,dg.y-26);c.globalAlpha=1;if(dg.say){const al=Math.min(1,(3-dg.say.t)*2);drawBubble(c,dg.x,dg.y-34,dg.say.s,al);if(dg.say.h){c.globalAlpha=al;for(let q=0;q<dg.say.h;q++)heart(c,dg.x-(dg.say.h-1)*5+q*10,dg.y-64-Math.sin(townT*4+q)*2,4,'#ff5a7a');c.globalAlpha=1}if(dg.say.q){c.globalAlpha=al;c.font='900 16px Fredoka,sans-serif';c.fillStyle='#fff6b0';for(let q=0;q<3;q++)c.fillText('?',dg.x+14+q*7,dg.y-60-Math.abs(Math.sin(townT*5+q))*5);c.globalAlpha=1}}}
  drawGuideArrow(c,t);for(const f of townFx){c.globalAlpha=Math.min(1,f.life);if(f.p)circ(c,f.x,f.y,f.dust?4:3,f.dust?'#efe4c8':'#9a7048');else{c.font='900 14px "Noto Sans TC",sans-serif';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.5)';c.strokeText(f.s,f.x,f.y);c.fillStyle=f.s==='♥'?'#ff5a7a':'#fff6b0';c.fillText(f.s,f.x,f.y)}c.globalAlpha=1}
  if(TP.near&&!TP.near.exit){const a=TP.near;c.globalAlpha=.5+.3*Math.sin(t*6);c.strokeStyle='#fff6b0';c.lineWidth=3;c.beginPath();c.ellipse(a.x,a.y+(a.n?(a.r||0):0)+4,26,9,0,0,TAU);c.stroke();c.globalAlpha=1}
  if(TP.tgt){c.globalAlpha=.6;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(TP.tgt[0],TP.tgt[1],10,4,0,0,TAU);c.stroke();c.globalAlpha=1}
