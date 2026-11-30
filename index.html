@@ -456,7 +456,7 @@ const JOBS=[
 const TM=[1,1.15,1.5,1.95,2.6],TIERN=['見習','一轉','二轉','三轉','四轉'],JREQ=[10,30,40,40],JCAP=[10,40,50,50,60];
 const JM={},SKL={};
 /* 職業平衡（V0.24 模擬結果）：太弱的職業招式加傷害，太強的稍微降 */
-const JTUNE={"priest":0.88,"smith":0.92,"sage":1.06,"hunter":0.88,"dancer":2.0,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.5,"rogue":1.1,"snov2":0.78,"gun2":2.3,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.75,"snov":1.25,"gun":1.4,"sword":0.95,"archer":1.25,"aco":1.5,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.5};
+const JTUNE={"priest":0.88,"smith":0.92,"sage":1.06,"hunter":0.88,"dancer":2.0,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.5,"rogue":1.1,"snov2":0.78,"gun2":2.3,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.75,"snov":0.9,"gun":1.15,"sword":0.95,"archer":1.25,"aco":1.5,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.5};
 for(const r of JOBS){const j={id:r[0],n:r[1],line:r[2],tier:r[3],p:r[4],c:r[5],acc:r[6]};j.sk=r[7].map((s,i)=>{const o={id:r[0]+'_'+i,n:s[0],g:s[1],k:s[2],c:s[3],x:s[4]||{},m:TM[r[3]]*(JTUNE[r[0]]||1),sig:i===0,job:r[0]};SKL[o.id]=o;return o});JM[j.id]=j}
 const kids=id=>JOBS.filter(r=>r[4]===id).map(r=>r[0]);
 function chain(id){const a=[];while(id){a.unshift(id);id=JM[id].p}return a}
@@ -1377,7 +1377,7 @@ const BAL_RAMP=[0,.4,.7,1,1,1,1],balK=(k,st)=>1+(BAL[k]-1)*(BAL_RAMP[st]??1);
 /* 各職業打魔王的傷害校正：讓每個職業打同級魔王都差不多 50 秒（V0.33 實測） */
 const BOSST={"lknight":1.38,"dknight":2.034,"paladin":0.9,"guard":2.169,"hwiz":2.22,"star":1.156,"savant":2.18,"elem":3.099,"sniper":0.58,"ranger":1.084,"clown":0.85,"maestro":2.389,"diva":0.45,"wander":1.974,"hpriest":1.24,"bishop":1.349,"champ":0.78,"fist":1.326,"wsmith":2.13,"mech":2.524,"creator":1.22,"genetic":1.929,"across":0.78,"gcross":1.839,"stalker":0.58,"chaser":1.415,"snov3":1.13,"snov4":4.31,"gun3":0.45,"gun4":0.609,"thief":1.3,"assassin":1.2};
 /* 各職業生命校正（生存力實測後補強） */
-const JHP={savant:1.25,wsmith:1.2,champ:1.2,hwiz:1.15,ranger:1.22,maestro:1.22,wander:1.22,gun4:1.22,mech:1.22,bishop:1.15,fist:1.15,gun:.85,gun2:.85,aco:.85,priest:.85,snov:.85,snov2:.85,archer:.85,hunter:.85,merch:.9,smith:.9,sword:1.1,knight:1.08,crus:1.08};
+const JHP={savant:1.25,wsmith:1.2,champ:1.2,hwiz:1.15,ranger:1.22,maestro:1.22,wander:1.22,gun4:1.22,mech:1.22,bishop:1.15,fist:1.15,gun:.8,gun2:.85,aco:.75,priest:.85,snov:.85,snov2:.85,archer:.85,hunter:.85,merch:.9,smith:.9,sword:1.1,knight:1.08,crus:1.08};
 const xpNeed=l=>Math.floor((3+l*2.5+l*l*.45)*(typeof G!=='undefined'&&G&&!G.coop?balK('xp',G.stage):BAL.xp));
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const DNUM=['全部','只看爆擊','關閉'],dnLab=()=>`傷害數字：${DNUM[SV.dnum||0]}（點一下切換）`;
@@ -1583,7 +1583,7 @@ const FIRE={
   shower(w,l,ar){const s=w.s,t=cluster();if(!t)return;G.Z.push({k:'shower',x:t.x,y:t.y,R:(80+8*l)*ar*(s.x.big?1.3:1),life:.55,max:.55,dmg:skDmg(s,l,1),c:s.c,done:false,arrows:Array.from({length:18},()=>[R(-1,1),R(-1,1),R(0,.25)])})},
   trap(w,l,ar){const s=w.s,p=G.p;if(G.Z.filter(z=>z.k==='trap').length>=10)return;G.Z.push({k:'trap',x:p.x+R(-10,10),y:p.y+8,R:(65+8*l)*ar*(s.x.big?1.25:1),dmg:skDmg(s,l,1),arm:.5,life:14,max:14,c:s.c,plant:s.x.plant})},
   falcon(w,l,ar){const s=w.s,p=G.p,n=1+(l>>1),ts=nearestN(p.x,p.y,n,600);ts.forEach((t,i)=>G.Z.push({k:'falcon',sx:p.x-60,sy:p.y-220,t:t,life:.4+i*.12,max:.4+i*.12,dmg:skDmg(s,l,1),c:s.c,big:s.x.big}))},
-  heal(w,l,ar){const s=w.s,p=G.p,v=skLine(s)==='ac'?6+3.5*l:10+6*l;heal(v,1);txt(p.x,p.y-34,'+'+Math.max(1,Math.round(v)),'#7fe3a0',true);fx({k:'beam',x:p.x,y:p.y,w:30,c:'#c8ffd8',life:.5,max:.5});
+  heal(w,l,ar){const s=w.s,p=G.p,v=skLine(s)==='ac'?4+1.5*l:10+6*l;heal(v,1);txt(p.x,p.y-34,'+'+Math.max(1,Math.round(v)),'#7fe3a0',true);fx({k:'beam',x:p.x,y:p.y,w:30,c:'#c8ffd8',life:.5,max:.5});
     for(let i=0;i<10;i++)fx({k:'plus',x:p.x+R(-20,20),y:p.y+R(-10,10),vy:-R(30,70),c:'#7fe3a0',life:.9,max:.9});areaHit(p.x,p.y,(80+8*l)*ar,skDmg(s,l,1),200);fx({k:'ring',x:p.x,y:p.y,R:(80+8*l)*ar,c:'#bfffd0',life:.35,max:.35})},
   holy(w,l,ar){const s=w.s,n=(s.x.n||1)+(l>>1),v=inView();for(let i=0;i<n&&v.length;i++){const t=v.splice(Math.floor(Math.random()*v.length),1)[0];G.Z.push({k:'pillar',x:t.x,y:t.y,life:.12+i*.08,max:.12+i*.08,dmg:skDmg(s,l,1),R:(36+(s.x.big?14:0))*ar,c:s.c,fire:s.x.fire})}},
   combo(w,l,ar){const s=w.s,[a,t]=aim(130*ar),d=skDmg(s,l,1),n=s.x.big?5:3;if(!t){fx({k:'swing',x:G.p.x,y:G.p.y,a,R:36,w:10,c:s.c,life:.15,max:.15});return}
@@ -2487,8 +2487,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.47.1';
+const VERSION='0.47.2';
 const NEWS=[
+ {v:'0.47.2',d:'12/01',t:'一轉平衡',items:[['調整','牛仔犬（槍手一轉）傷害 -18%、生命 -6%：森林、熔岩幾乎不會輸'],['調整','超級幼犬（超級初心者一轉）傷害 -28%：開場就有兩招，前期領先太多'],['調整','療癒犬（聖職一轉）：舔舔治療每次補血量下修（8 級時從 26 降到 16），生命 -12%；聖職系的結界回血維持上次的下修']]},
  {v:'0.47.1',d:'11/30',t:'爆擊上限 100%',items:[['調整','爆擊率上限從 75% 改成 100%，超過 100% 的部分沒有效果'],['調整','爆擊來源同步縮小：裝備的爆擊詞條、飾品和眼鏡的主屬性爆擊約少 40%；枯木騎士卡、樹蛛卡、仙人掌怪卡的爆擊和小狐狸、阿咪的爆擊也小幅下修。一般裝備大約 40% 爆擊，要全身頂級裝才會碰到 100%']]},
  {v:'0.47.0',d:'11/30',t:'傷害分類・遞減・一鍵穿裝',items:[['調整','傷害分成兩類：「傷害 %」（等級、天賦、裝備、卡片、公會…全部相加）和「最終傷害」（專屬裝每件 ×1.02、轉生 5 轉和 10 轉各 ×1.03，彼此相乘）。轉生的傷害加成從原本的相加改成最終傷害'],['調整','「受到傷害減少」和「閃避」改成越堆越少：少量時幾乎沒差，堆很多時效果遞減，上限仍是 60% 和 35%'],['新增','一鍵穿裝改成「實際試穿」：把每件裝備假裝穿上、重算整套屬性，比較真正的輸出和耐打度，爆擊上限、遞減、職業差異都會自動算進去'],['新增','裝備比較改成顯示「輸出 +x%・耐打 +y%」；這個職業不能穿或等級不夠的裝備會直接寫出來'],['新增','角色屬性表顯示「目前值／上限」，超過上限會變紅；減傷、閃避也會寫出「堆了多少、實際多少」'],['調整','護衛犬、巡邏犬、守護犬生命小幅提高（減傷改成遞減後，近戰最吃虧）']]},
  {v:'0.46.4',d:'11/30',t:'修正減傷沒有上限',items:[['修正','「受到傷害減少」在戰鬥中沒有套用 60% 上限（屬性表有顯示上限，但實際上可以一直疊）。現在戰鬥中最多也只減 60%']]},
