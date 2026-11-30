@@ -1325,7 +1325,7 @@ function offerResume(){const r=loadRun();if(!r){clearRun();return}const g=r.g;
   $('resumeov').classList.remove('hide')}
 /* 四轉職業整體傷害校正（站著不動也能清光小怪 → 下修） */
 const JDMG={dknight:.8,gun4:.8,snov4:.8,mech:.85,chaser:.85,maestro:.85,fist:.85,star:.85,wander:.85,bishop:.85,gcross:.85,elem:.85,genetic:.85,guard:.85,ranger:.85};
-function mkRunSt(st){return {dmg:st.dmg*(JDMG[st.job||SV.job]||1),cd:st.cd,area:st.area,mag:st.mag,regen:st.regen,spd:st.spd,crit:st.crit,critD:st.critD,sig:st.sig,dr:st.dr,exp:st.exp,zeny:st.zeny,bossDmg:st.bossDmg,leech:st.leech,phy:st.phy||1,rng:st.rng||1,mgc:st.mgc||1,dodge:st.dodge||0,lo:st.lo||.75}}
+function mkRunSt(st){return {dmg:st.dmg*(JDMG[st.job||SV.job]||1),cd:st.cd,area:st.area,mag:st.mag,regen:st.regen,spd:st.spd,crit:st.crit,critD:st.critD,sig:st.sig,dr:Math.min(.6,st.dr),exp:st.exp,zeny:st.zeny,bossDmg:st.bossDmg,leech:st.leech,phy:st.phy||1,rng:st.rng||1,mgc:st.mgc||1,dodge:st.dodge||0,lo:st.lo||.75}}
 function initLoadout(g,job,bk,lv0){
   {const bk0=bk,fav=BCAT[bk0];
    for(const jid of chain(job)){if(jid==='novice'&&job!=='novice')continue;for(const s of (jid==='snov'&&job==='snov'?[JM[jid].sk[0],JM[jid].sk[2]]:[JM[jid].sk[0]])){if(fav&&jid!==job&&!fav.includes(s.k))continue;g.wep[s.id]={l:lv0,cd:.3,a:0,tick:0,s}}}}
@@ -2481,8 +2481,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.46.3';
+const VERSION='0.46.4';
 const NEWS=[
+ {v:'0.46.4',d:'11/30',t:'修正減傷沒有上限',items:[['修正','「受到傷害減少」在戰鬥中沒有套用 60% 上限（屬性表有顯示上限，但實際上可以一直疊）。現在戰鬥中最多也只減 60%']]},
  {v:'0.46.3',d:'11/30',t:'爆擊上限',items:[['調整','爆擊率上限 75%，超過的部分不再轉成爆擊傷害，堆太多爆擊會浪費，要去刷其他詞條換掉'],['新增','裝備比較會提醒「爆擊會超過 75% 上限」；角色屬性表也會顯示多出多少爆擊沒有效果'],['調整','一鍵穿裝會把超過上限的爆擊當成沒用，優先選其他詞條比較好的裝備']]},
  {v:'0.46.2',d:'11/30',t:'招式調整',items:[['調整','槍手系子彈射程縮短約一半（牛仔犬、快槍牛仔犬），要靠近一點才打得到；快槍牛仔犬的追蹤子彈飛行時間也縮短'],['調整','聖職系補血量下修：療癒犬的治療約少 40%，聖職系的結界回血約少 40%（其他職業的結界不變）'],['調整','超級幼犬的「萬能小星星」改成轉 2.4 秒、停 1.2 秒，停下來的時候要靠其他招式保護自己'],['調整','療癒犬、功夫犬、舞步犬、超級幼犬・進化傷害小幅下修：實測同階裡最難輸的幾個職業']]},
  {v:'0.46.1',d:'11/30',t:'全職業平衡',items:[['調整','冰霜山脈、天空之城的魔王血量再提高（比原本 +30%）：二轉之後幾乎不會輸，現在要認真打'],['調整','幾乎不會輸的職業小幅削弱：療癒犬、天使犬、超級幼犬、超級幼犬・進化、小獵犬、獵犬、牛仔犬、快槍牛仔犬、跑腿犬、工匠犬的傷害和生命都降一些'],['調整','護衛犬（劍士一轉）傷害小幅提高：原本是前期最容易輸的職業']]},
