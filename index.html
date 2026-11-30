@@ -456,7 +456,7 @@ const JOBS=[
 const TM=[1,1.15,1.5,1.95,2.6],TIERN=['見習','一轉','二轉','三轉','四轉'],JREQ=[10,30,40,40],JCAP=[10,40,50,50,60];
 const JM={},SKL={};
 /* 職業平衡（V0.24 模擬結果）：太弱的職業招式加傷害，太強的稍微降 */
-const JTUNE={"sage":1.06,"hunter":0.94,"dancer":2.4,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.8,"rogue":1.1,"snov2":0.95,"gun2":2.56,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.8,"snov":1.56,"gun":1.76,"sword":0.88,"archer":1.6,"aco":2.7,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.5};
+const JTUNE={"priest":0.88,"smith":0.92,"sage":1.06,"hunter":0.88,"dancer":2.4,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.8,"rogue":1.1,"snov2":0.85,"gun2":2.3,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.75,"snov":1.25,"gun":1.4,"sword":0.95,"archer":1.25,"aco":1.8,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.5};
 for(const r of JOBS){const j={id:r[0],n:r[1],line:r[2],tier:r[3],p:r[4],c:r[5],acc:r[6]};j.sk=r[7].map((s,i)=>{const o={id:r[0]+'_'+i,n:s[0],g:s[1],k:s[2],c:s[3],x:s[4]||{},m:TM[r[3]]*(JTUNE[r[0]]||1),sig:i===0,job:r[0]};SKL[o.id]=o;return o});JM[j.id]=j}
 const kids=id=>JOBS.filter(r=>r[4]===id).map(r=>r[0]);
 function chain(id){const a=[];while(id){a.unshift(id);id=JM[id].p}return a}
@@ -1369,7 +1369,7 @@ const BAL_RAMP=[0,.4,.7,1,1,1,1],balK=(k,st)=>1+(BAL[k]-1)*(BAL_RAMP[st]??1);
 /* 各職業打魔王的傷害校正：讓每個職業打同級魔王都差不多 50 秒（V0.33 實測） */
 const BOSST={"lknight":1.38,"dknight":2.034,"paladin":0.9,"guard":2.169,"hwiz":2.22,"star":1.156,"savant":2.18,"elem":3.099,"sniper":0.58,"ranger":1.084,"clown":0.85,"maestro":2.389,"diva":0.45,"wander":1.974,"hpriest":1.24,"bishop":1.349,"champ":0.78,"fist":1.326,"wsmith":2.13,"mech":2.524,"creator":1.22,"genetic":1.929,"across":0.78,"gcross":1.839,"stalker":0.58,"chaser":1.415,"snov3":1.13,"snov4":4.31,"gun3":0.45,"gun4":0.609,"thief":1.3,"assassin":1.2};
 /* 各職業生命校正（生存力實測後補強） */
-const JHP={savant:1.25,wsmith:1.2,champ:1.2,hwiz:1.15,ranger:1.22,maestro:1.22,wander:1.22,gun4:1.22,mech:1.22,bishop:1.15,fist:1.15,gun:.9,gun2:.9};
+const JHP={savant:1.25,wsmith:1.2,champ:1.2,hwiz:1.15,ranger:1.22,maestro:1.22,wander:1.22,gun4:1.22,mech:1.22,bishop:1.15,fist:1.15,gun:.85,gun2:.85,aco:.85,priest:.85,snov:.85,snov2:.85,archer:.85,hunter:.85,merch:.9,smith:.9};
 const xpNeed=l=>Math.floor((3+l*2.5+l*l*.45)*(typeof G!=='undefined'&&G&&!G.coop?balK('xp',G.stage):BAL.xp));
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const DNUM=['全部','只看爆擊','關閉'],dnLab=()=>`傷害數字：${DNUM[SV.dnum||0]}（點一下切換）`;
@@ -1694,7 +1694,7 @@ function updWorld(dt){const p=G.p;
   G.shT=(G.shT||70)-dt;if(G.shT<=0&&!G.boss){G.shT=75;const a=R(0,TAU);G.Z.push({k:'shrine',x:p.x+Math.cos(a)*260,y:p.y+Math.sin(a)*260,life:35,max:35});banner('附近出現了祭壇！')}
   if(G.mode!=='tower'&&!G.warned&&G.t>=G.bossT-15){G.warned=1;banner(`${STAGES[G.stage].boss}即將出現！`);sfx('bossin')}
   if(G.mode!=='tower'&&G.boss&&!G.bossDone&&G.t>=G.bossT+BOSS_ESC&&!G.winT){G.escaped=1;sfx('lose');end(false);return true}
-  if(G.mode!=='tower'&&!G.boss&&!G.bossDone&&G.t>=G.bossT){const a=R(0,TAU),d=Math.hypot(W,H)/S/2,hp=4200*balK('bhp',G.stage)*STAGES[G.stage].hp*G.mul.hp*(G.mode==='weekly'?2.6/1.7:G.heat?1:([.75,.95][G.stage]||1))*(G.mode!=='weekly'&&G.stage<=4?1.15:1);
+  if(G.mode!=='tower'&&!G.boss&&!G.bossDone&&G.t>=G.bossT){const a=R(0,TAU),d=Math.hypot(W,H)/S/2,hp=4200*balK('bhp',G.stage)*STAGES[G.stage].hp*G.mul.hp*(G.mode==='weekly'?2.6/1.7:G.heat?1:([.75,.95][G.stage]||1))*(G.mode!=='weekly'&&G.stage<=4?(G.stage>=3?1.3:1.15):1);
     const e={type:STAGES[G.stage].bt,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,r:46,hp,max:hp,spd:42,dmg:Math.round(24*STAGES[G.stage].dmg*balK('edmg',G.stage)),boss:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:5};if(G.stage===0)e.dmg=Math.round(e.dmg*.75);
     e.ent=2.5;G.E.push(e);G.boss=e;banner(`${STAGES[G.stage].boss}出現了！`);playMusic('boss'+G.stage);sfx('bossin');bossRoar()}
   if(G.winT>0){G.winT-=dt;if(G.winT<=0){end(true);return true}}
@@ -2478,8 +2478,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.46.0';
+const VERSION='0.46.1';
 const NEWS=[
+ {v:'0.46.1',d:'11/30',t:'全職業平衡',items:[['調整','冰霜山脈、天空之城的魔王血量再提高（比原本 +30%）：二轉之後幾乎不會輸，現在要認真打'],['調整','幾乎不會輸的職業小幅削弱：療癒犬、天使犬、超級幼犬、超級幼犬・進化、小獵犬、獵犬、牛仔犬、快槍牛仔犬、跑腿犬、工匠犬的傷害和生命都降一些'],['調整','護衛犬（劍士一轉）傷害小幅提高：原本是前期最容易輸的職業']]},
  {v:'0.46.0',d:'11/30',t:'魔王加強・職業平衡',items:[['調整','前五張地圖（青青草原到天空之城）的魔王血量 +15%，預警大招放得更頻繁，一定要走位'],['新增','超級幼犬（超級初心者一轉）開場多一招遠距離的「星星飛鏢」，不用一直貼著魔王打'],['調整','牛仔犬、快槍牛仔犬（槍手一轉、二轉）傷害 -20%、生命 -10%：原本太輕鬆，幾乎不會輸'],['調整','難度越高，近戰和遠程招式的傷害加成越多（每級 +1.5%，最多 +15%），讓近戰、遠程也能往高難度爬；範圍招式不變']]},
  {v:'0.45.11',d:'11/30',t:'屬性表顯示流派',items:[['新增','角色屬性表（點左上角名字）最上面會顯示目前的流派和效果，並註明流派加成是出戰時才套用']]},
  {v:'0.45.10',d:'11/30',t:'偷襪小賊加強',items:[['調整','偷襪小賊（盜賊系一轉）傷害再提高一些。實測熔岩洞窟的失敗率從約 30% 降到約 15%，還是比其他一轉難一點']]},
