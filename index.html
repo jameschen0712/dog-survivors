@@ -795,7 +795,7 @@ function genItem(stage,minR,o){o=o||{};
   return it;
 }
 const BAG=120;
-const mainVal=it=>Math.round(it.main*(it.slot==='weapon'?.7:1)*(1+.1*it.ref)*(1+.12*(it.star||0)));
+const mainVal=it=>{const F=SV.fair&&calcFair;return Math.round(it.main*(it.slot==='weapon'?.7:1)*(1+.1*(F?0:it.ref))*(1+.12*(F?0:(it.star||0))))};let calcFair=false;
 const itemReq=it=>Math.max(1,(STAGES[it.stage||0]||STAGES[0]).rec-6*(SV.reb||0));const lvOK=it=>!it||SV.blv>=itemReq(it);
 const mainTxt=it=>it.slot==='weapon'?`傷害 +${mainVal(it)}%`:it.slot==='armor'?`生命 +${mainVal(it)}`:`爆擊率 +${mainVal(it)}%`;
 const affTxt=it=>it.aff.map(([k,v])=>`${AFF[k][0]} ${k==='cd'?'-':'+'}${v}${AFF[k][1]}`).join('、');
@@ -895,13 +895,14 @@ const GUILD=[['train','訓練場','所有傷害','atk',1,'%',20000],['clinic','�
 const GUILD_MAX=20,guildLv=id=>((SV.guild||{})[id])||0,guildCost=g=>Math.round(g[6]*1.3**guildLv(g[0]));
 function guildMods(st){for(const g of GUILD){const l=guildLv(g[0]);if(l&&g[3]!=='drop')applyMod(st,g[3],g[4]*l)}}
 const guildDrop=()=>1+guildLv('lucky')*.03;
-function calcStats(){
+function calcStats(){calcFair=true;try{return calcStats0()}finally{calcFair=false}}
+function calcStats0(){
   const t=k=>SV.tal[k]||0;
   const st={dmg:1+(SV.blv-1)*.022+t('a1')*.04,crit:.05+t('a2')*.02,critD:1.5+t('a4')*.1,sig:1+t('a3')*.08,cd:1-t('b1')*.03,area:1+t('b2')*.04,mag:75*(1+t('b3')*.1),exp:1+t('b3')*.05,zeny:1+t('b4')*.1,hp:100+(SV.blv-1)*6+t('c1')*15,regen:t('c2')*.3,spd:1+t('c3')*.03,dr:t('c4')*.03,revive:t('c5'),bonusLv:t('a5'),freePick:t('b5'),bossDmg:t('a6')*.03,hpPct:t('c6')*.02,leech:t('c7')*.3};
   st.crit+=t('a7')*.01;st.dmg+=t('a8')*.005;st.zeny+=t('b6')*.05;st.exp+=t('b6')*.03;st.cd*=1-t('b7')*.015;st.area+=t('b8')*.005;st.hp+=t('c8')*5;
   for(const s of ['weapon','armor','acc']){const it=SV.eq[s];if(!it||!lvOK(it))continue;const mv=mainVal(it);
     if(s==='weapon')st.dmg+=mv/100;else if(s==='armor')st.hp+=mv;else st.crit+=mv/100;
-    for(const [k,v] of it.aff)applyMod(st,k,v*(1+.12*(it.star||0)));for(const cid of (it.cards||[]))if(CM[cid])for(const [k,v] of CM[cid].mods)applyMod(st,k,v)}
+    for(const [k,v] of it.aff)applyMod(st,k,v*(1+.12*(SV.fair?0:(it.star||0))));if(!SV.fair)for(const cid of (it.cards||[]))if(CM[cid])for(const [k,v] of CM[cid].mods)applyMod(st,k,v)}
   for(const [k,n] of Object.entries(setCount())){const S=SETS[k];if(!S)continue;if(n>=2)for(const [a,v] of S.b2)applyMod(st,a,v);if(n>=3)for(const [a,v] of S.b3)applyMod(st,a,v)}
   for(const [k,v] of Object.entries(collectionMods().m))applyMod(st,k,v);
   guildMods(st);rebMods(st);paraMods(st);
@@ -2408,8 +2409,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.40.0';
+const VERSION='0.40.1';
 const NEWS=[
+ {v:'0.40.1',d:'11/30',t:'公平模式',items:[['新增','出戰頁新增「公平模式」：出戰時不計算精煉、升星和卡片的效果，方便老玩家體驗新玩家同等級的難度，獎勵照常']]},
  {v:'0.40.0',d:'11/30',t:'裝備養成大改・掉落資訊・三倍速',items:[['新增','精煉改成機率制：+1～+4 必成功，+5 起會失敗（+10 只有 10%），失敗退 1 級；+7 以上失敗有機率讓裝備碎掉，可以用保護卷保住'],['新增','精煉需要「精煉礦石」，菁英怪和魔王會掉，也可以在裝備頁用金幣買'],['新增','升階：用升階石＋吃掉一件同部位裝備，把裝備品質往上升（普通→傳說），主屬性變強並多一條詞條，升到史詩多一個卡槽'],['新增','每張地圖各有一套 3 件的專屬套裝（只在那張地圖掉），穿 2 件、3 件有套裝效果'],['新增','每隻魔王有一件專屬傳說裝（約 1% 掉率，難度越高越容易），穿著會在每局開場自動獲得對應的遺物'],['新增','稀有素材：精煉礦石、升階石、保護卷、卡片碎片，掉落時會有光柱和音效'],['調整','卡片掉率大幅下修（一般怪 0.02%、菁英 0.5%、魔王 3%）'],['新增','卡片碎片保底：打倒菁英 +1、魔王 +5，集滿 100 片可以換一張已通關地圖的指定卡片'],['新增','選關畫面每張地圖都有「掉落資訊」：卡片和掉率、套裝、魔王專屬裝、素材，已經拿到的會打勾'],['調整','加速改成 ×1／×2／×3 三段，所有關卡都能用']]},
  {v:'0.39.0',d:'11/30',t:'怪物潮・魔王大招・培養感',items:[['新增','關卡改成波次制怪物潮：一關約 8 波，有整片衝過來的怪物牆、四面包圍、衝鋒隊、蜂擁小怪、菁英帶隊，波與波之間有幾秒喘息，最後魔王登場'],['新增','畫面上方顯示目前第幾波、這波還剩幾秒'],['新增','魔王會放預警大招（大紅圈、十字斬），站著硬吃會掉很多血，一定要走位'],['調整','後期怪物比較不容易被擊退，被包圍時要自己找缺口'],['調整','練等變慢：一轉約 5 局、二轉約 35 局、三轉約 75 局、四轉約 160 局，裝備和卡片變得更重要（已經練到的等級不會被扣）'],['調整','玩具時計塔的怪物更快、更多，和黃沙金字塔拉開難度'],['調整','四轉職業傷害重新校正（比上一版回調一些，改由怪物潮提供挑戰）'],['新增','撿到裝備時左側會跳出裝備卡片，稀有度越高光芒越亮'],['新增','結算畫面的戰利品會一張一張翻牌揭曉，配合音效'],['調整','全部配樂重新作曲：每首用一個好記的短旋律反覆發展，開頭用有英雄感的上行音程']]},
  {v:'0.38.0',d:'11/30',t:'冒險配樂・介面精簡',items:[['調整','七張地圖的關卡配樂重新編曲，改成更有冒險感的風格：銅管主旋律、弦樂快速伴奏、行進小鼓，最後一段會升調'],['調整','城鎮拿掉「選單」按鈕，每個功能直接找對應的 NPC；NPC 只會打開自己負責的那一頁'],['新增','城鎮右上角新增地圖，點開後點地點，角色會自動走過去'],['調整','戰鬥畫面上方資訊再精簡：只留等級、血量、時間；職業、地圖、擊倒數、戰利品移到暫停選單'],['調整','招式圖示放大，下方顯示招式名稱，進化的招式有星星標記']]},
@@ -2570,7 +2572,7 @@ function renderHub(){
   $('tabs').innerHTML=TABS.map(([k,n,ic])=>`<button class="tab${tab===k?' on':''}" data-tab="${k}"><span class="tic">${ic}</span>${n}${(k==='char'&&canJob())||(k==='tal'&&pts>0)||(k==='ach'&&(achReady().length||questReady()))?'<i class="dot"></i>':''}</button>`).join('');
   const H=$('hbody');
   if(tab==='go'){
-    H.innerHTML=`<p class="note">流派：${styleSum()}　<button class="btn sm ghost" data-style="main" style="margin:0">流派配置</button></p><h3>選擇關卡</h3><div class="stages">${STAGES.map((s,i)=>{const lock=i>Math.max(SV.stage||0,Math.min(STAGES.length-1,SV.cleared||0));return `<div class="stg${lock?' lock':''}" style="background:linear-gradient(160deg,${s.g[2]},${s.col})"><strong>${s.n}</strong><small>推薦 Base Lv ${s.rec} · 魔王：${s.boss}</small>${dropInfo(i)}${!lock&&SV.blv<s.rec?`<small style="color:#fff3a0;font-weight:900">你現在 Lv ${SV.blv}，比推薦低 ${s.rec-SV.blv} 級${s.rec-SV.blv>=15?'，非常危險':s.rec-SV.blv>=8?'，會很吃力':''}</small>`:''}<small>獎勵 ×${s.rw}${SV.best[i]!==undefined?` · 最佳 ${fmt(SV.best[i])}`:''}${(SV.cleared||0)>i?' · 已通關':''}</small>${lock?'<small>通關上一關後解鎖</small>':`${(()=>{const hs=((SV.heatSel||{})[i])||0,top=((SV.heat||{})[i]||0)+1;const sel=(SV.cleared||0)>i?Math.min(hs,top):0;return `<button class="btn sm" data-stage="${i}" data-heat="${sel}">${sel?`出發（難${sel}）`:"出發"}</button>${(SV.cleared||0)>i?`<span class="heat"><small style="display:block;font-weight:700;margin-bottom:2px">先選難度，再按上面的「出發」（打倒難X的魔王才會打開下一級）：</small>${[0,1,2,3,4,5].map(h=>{const lock=h>top,on=h===sel;return `<button class="btn sm ${on?"":"ghost"}${on?" hsel":""}" data-hsel="${i}:${h}" ${lock?"disabled":""}>${lock?"🔒":""}${h?"難"+h:"普通"}${h&&h<=top-1?"✓":""}</button>`}).join("")}</span>`:""}`})()}${(SV.cleared||0)>i?`<small class="hinfo2">${(()=>{const h=Math.min(((SV.heatSel||{})[i])||0,((SV.heat||{})[i]||0)+1);return h?`<b>難${h}</b>：怪物血量 ×${(1+.35*h).toFixed(2)}、攻擊 ×${(1+.2*h).toFixed(2)}、數量 ×${(1+.12*h).toFixed(2)}；經驗 ×${Math.min(1+.3*h,1.6).toFixed(1)}、金幣 ×${(1+.3*h).toFixed(1)}；好裝備機率提高、卡片掉率 ×${(1+.2*h).toFixed(1)}${h>=5?'、魔王寶物全部史詩以上':h>=3?'、魔王寶物必有史詩':''}，第一次通過送 🦴${5*h}`:"<b>普通</b>：怪物血量、攻擊、數量都是 ×1。每升一級難度：血量 +35%、攻擊 +20%、數量 +12%、金幣 +30%（經驗最多 ×1.6）"})()}</small>`:''}`}</div>`}).join('')}</div>
+    H.innerHTML=`<label class="box" style="display:block;font-size:13px"><input type="checkbox" id="fairChk" ${SV.fair?'checked':''}> <b>測試用・公平模式</b>：出戰時不計算精煉、升星和卡片的效果（模擬新玩家同等級的強度）。只影響戰鬥強度，獎勵照常。</label><p class="note">流派：${styleSum()}　<button class="btn sm ghost" data-style="main" style="margin:0">流派配置</button></p><h3>選擇關卡</h3><div class="stages">${STAGES.map((s,i)=>{const lock=i>Math.max(SV.stage||0,Math.min(STAGES.length-1,SV.cleared||0));return `<div class="stg${lock?' lock':''}" style="background:linear-gradient(160deg,${s.g[2]},${s.col})"><strong>${s.n}</strong><small>推薦 Base Lv ${s.rec} · 魔王：${s.boss}</small>${dropInfo(i)}${!lock&&SV.blv<s.rec?`<small style="color:#fff3a0;font-weight:900">你現在 Lv ${SV.blv}，比推薦低 ${s.rec-SV.blv} 級${s.rec-SV.blv>=15?'，非常危險':s.rec-SV.blv>=8?'，會很吃力':''}</small>`:''}<small>獎勵 ×${s.rw}${SV.best[i]!==undefined?` · 最佳 ${fmt(SV.best[i])}`:''}${(SV.cleared||0)>i?' · 已通關':''}</small>${lock?'<small>通關上一關後解鎖</small>':`${(()=>{const hs=((SV.heatSel||{})[i])||0,top=((SV.heat||{})[i]||0)+1;const sel=(SV.cleared||0)>i?Math.min(hs,top):0;return `<button class="btn sm" data-stage="${i}" data-heat="${sel}">${sel?`出發（難${sel}）`:"出發"}</button>${(SV.cleared||0)>i?`<span class="heat"><small style="display:block;font-weight:700;margin-bottom:2px">先選難度，再按上面的「出發」（打倒難X的魔王才會打開下一級）：</small>${[0,1,2,3,4,5].map(h=>{const lock=h>top,on=h===sel;return `<button class="btn sm ${on?"":"ghost"}${on?" hsel":""}" data-hsel="${i}:${h}" ${lock?"disabled":""}>${lock?"🔒":""}${h?"難"+h:"普通"}${h&&h<=top-1?"✓":""}</button>`}).join("")}</span>`:""}`})()}${(SV.cleared||0)>i?`<small class="hinfo2">${(()=>{const h=Math.min(((SV.heatSel||{})[i])||0,((SV.heat||{})[i]||0)+1);return h?`<b>難${h}</b>：怪物血量 ×${(1+.35*h).toFixed(2)}、攻擊 ×${(1+.2*h).toFixed(2)}、數量 ×${(1+.12*h).toFixed(2)}；經驗 ×${Math.min(1+.3*h,1.6).toFixed(1)}、金幣 ×${(1+.3*h).toFixed(1)}；好裝備機率提高、卡片掉率 ×${(1+.2*h).toFixed(1)}${h>=5?'、魔王寶物全部史詩以上':h>=3?'、魔王寶物必有史詩':''}，第一次通過送 🦴${5*h}`:"<b>普通</b>：怪物血量、攻擊、數量都是 ×1。每升一級難度：血量 +35%、攻擊 +20%、數量 +12%、金幣 +30%（經驗最多 ×1.6）"})()}</small>`:''}`}</div>`}).join('')}</div>
       <h3 style="margin-top:18px" data-anchor="weekly">本週魔王　<span class="note">每週一換一隻，可以重複挑戰</span></h3><div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>強化版${STAGES[weeklyStage()].boss}</b>（${STAGES[weeklyStage()].n}）<p class="note" style="margin:2px 0 0">怪物血量 ×1.7、攻擊 ×1.4，魔王 2:30 就出現而且血量 ×2.6；金幣經驗 ×2、卡片掉率 ×2，魔王寶物至少史詩。${weeklyDone()?'<b style="color:#2f7a3e">本週已擊破 ✓</b>':'<b>每週第一次擊破：🦴20、團隊徽章 5、史詩裝備</b>'}</p></div><button class="btn sm" data-weekly="1">挑戰</button></div>
       <h3 style="margin-top:18px">團隊副本　<span class="note">徽章 ${SV.raidTok||0} 個</span></h3><div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><p class="note" style="margin:0;flex:1;min-width:200px">和好友或隨機玩家 2／4／6 人一起打「灰霧大魔王討伐」或「守護彩虹橋」，湊不到人會補 AI 狗狗。</p><button class="btn sm" data-tab="team">前往團隊副本</button></div>
       <h3 style="margin-top:18px" data-anchor="tower">無限之塔　<span class="note">最高紀錄：第 ${SV.towerBest||0} 層</span></h3>
@@ -2685,6 +2687,7 @@ const boneCost=()=>1000*(boneBuyN()+1);
 function hubClick(e){
   {const g=e.target.closest&&e.target.closest('[data-tsel]');if(g){const id=g.dataset.tsel;if(id===talSel){const bi=TB.findIndex(x=>x.nodes.some(y=>y[0]===id)),ni=TB[bi].nodes.findIndex(y=>y[0]===id),n=TB[bi].nodes[ni];if(SV.tpe-tSpent()>0&&(SV.tal[id]||0)<n[2]&&brSpent(bi)>=TREQ[ni]){SV.tal[id]=(SV.tal[id]||0)+1;save();sfx('lvl')}else sfx('ui')}else{talSel=id;sfx('ui')}const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}}
   if(e.target.id==='autoEqChk'){SV.autoEq=e.target.checked;save();return}
+  if(e.target.id==='fairChk'){SV.fair=e.target.checked;save();renderHub();return}
   if(e.target.id==='useProt'){SV.useProt=e.target.checked;save();return}
   if(e.target.id==='autoSellChk'){SV.autoSell=e.target.checked;save();return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
