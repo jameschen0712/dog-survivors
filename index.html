@@ -271,7 +271,7 @@ kbd{font:700 13px Fredoka,sans-serif;background:#24452d;border-radius:6px;paddin
       <div class="ov hide" id="stlogov" style="z-index:46"><div class="card" style="max-width:420px"><h2>故事回顧</h2><p class="note">《彩虹橋的另一邊》</p><div id="stLogL" style="max-height:50vh;overflow:auto"></div><p class="note" id="stLogN"></p><button class="btn ghost" id="stLogX">關閉</button></div></div>
       <div class="ov hide" id="rebov" style="z-index:45"><div class="card" style="max-width:420px"><h2 id="rebT">轉生</h2><div id="rebB"></div><p><button class="btn" id="rebOk">確定轉生</button> <button class="btn ghost" id="rebNo">再想想</button></p></div></div>
       <div class="ov hide" id="nameov" style="z-index:60"><div class="card" style="max-width:400px"><h2 id="nameT">幫你的狗狗取個名字吧</h2><canvas id="nameDog" width="240" height="180" style="width:150px;height:112px"></canvas><p class="note" style="margin:2px 0 8px">名字會顯示在主城裡狗狗的頭上，你的狗屋也會變成「名字的家」。最多 10 個字，之後隨時可以改。</p><div style="display:flex;gap:6px;justify-content:center"><input id="nameIn" maxlength="10" autocomplete="off" aria-label="狗狗的名字" style="font:inherit;font-size:20px;padding:8px 12px;border-radius:12px;border:2px solid #d8c99a;width:180px;text-align:center;background:#fff;color:#2a1a05"><button class="btn sm ghost" id="nameRnd" aria-label="隨機取名">隨機</button></div><p class="note" id="nameMsg" style="min-height:1.2em;margin:6px 0"></p><button class="btn" id="nameOk">就叫這個名字</button></div></div>
-      <div class="ov hide" id="breedov"><div class="card wide"><h2>選一隻狗狗當你的夥伴</h2><div class="intro" id="breedIntro"><b>汪汪倖存者</b>是一款打怪生存遊戲：狗狗會<b>自動攻擊</b>，你只要<b>移動閃躲</b>、撿寶石升級挑強化，撐到時間到再打倒魔王！打完回城鎮轉職、換裝備、抽時裝，越來越強。</div><p class="sub">每隻狗只是外表不同，能力都一樣，選你最喜歡的就好（之後也能換）。其他毛色可以在城鎮「毛色」抽到。</p><div class="breeds" id="breeds"></div><button class="btn ghost hide" id="breedCancel">取消</button><p class="note" style="margin-top:8px">已經有帳號？<button class="btn sm ghost" id="breedLogin">登入讀取雲端存檔</button></p></div></div>
+      <div class="ov hide" id="breedov"><div class="card wide"><h2>選一隻狗狗當你的夥伴</h2><div class="intro" id="breedIntro"><b>汪汪倖存者</b>是一款打怪生存遊戲：狗狗會<b>自動攻擊</b>，你只要<b>移動閃躲</b>、撿寶石升級挑強化，撐過一波波怪物潮，再打倒魔王！打完回城鎮轉職、換裝備、抽時裝，越來越強。</div><p class="sub">每隻狗只是外表不同，能力都一樣，選你最喜歡的就好（之後也能換）。其他毛色可以在城鎮「毛色」抽到。</p><div class="breeds" id="breeds"></div><button class="btn ghost hide" id="breedCancel">取消</button><p class="note" style="margin-top:8px">已經有帳號？<button class="btn sm ghost" id="breedLogin">登入讀取雲端存檔</button></p></div></div>
       <div class="ov hide" id="jobov"><div class="card wide" style="text-align:left"><h2 id="jobT" style="text-align:center">轉職</h2><p class="note" id="jobSub" style="text-align:center;margin:-6px 0 8px"></p><div id="jobs" class="jobs"></div><div id="jobD" class="jobd"></div><div class="jbtns"><button class="btn" id="jobOk">選這個職業</button><button class="btn ghost" id="jobTry">試玩看看</button><button class="btn ghost" id="jobCancel">先不要</button></div></div></div>
       <div class="ov hide" id="askov" style="z-index:90"><div class="card"><p id="askT"></p><div class="tcp" style="justify-content:center"><button class="btn" id="askOk">確定</button><button class="btn ghost" id="askNo">取消</button></div></div></div>
       <div class="ov hide" id="bldov" style="z-index:34"><div class="card" style="max-width:560px;width:100%;display:grid;grid-template-rows:auto auto auto 1fr auto;max-height:86vh"><h2 style="margin:0 0 4px">流派配置</h2><p class="note" id="styHead" style="margin:0 0 6px"></p><div class="tcp" style="justify-content:center;flex-wrap:wrap" id="styTabs"></div><div id="styBody" style="overflow:auto;min-height:0;margin:8px 0"></div><p style="text-align:center;margin:0"><button class="btn" id="styClose">完成</button></p></div></div>
@@ -456,7 +456,7 @@ const JOBS=[
 const TM=[1,1.15,1.5,1.95,2.6],TIERN=['見習','一轉','二轉','進階二轉','三轉'],JREQ=[10,30,40,40],JCAP=[10,40,50,50,60];
 const JM={},SKL={};
 /* 職業平衡（V0.24 模擬結果）：太弱的職業招式加傷害，太強的稍微降 */
-const JTUNE={"sage":1.06,"hunter":0.94,"dancer":2.4,"alch":0.94,"assassin":1.33,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.8,"rogue":0.95,"snov2":0.95,"gun2":3.2,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.8,"snov":1.56,"gun":2.2,"sword":0.88,"archer":1.6,"aco":2.7,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832};
+const JTUNE={"sage":1.06,"hunter":0.94,"dancer":2.4,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.8,"rogue":1.1,"snov2":0.95,"gun2":3.2,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.8,"snov":1.56,"gun":2.2,"sword":0.88,"archer":1.6,"aco":2.7,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.35};
 for(const r of JOBS){const j={id:r[0],n:r[1],line:r[2],tier:r[3],p:r[4],c:r[5],acc:r[6]};j.sk=r[7].map((s,i)=>{const o={id:r[0]+'_'+i,n:s[0],g:s[1],k:s[2],c:s[3],x:s[4]||{},m:TM[r[3]]*(JTUNE[r[0]]||1),sig:i===0,job:r[0]};SKL[o.id]=o;return o});JM[j.id]=j}
 const kids=id=>JOBS.filter(r=>r[4]===id).map(r=>r[0]);
 function chain(id){const a=[];while(id){a.unshift(id);id=JM[id].p}return a}
@@ -654,7 +654,7 @@ const CM={};for(const r of CARDS)CM[r[0]]={id:r[0],n:r[1],slot:r[2],mods:r[3],sr
 const MODN={atk:['傷害','%'],cd:['冷卻縮短','%'],spd:['移速','%'],area:['範圍','%'],hp:['生命',''],regen:['回復/秒',''],mag:['撿取範圍','%'],crit:['爆擊率','%'],exp:['經驗','%'],zeny:['金幣','%'],dr:['減傷','%'],critD:['爆擊傷害','%']};
 const modTxt=mods=>mods.map(([k,v])=>`${MODN[k][0]} ${k==='cd'?'-':'+'}${v}${MODN[k][1]}`).join('、');
 function applyMod(st,k,v){if(k==='atk')st.dmg+=v/100;else if(k==='cd')st.cd*=1-v/100;else if(k==='spd')st.spd+=v/100;else if(k==='area')st.area+=v/100;else if(k==='hp')st.hp+=v;else if(k==='regen')st.regen+=v;else if(k==='mag')st.mag*=1+v/100;else if(k==='crit')st.crit+=v/100;else if(k==='exp')st.exp+=v/100;else if(k==='zeny')st.zeny+=v/100;else if(k==='dr')st.dr+=v/100;else if(k==='critD')st.critD+=v/100}
-const CARD_RATE={normal:.0002,elite:.005,boss:.03};
+const CARD_RATE={normal:.0001,elite:.003,boss:.03};
 
 /* ---------- pets ---------- */
 const PETS=[['chick','小雞','#ffe27a',['mag',25],0],['bird','小藍鳥','#7fc8ff',['cd',4],0],['turtle','小烏龜','#6ab070',['dr',4],0],['bunny','小白兔','#ffffff',['spd',5],1],['fox','小狐狸','#ff9a4a',['crit',5],1],['owlet','小貓頭鷹','#a8865a',['exp',12],1],['penguin2','小企鵝','#2a3040',['area',6],2],['wyvern','小飛龍','#ff5a3a',['atk',8],3],['cat_silver','錢錢','#dfe3ea',['zeny',18],3],['cat_calico','阿咪','#e8954a',['crit',6],2],['cat_grey','小卡','#8f98a6',['hp',30],1],['pup_gold','金金','#e0a94a',['atk',6],2],['pup_malt','棉棉','#fbf8f2',['spd',6],2]];
@@ -750,7 +750,7 @@ const dogName=()=>cleanName(SV.name)||SKM[curSkin()].n;
 const curSkin=()=>(SV.skin&&SV.skin[SV.breed])||BASE[SV.breed||'shiba'];
 const owns=id=>SKM[id]&&(SKM[id].rar===0||SV.owned.includes(id));
 /* 練等速度：一轉約 5 局、二轉約 35 局、三轉約 75 局、四轉約 160 局 */
-const JNM=[8,6,11,45,45],bNeed=l=>Math.floor(42*l**1.5*1.05**Math.max(0,l-40)*(4+.25*l)),jNeed=(l,t)=>Math.floor((25+22*t)*l**1.5*(JNM[t]||45));
+const JNM=[8,15,22,100,100],bNeed=l=>Math.floor(42*l**1.5*1.05**Math.max(0,l-40)*(6.4+.4*l)),jNeed=(l,t)=>Math.floor((25+22*t)*l**1.5*(JNM[t]||45));
 
 /* ---------- talents ---------- */
 const TB=[
@@ -836,7 +836,7 @@ function slotsHTML(it){fixItem(it);if(!it.slots)return '<small class="cs">沒有
 /* ---------- 裝備養成：素材、套裝、魔王專屬、機率精煉、升階 ---------- */
 const M2N={ore:['精煉礦石','🪨'],asc:['升階石','💎'],prot:['保護卷','📜'],shard:['卡片碎片','🧩']};
 const m2=()=>(SV.m2=SV.m2||{ore:0,asc:0,prot:0,shard:0});
-const SHARD_NEED=100;
+const SHARD_NEED=300;
 const SETS=[
  {n:'嫩芽',b2:[['hp',50]],b3:[['regen',.5],['exp',5]]},
  {n:'夜影',b2:[['crit',2]],b3:[['atk',3],['spd',3]]},
@@ -1355,19 +1355,19 @@ function newRun(stage,trialJob,o){
   if(st.freePick)G.pend=1;
   G.cur.drop*=guildDrop()*(1+.2*(G.heat||0));
   if(G.mul.gap>=3)setTimeout(()=>{if(G&&state==='play')banner(`越級挑戰：比推薦低 ${G.mul.gap} 級，怪物會比你強很多，小心！`)},3200);
-  banner(trialJob?`試玩：${JM[job].n}（不會存檔）`:mode==='weekly'?`本週魔王：強化版${STAGES[stage].boss}！2:30 出現`:mode==='tower'?`無限之塔 第 ${G.floor} 層：撐 40 秒後打倒守衛`:mode==='dungeon'?`${DUNG[o.dtype].n}：撐到 3:00 打倒${STAGES[stage].boss}！`:`${STAGES[stage].n}：撐到 4:00 打倒${STAGES[stage].boss}！`);
+  banner(trialJob?`試玩：${JM[job].n}（不會存檔）`:mode==='weekly'?`本週魔王：強化版${STAGES[stage].boss}！撐過 5 波就出現`:mode==='tower'?`無限之塔 第 ${G.floor} 層：撐 40 秒後打倒守衛`:mode==='dungeon'?`${DUNG[o.dtype].n}：撐過 6 波怪物潮，打倒${STAGES[stage].boss}！`:`${STAGES[stage].n}：撐過 8 波怪物潮，打倒${STAGES[stage].boss}！`);
   $('spdb').classList.toggle('hide',!!trialJob);$('spdb').textContent='×1';
   if(!trialJob){for(const sl of EQK){const it=SV.eq[sl];if(it&&it.uq&&lvOK(it)&&UNIQ[it.uq-1]&&!(G.rel&&G.rel[UNIQ[it.uq-1].rel])){gainRelic(UNIQ[it.uq-1].rel);G.relUq=(G.relUq||0)+1}}}
   state='play';show(null);$('pbtn').classList.remove('hide');$('dashb').classList.remove('hide');last=performance.now();document.body.classList.add('playing');playMusic('s'+stage);
   try{frame.scrollIntoView({block:'center'});frame.focus({preventScroll:true})}catch(e){}
-  if(!trialJob)showTip('run','怎麼玩',`・<b>移動</b>：WASD／方向鍵，或按住滑鼠讓狗跟著游標走；手機按住畫面拖曳<br>・<b>攻擊</b>：招式會自動瞄準最近的怪物施放<br>・<b>升級</b>：撿寶石累積經驗，升級時從幾個強化裡挑一個<br>・<b>紅色磁鐵</b>：撿到會把畫面上的東西全部吸過來<br>・${mode==='tower'?'每層撐 40 秒後打倒守衛就能上樓':'撐到時間到、打倒魔王就通關'}`)
+  if(!trialJob)showTip('run','怎麼玩',`・<b>移動</b>：WASD／方向鍵，或按住滑鼠讓狗跟著游標走；手機按住畫面拖曳<br>・<b>攻擊</b>：招式會自動瞄準最近的怪物施放<br>・<b>升級</b>：撿寶石累積經驗，升級時從幾個強化裡挑一個<br>・<b>紅色磁鐵</b>：撿到會把畫面上的東西全部吸過來<br>・${mode==='tower'?'每層撐 40 秒後打倒守衛就能上樓':'撐過一波波怪物潮，最後打倒魔王就通關'}<br>・<b>紅圈</b>：地上出現紅色圈圈就快離開，魔王的大招站著硬吃會掉很多血<br>・<b>加速</b>：右下角可以切換 ×1／×2／×3`)
 }
 /* V0.33 平衡參數（用機器人實測調出來的） */
 const BAL={ehp:1.3,edmg:1.5,bhp:4.5,skg:.25,xp:1,might:.08};
 /* 前期地圖的難度提升打折，新手比較好上手 */
 const BAL_RAMP=[0,.4,.7,1,1,1,1],balK=(k,st)=>1+(BAL[k]-1)*(BAL_RAMP[st]??1);
 /* 各職業打魔王的傷害校正：讓每個職業打同級魔王都差不多 50 秒（V0.33 實測） */
-const BOSST={"lknight":1.38,"dknight":2.034,"paladin":0.9,"guard":2.169,"hwiz":2.22,"star":1.156,"savant":2.18,"elem":3.099,"sniper":0.58,"ranger":1.084,"clown":0.85,"maestro":2.389,"diva":0.45,"wander":1.974,"hpriest":1.24,"bishop":1.349,"champ":0.78,"fist":1.326,"wsmith":2.13,"mech":2.524,"creator":1.22,"genetic":1.929,"across":0.78,"gcross":1.839,"stalker":0.58,"chaser":1.415,"snov3":1.13,"snov4":4.31,"gun3":0.45,"gun4":0.609};
+const BOSST={"lknight":1.38,"dknight":2.034,"paladin":0.9,"guard":2.169,"hwiz":2.22,"star":1.156,"savant":2.18,"elem":3.099,"sniper":0.58,"ranger":1.084,"clown":0.85,"maestro":2.389,"diva":0.45,"wander":1.974,"hpriest":1.24,"bishop":1.349,"champ":0.78,"fist":1.326,"wsmith":2.13,"mech":2.524,"creator":1.22,"genetic":1.929,"across":0.78,"gcross":1.839,"stalker":0.58,"chaser":1.415,"snov3":1.13,"snov4":4.31,"gun3":0.45,"gun4":0.609,"thief":1.3,"assassin":1.2};
 /* 各職業生命校正（生存力實測後補強） */
 const JHP={savant:1.25,wsmith:1.2,champ:1.2,hwiz:1.15};
 const xpNeed=l=>Math.floor((3+l*2.5+l*l*.45)*(typeof G!=='undefined'&&G&&!G.coop?balK('xp',G.stage):BAL.xp));
@@ -1512,8 +1512,8 @@ function kill(e){
   if(!G.trial){const cr=(G.dtype==='card'&&e.boss&&!e.guard)?1:(e.boss?(e.guard?.01:CARD_RATE.boss):e.elite?CARD_RATE.elite:CARD_RATE.normal)*G.mul.card*G.cur.drop;if(Math.random()<cr){const cid=e.boss?'c_b'+G.stage:'c_'+e.type;if(CM[cid]){G.rw.cards.push(cid);txt(e.x,e.y-44,`獲得 ${CM[cid].n}！`,'#ff9ec4',true);sfx('job');fx({k:'ring',x:e.x,y:e.y,R:60,c:'#ff9ec4',life:.5,max:.5,fill:1})}}
     if(!G.trial&&!G.coop&&(e.elite||e.boss)){const M=G.rw.m2=G.rw.m2||{},add=(k,n)=>{if(n<=0)return;M[k]=(M[k]||0)+n;txt(e.x+R(-20,20),e.y-60-Math.random()*20,`${M2N[k][1]} ${M2N[k][0]} +${n}`,k==='asc'?'#7fe3ff':k==='prot'?'#ffe27a':k==='shard'?'#ff9ec4':'#d8d0c0',k!=='shard');if(k==='asc'||k==='prot'){fx({k:'pillar',x:e.x,y:e.y,c:k==='asc'?'#7fe3ff':'#ffe27a',life:1.4,max:1.4});sfx('job')}},hb=1+.25*(G.heat||0);
       if(e.guard){add('ore',Math.random()<.5?1:0)}
-      else if(e.boss){add('shard',5);add('ore',2+Math.floor(G.stage/2));add('asc',Math.random()<.25*hb?1:0);add('prot',Math.random()<.08*hb?1:0);if(G.mode!=='tower'&&UNIQ[G.stage]&&Math.random()<UNIQ_RATE*hb){const u=genUnique(G.stage);G.rw.items.push(u);dropShow(u,e.x,e.y);banner(`🌟 魔王專屬裝備掉落：${u.n}！`);flash=.5;G.shake=Math.max(G.shake,.4)}}
-      else{add('shard',1);add('ore',Math.random()<.25?1:0);add('asc',Math.random()<.01*hb?1:0)}}
+      else if(e.boss){add('shard',3);add('ore',2+Math.floor(G.stage/2));add('asc',Math.random()<.25*hb?1:0);add('prot',Math.random()<.08*hb?1:0);if(G.mode!=='tower'&&UNIQ[G.stage]&&Math.random()<UNIQ_RATE*hb){const u=genUnique(G.stage);G.rw.items.push(u);dropShow(u,e.x,e.y);banner(`🌟 魔王專屬裝備掉落：${u.n}！`);flash=.5;G.shake=Math.max(G.shake,.4)}}
+      else{add('shard',Math.random()<.3?1:0);add('ore',Math.random()<.25?1:0);add('asc',Math.random()<.01*hb?1:0)}}
     if(e.guard){const it=genItem(G.stage,G.floor%10===0?2:G.floor%5===0?1:0);G.rw.items.push(it);dropShow(it,e.x,e.y)}else if(e.boss){const hr=(G.heat||0)>=5||G.mode==='weekly'?3:(G.heat||0)>=3?[2,2,3]:null;G.bossPick=hr===3?[genItem(G.stage,3),genItem(G.stage,3),genItem(G.stage,Math.random()<.3?4:3)]:hr?[genItem(G.stage,2),genItem(G.stage,2),genItem(G.stage,3)]:[genItem(G.stage,2),genItem(G.stage,2),genItem(G.stage,Math.random()<.35?3:2)]}else if(e.elite){const it=genItem(G.stage,0);G.rw.items.push(it);dropShow(it,e.x,e.y)}else if(Math.random()<.004*G.cur.drop){const it=genItem(G.stage,0);G.rw.items.push(it);dropShow(it,e.x,e.y)}}
   if(e.guard){floorUp();return}
   if(e.boss&&G.coop&&G.coop.mode==='def'){G.boss=null;banner(`${sg.boss}被打倒了！`);flash=.4;return}
@@ -1885,7 +1885,7 @@ function end(win){
     codexNote(rw.items);
     setTimeout(()=>{if(rw.m2&&(rw.m2.ore||rw.m2.asc))showTip('m2a','拿到素材了！','<p>🪨 <b>精煉礦石</b>：到工匠犬那裡精煉裝備。+1～+4 必成功，+5 起會失敗，<b>+7 以上失敗可能會碎掉</b>，記得勾「使用保護卷」。</p><p>💎 <b>升階石</b>：把裝備的品質往上升（普通→傳說），要吃掉一件同部位的裝備。</p>');
       if(rw.items.some(it=>it.set!==undefined))showTip('m2s','撿到套裝！','<p>每張地圖都有一套 3 件的專屬套裝，<b>穿 2 件、3 件會有套裝效果</b>。在選關畫面的「掉落資訊」可以看到還缺哪幾件。</p>');
-      if((m2().shard||0)>=SHARD_NEED)showTip('m2c','卡片碎片集滿了！','<p>到研究員那裡，可以用 100 片碎片換一張已通關地圖的指定卡片。</p>');
+      if((m2().shard||0)>=SHARD_NEED)showTip('m2c','卡片碎片集滿了！','<p>到研究員那裡，可以用 300 片碎片換一張已通關地圖的指定卡片。</p>');
       if(rw.items.some(it=>it.uq))showTip('m2u','魔王專屬裝備！','<p>穿著它，<b>每局開場會自動獲得對應的遺物</b>。精煉要小心，碎掉就沒了！</p>')},1200);
     {const sp=rw.items.filter(it=>it.set!==undefined);if(sp.length){const own=new Set([...SV.inv,...SV.stor,...Object.values(SV.eq)].filter(x=>x&&x.set!==undefined).map(x=>x.set+x.slot));lines.push(`<div style="color:#2a7a8a;font-weight:700">撿到套裝：${sp.map(it=>`${it.n}`).join('、')}（${SETS[sp[0].set].n}套裝收集 ${['weapon','armor','acc'].filter(sl=>own.has(sp[0].set+sl)||sp.some(x=>x.slot===sl&&x.set===sp[0].set)).length}/3）</div>`)}}
     {const good=rw.items.filter(it=>it.rar>=2).sort((a,b)=>b.rar-a.rar),cnt=[0,0,0,0,0];for(const it of rw.items)cnt[it.rar]++;
@@ -2431,7 +2431,9 @@ const GUIDE=[
  {npc:'smith',t:'找「工匠犬・大熊」把撿到的裝備穿上',why:'按「一鍵換上最好的」就好。',done:()=>Object.values(SV.eq||{}).some(Boolean)},
  {npc:'elder',t:'找「長老・白鬍子」點天賦',why:'Job 等級升級會拿到天賦點，點下去永久變強。',done:()=>{try{return tSpent()>0}catch(e){return true}}},
  {npc:'jobm',t:'Job Lv 10 就能轉職：找「轉職教官・雷歐」',why:'轉職後會學到新招式，可以先按「職業介紹」看每個職業長怎樣。',done:()=>JM[SV.job].tier>=1},
- {npc:'gate',t:'打通第二關「幽暗森林」',why:'之後一關一關往上打，最後一關是天空之城。',done:()=>(SV.cleared||0)>=2},
+ {npc:'gate',t:'打通第二關「幽暗森林」',why:'之後一關一關往上打，一共 7 張地圖，最後是玩具時計塔。',done:()=>(SV.cleared||0)>=2},
+ {npc:'smith',t:'找「工匠犬・大熊」精煉一件裝備',why:'菁英怪和魔王會掉精煉礦石。+1～+4 一定成功，+5 以後會失敗，要小心。',done:()=>EQK.some(k=>SV.eq&&SV.eq[k]&&SV.eq[k].ref>0)},
+ {npc:'gate',t:'選關時打開「掉落資訊」，挑一張想刷的地圖',why:'每張地圖有自己的套裝、卡片和魔王專屬裝，缺什麼就去刷哪一關。',done:()=>(SV.cleared||0)>=3},
  {npc:null,t:'新手目標完成！',why:'接下來可以挑戰無限之塔、每日副本、和朋友打團隊副本，或用骨頭抽毛色和時裝。',done:()=>false}];
 const GUIDE_BONES=2;
 function guideNow(){SV.guide=SV.guide||0;let got=0;while(SV.guide<GUIDE.length-1&&GUIDE[SV.guide].done()){SV.guide++;SV.bones+=GUIDE_BONES;got++}if(got){save();try{sfx('job');townFx.push({x:TP.x,y:TP.y-50,s:`目標完成！🦴+${GUIDE_BONES*got}`,life:2})}catch(e){}}return SV.guideOff?null:GUIDE[SV.guide]}
@@ -2476,8 +2478,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.45.0';
+const VERSION='0.45.1';
 const NEWS=[
+ {v:'0.45.1',d:'11/30',t:'培養節奏・新手引導',items:[['調整','練等節奏重新校正（從 Lv1 實際玩上百局驗證）：一轉約 5 局、二轉約 35 局、三轉約 75 局，四轉要更久'],['調整','卡片更難拿：一般怪 0.01%、菁英 0.3%，魔王維持 3%'],['調整','卡片碎片：菁英有機率掉 1 片、魔王 3 片，兌換改成 300 片換一張'],['調整','盜賊系一轉、二轉（偷襪小賊、影子犬、搗蛋鬼）傷害提高，前期比較不會卡關'],['新增','新手目標多兩步：精煉一件裝備、看掉落資訊挑地圖刷'],['調整','開局說明、關卡提示、本週魔王和每日副本的說明，都改成怪物潮的新玩法']]},
  {v:'0.45.0',d:'11/30',t:'九格裝備欄',items:[['新增','裝備欄擴充成 9 格：頭飾、眼鏡、嘴巴、武器、身體、披風、鞋子、飾品×2，每個部位都有自己的造型和圖示'],['新增','裝備頁改成裝備視窗：中間是你的狗狗，兩側是 9 個裝備格，點格子就能看詳細、精煉、升階、插卡，下面直接列出背包裡可以換上的同部位裝備並比較好壞'],['調整','總強度和原本差不多：生命分給身體、頭飾、披風、鞋子、嘴巴；爆擊分給兩個飾品和眼鏡；詞條和卡片效果依部位分攤（頭飾、眼鏡、嘴巴、披風、鞋子的卡片效果減半）。原本的裝備會先變弱一點，把新部位穿滿就會回到原本的強度'],['調整','套裝擴充到 8 個部位都會掉，穿 2、3 件有效果；部分魔王專屬裝改到新部位（古樹之冠＝頭飾、蛛后絲袍＝披風、猛獁冰牙＝嘴巴、法老黃金面具＝眼鏡）']]},
  {v:'0.44.0',d:'11/30',t:'新怪物・魔王招牌大招・圖鑑',items:[['新增','4 種新怪物職責：🎯射手會瞄準開槍（會先出現瞄準線）、💣自爆怪靠近會閃紅光後爆炸、💚補師會幫附近的怪回血、⛏️鑽地怪會從地底突襲（冒出前地上有紅圈）。越後面的地圖越常出現'],['新增','7 隻魔王各有招牌大招：古樹王藤蔓追擊、巨蛛女王蛛網、熔岩巨人火山噴發、雪原猛獁雪崩（找缺口）、雷鳥連續落雷、法老詛咒陣（只有一格安全）、時計魔王指針轉圈'],['新增','背包裡的裝備會直接顯示「比身上：主屬性 +X↑、綜合較好／較差」'],['新增','卡片研究所新增收藏圖鑑：記錄拿過的套裝和魔王專屬裝（只記錄，不給額外加成）'],['新增','第一次拿到素材、套裝、魔王專屬裝、集滿卡片碎片時，會跳出說明'],['調整','音效升級：打擊更厚實、升級和撿寶改成鈴聲加閃亮音、轉職和通關更有氣勢，傳說裝備掉落有專屬音效'],['調整','「怎麼玩」說明更新成怪物潮和新怪物的玩法']]},
  {v:'0.43.0',d:'11/30',t:'細節修正・更高難度',items:[['新增','關卡難度開放到難 10（打倒上一級魔王解鎖下一級），給養成完的角色挑戰'],['新增','團隊副本結算也會拿到精煉礦石、卡片碎片，通關有機率拿到升階石和保護卷'],['修正','升星、升階不會再吃掉背包裡的套裝和魔王專屬裝'],['調整','「一鍵換上最好的」和自動換裝會優先保留魔王專屬裝和套裝'],['調整','手機效能吃緊時會自動關掉環境光點和部分光暈，保持順暢'],['修正','無限之塔的加速說明文字']]},
@@ -2645,12 +2648,12 @@ function renderHub(){
   const H=$('hbody');
   if(tab==='go'){
     H.innerHTML=`<p class="note">流派：${styleSum()}　<button class="btn sm ghost" data-style="main" style="margin:0">流派配置</button></p><h3>選擇關卡</h3><div class="stages">${STAGES.map((s,i)=>{const lock=i>Math.max(SV.stage||0,Math.min(STAGES.length-1,SV.cleared||0));return `<div class="stg${lock?' lock':''}" style="background:linear-gradient(160deg,${s.g[2]},${s.col})"><strong>${s.n}</strong><small>推薦 Base Lv ${s.rec} · 魔王：${s.boss}</small>${dropInfo(i)}${!lock&&SV.blv<s.rec?`<small style="color:#fff3a0;font-weight:900">你現在 Lv ${SV.blv}，比推薦低 ${s.rec-SV.blv} 級${s.rec-SV.blv>=15?'，非常危險':s.rec-SV.blv>=8?'，會很吃力':''}</small>`:''}<small>獎勵 ×${s.rw}${SV.best[i]!==undefined?` · 最佳 ${fmt(SV.best[i])}`:''}${(SV.cleared||0)>i?' · 已通關':''}</small>${lock?'<small>通關上一關後解鎖</small>':`${(()=>{const hs=((SV.heatSel||{})[i])||0,top=((SV.heat||{})[i]||0)+1;const sel=(SV.cleared||0)>i?Math.min(hs,top):0;return `<button class="btn sm" data-stage="${i}" data-heat="${sel}">${sel?`出發（難${sel}）`:"出發"}</button>${(SV.cleared||0)>i?`<span class="heat"><small style="display:block;font-weight:700;margin-bottom:2px">先選難度，再按上面的「出發」（打倒難X的魔王才會打開下一級）：</small>${[0,1,2,3,4,5,6,7,8,9,10].map(h=>{const lock=h>top,on=h===sel;return `<button class="btn sm ${on?"":"ghost"}${on?" hsel":""}" data-hsel="${i}:${h}" ${lock?"disabled":""}>${lock?"🔒":""}${h?"難"+h:"普通"}${h&&h<=top-1?"✓":""}</button>`}).join("")}</span>`:""}`})()}${(SV.cleared||0)>i?`<small class="hinfo2">${(()=>{const h=Math.min(((SV.heatSel||{})[i])||0,((SV.heat||{})[i]||0)+1);return h?`<b>難${h}</b>：怪物血量 ×${(1+.35*h).toFixed(2)}、攻擊 ×${(1+.2*h).toFixed(2)}、數量 ×${(1+.12*h).toFixed(2)}；經驗 ×${Math.min(1+.3*h,1.6).toFixed(1)}、金幣 ×${(1+.3*h).toFixed(1)}；好裝備機率提高、卡片掉率 ×${(1+.2*h).toFixed(1)}${h>=5?'、魔王寶物全部史詩以上':h>=3?'、魔王寶物必有史詩':''}，第一次通過送 🦴${5*h}`:"<b>普通</b>：怪物血量、攻擊、數量都是 ×1。每升一級難度：血量 +35%、攻擊 +20%、數量 +12%、金幣 +30%（經驗最多 ×1.6）"})()}</small>`:''}`}</div>`}).join('')}</div>
-      <h3 style="margin-top:18px" data-anchor="weekly">本週魔王　<span class="note">每週一換一隻，可以重複挑戰</span></h3><div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>強化版${STAGES[weeklyStage()].boss}</b>（${STAGES[weeklyStage()].n}）<p class="note" style="margin:2px 0 0">怪物血量 ×1.7、攻擊 ×1.4，魔王 2:30 就出現而且血量 ×2.6；金幣經驗 ×2、卡片掉率 ×2，魔王寶物至少史詩。${weeklyDone()?'<b style="color:#2f7a3e">本週已擊破 ✓</b>':'<b>每週第一次擊破：🦴20、團隊徽章 5、史詩裝備</b>'}</p></div><button class="btn sm" data-weekly="1">挑戰</button></div>
+      <h3 style="margin-top:18px" data-anchor="weekly">本週魔王　<span class="note">每週一換一隻，可以重複挑戰</span></h3><div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>強化版${STAGES[weeklyStage()].boss}</b>（${STAGES[weeklyStage()].n}）<p class="note" style="margin:2px 0 0">怪物血量 ×1.7、攻擊 ×1.4，撐過 5 波魔王就出現，而且血量 ×2.6；金幣經驗 ×2、卡片掉率 ×2，魔王寶物至少史詩。${weeklyDone()?'<b style="color:#2f7a3e">本週已擊破 ✓</b>':'<b>每週第一次擊破：🦴20、團隊徽章 5、史詩裝備</b>'}</p></div><button class="btn sm" data-weekly="1">挑戰</button></div>
       <h3 style="margin-top:18px">團隊副本　<span class="note">徽章 ${SV.raidTok||0} 個</span></h3><div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><p class="note" style="margin:0;flex:1;min-width:200px">和好友或隨機玩家 2／4／6 人一起打「灰霧大魔王討伐」或「守護彩虹橋」，湊不到人會補 AI 狗狗。</p><button class="btn sm" data-tab="team">前往團隊副本</button></div>
       <h3 style="margin-top:18px" data-anchor="tower">無限之塔　<span class="note">最高紀錄：第 ${SV.towerBest||0} 層</span></h3>
       <div class="box"><p class="note" style="margin-top:0">一路往上爬：每層撐 40 秒後打倒守衛就上樓，招式和強化會一直帶著，每 10 層換一個區域、越爬越難。每通過 5 層多拿 1 根骨頭。每 10 層是存檔點，可以直接從那裡開始。</p><div class="tcp">${(()=>{const cps=[1];for(let f=11;f<=(SV.towerBest||0)+1;f+=10)cps.push(f);return cps.reverse().map((f,i)=>`<button class="btn sm${i?' ghost':''}" data-tower="${f}">第 ${f} 層<small>${STAGES[towerStage(f)].n}${i===0?'・最高':''}</small></button>`).join('')})()}</div><p class="note">每打通 10 層就會解鎖下一個起點，可以直接從那裡開始。所有關卡都可以按右下角「×1／×2／×3」加速。</p></div>
       <h3 style="margin-top:18px" data-anchor="dung">每日副本　<span class="note">今天還剩 ${dailyLeft()} 次（每天 0 點重置）</span></h3>
-      <div class="stages">${Object.entries(DUNG).map(([k,d])=>`<div class="stg" style="background:linear-gradient(160deg,${k==='gold'?'#e8b84a,#a8741a':k==='card'?'#e88ab8,#9a3a6a':'#7ab8e8,#2a5a9a'})"><strong>${d.n}</strong><small>${d.d}</small><small>難度：${STAGES[dungStage()].n}再強一點 · 3:00 出魔王</small><button class="btn sm" data-dung="${k}" ${dailyLeft()<=0?'disabled':''}>挑戰</button></div>`).join('')}</div>
+      <div class="stages">${Object.entries(DUNG).map(([k,d])=>`<div class="stg" style="background:linear-gradient(160deg,${k==='gold'?'#e8b84a,#a8741a':k==='card'?'#e88ab8,#9a3a6a':'#7ab8e8,#2a5a9a'})"><strong>${d.n}</strong><small>${d.d}</small><small>難度：${STAGES[dungStage()].n}再強一點 · 撐過 6 波出魔王</small><button class="btn sm" data-dung="${k}" ${dailyLeft()<=0?'disabled':''}>挑戰</button></div>`).join('')}</div>
       <p class="note" style="margin-top:12px">每局都從 Lv1 開始、重新選強化；你的轉職招式、天賦和裝備會一起帶進去。輸了也會拿到經驗、金幣和撿到的裝備。</p>`;
   }else if(tab==='char'){
     const st=calcStats(),t=tier;
@@ -2679,7 +2682,7 @@ function renderHub(){
       <h3 data-anchor="stor">倉庫（${SV.stor.length}/${STOR}）　<span class="note">所有狗狗共用：把裝備放進來，換另一隻狗就能拿出來用</span></h3>${SV.invMoved?`<p class="note" style="color:#b86a10;font-weight:700">背包改成每隻狗各自一個，原本背包裡的 ${SV.invMoved} 件裝備都先放進倉庫了，要用的拿出來就好。</p>`:''}<div class="items">${SV.stor.length?SV.stor.slice().sort((a,b)=>b.rar-a.rar||b.stage-a.stage).map(it=>itemHTML(it,`<button class="btn sm" data-wd="${it.id}" ${SV.inv.length>=BAG?'disabled':''}>拿到背包</button>`)).join(''):'<p class="note">倉庫是空的。</p>'}</div>`;
   }else if(tab==='card'){
     const have=CARDS.filter(r=>SV.cards[r[0]]).length;
-    H.innerHTML=`<h3>卡片圖鑑（收集 ${have}/${CARDS.length}）</h3><p class="note">打倒怪物有機率掉牠的卡片：一般怪 ${(CARD_RATE.normal*100).toFixed(2)}%、金框菁英怪 ${CARD_RATE.elite*100}%、魔王 ${CARD_RATE.boss*100}%（掉該關卡的魔王卡）。卡片要插在對應部位、而且有空卡槽的裝備上。</p><div class="box">🧩 卡片碎片 <b>${m2().shard||0}</b> / ${SHARD_NEED}　<span class="note">打倒菁英 +1、魔王 +5。集滿 ${SHARD_NEED} 片可以換一張指定的卡片（只能換已通關地圖的卡片）。</span></div><div class="cards">${CARDS.map(r=>{const st=typeof r[4]==='number'?r[4]:STAGES.findIndex(S=>S.pool.includes(r[4]));const ok=st>=0&&st<=(SV.cleared||0)-1+1&&(SV.cleared||0)>Math.max(0,st);return cardHTML(r[0],ok?`<button class="btn sm ghost" data-shard="${r[0]}" ${(m2().shard||0)<SHARD_NEED?'disabled':''}>🧩${SHARD_NEED} 兌換</button>`:'',true)}).join('')}</div>${codexHTML()}`;
+    H.innerHTML=`<h3>卡片圖鑑（收集 ${have}/${CARDS.length}）</h3><p class="note">打倒怪物有機率掉牠的卡片：一般怪 ${(CARD_RATE.normal*100).toFixed(2)}%、金框菁英怪 ${CARD_RATE.elite*100}%、魔王 ${CARD_RATE.boss*100}%（掉該關卡的魔王卡）。卡片要插在對應部位、而且有空卡槽的裝備上。</p><div class="box">🧩 卡片碎片 <b>${m2().shard||0}</b> / ${SHARD_NEED}　<span class="note">打倒菁英有機率掉 1 片、魔王 +3。集滿 ${SHARD_NEED} 片可以換一張指定的卡片（只能換已通關地圖的卡片）。</span></div><div class="cards">${CARDS.map(r=>{const st=typeof r[4]==='number'?r[4]:STAGES.findIndex(S=>S.pool.includes(r[4]));const ok=st>=0&&st<=(SV.cleared||0)-1+1&&(SV.cleared||0)>Math.max(0,st);return cardHTML(r[0],ok?`<button class="btn sm ghost" data-shard="${r[0]}" ${(m2().shard||0)<SHARD_NEED?'disabled':''}>🧩${SHARD_NEED} 兌換</button>`:'',true)}).join('')}</div>${codexHTML()}`;
   }else if(tab==='pet'){
     const own=Object.keys(SV.pets||{});
     H.innerHTML=`<div class="box"><strong>寵物行動</strong>　${[['auto','自動（推薦）'],['atk','只攻擊'],['fetch','專心撿東西']].map(([k,n])=>`<button class="btn sm ${(SV.petMode||'auto')===k?'':'ghost'}" data-petmode="${k}">${n}</button>`).join('')}<p class="note" style="margin:4px 0 0">自動：平常跟著你攻擊，地上掉的東西一多（8 個以上）就跑去叼回來，撿完再回來打。專心撿東西：只要附近有東西就去撿。撿東西的時候攻擊速度會減半。</p></div><h3>寵物　<span class="note">帶一隻寵物出戰：牠會跟在身邊自動攻擊，並給你一項加成。重複孵到同一隻會升級（最多 Lv5），也可以用金幣餵點心一路養到 Lv10。</span></h3>
