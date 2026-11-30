@@ -240,6 +240,11 @@ kbd{font:700 13px Fredoka,sans-serif;background:#24452d;border-radius:6px;paddin
 .npcpop{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(92%,420px);background:rgba(16,38,26,.92);border-radius:16px;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;z-index:7}.npcpop .npch{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:900;padding:0 4px}.npcpop .btn{margin:0;display:flex;flex-direction:column;align-items:center;padding:6px 2px;background:#fff8e6;color:#5a3a10;border-color:#fff8e6}.npcpop .btn small{font-size:10px;opacity:.7;font-weight:600}.npcpop .npch .btn{display:inline-block;padding:2px 10px}
 #statBody h4{margin:10px 0 4px;color:#8a5a20;font-size:14px;border-bottom:1px solid #eadfc8;padding-bottom:2px}#statBody .sr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px;border-bottom:1px dashed #f0e6d0}#statBody .sr span small{display:block;font-size:11px;color:#9a8a70}#statBody .sr b{text-align:right}#statBody .srh{font-size:18px;font-weight:900}#statBody .srh small{font-size:12px;font-weight:600;color:#8a7a5a}
 .cmp{display:block;font-size:12px;font-weight:700;margin:2px 0;color:#8a7a5a}.cmp.up{color:#2f7a3e}.cmp.dn{color:#c0392b}.cxr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}.cxr b{width:5.5em;font-size:13px}.cx{font-size:12px;padding:2px 6px;border-radius:6px;background:#eee;color:#aaa}.cx.on{background:#2a8a9a;color:#fff}.cx.uq.on{background:linear-gradient(90deg,#f08a1a,#e0407a)}
+.eqwin{display:grid;grid-template-columns:76px 1fr 76px;gap:6px;align-items:start;background:linear-gradient(180deg,#f8efd8,#efe0bf);border:2px solid #d8c49a;border-radius:16px;padding:10px;margin:6px 0 10px}
+.eqcol{display:flex;flex-direction:column;gap:6px}.eqc{position:relative;width:76px;height:76px;border:3px solid #cbbd9c;border-radius:14px;background:#fffaf0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;cursor:pointer;font:inherit}
+.eqc.on{box-shadow:0 0 0 3px #f5c542,0 4px 10px rgba(0,0,0,.18);transform:translateY(-1px)}.eqc canvas{width:44px;height:44px}.eqc .eg{font-size:26px;opacity:.45}.eqc small{font-size:11px;font-weight:800;color:#6a5434;margin-top:1px}
+.eqc .rf{position:absolute;top:2px;right:4px;font-style:normal;font-size:11px;font-weight:900;color:#c06a10}.eqc .uqm{position:absolute;top:1px;left:4px;font-style:normal;color:#f08a1a;font-size:12px}
+.eqmid{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;background:radial-gradient(circle at 50% 45%,#fffaf0,#f0e2c0 70%);border-radius:12px}.eqmid canvas{width:100%;max-width:220px;height:auto}.eqmid small{color:#8a7a5a;font-size:11px}
 .tab .tic{display:none}body.app #tabs{display:none!important}body.app #newsBtn,body.app #acctBtn{display:none}@media(max-width:560px){.tab .tic{display:block}}
 
 @media(prefers-reduced-motion:reduce){.ch,.jb,.br{transition:none}.ch:hover,.jb:hover,.br:hover{transform:none}}
@@ -759,8 +764,16 @@ const brSpent=bi=>TB[bi].nodes.reduce((a,n)=>a+(SV.tal[n[0]]||0),0);
 /* ---------- equipment ---------- */
 const RAR=[{n:'普通',c:'#a8a8a8',m:1,a:0},{n:'精良',c:'#4fb84f',m:1.3,a:1},{n:'稀有',c:'#3d8fe0',m:1.7,a:2},{n:'史詩',c:'#9a5ae0',m:2.2,a:3},{n:'傳說',c:'#f08a1a',m:3,a:4}];
 const AFF={atk:['傷害','%',3],cd:['冷卻縮短','%',2],spd:['移速','%',2],area:['範圍','%',3],hp:['生命','',14],regen:['回復/秒','',.3],mag:['撿取範圍','%',6],crit:['爆擊率','%',2],exp:['經驗','%',4],zeny:['金幣','%',6]};
-const SLOTN={weapon:'武器',armor:'防具',acc:'飾品'};
+const SLOTN={weapon:'武器',armor:'身體',acc:'飾品',acc2:'飾品',head:'頭飾',mid:'眼鏡',low:'嘴巴',garment:'披風',shoes:'鞋子'};
+const EQK=['head','mid','low','weapon','armor','garment','shoes','acc','acc2'],ITYPES=['weapon','armor','head','mid','low','garment','shoes','acc'],ITW=['weapon','armor','head','mid','low','garment','shoes','acc','acc'];
+const eqType=k=>k==='acc2'?'acc':k,SLOTG={head:'🎩',mid:'👓',low:'🦴',weapon:'⚔️',armor:'👕',garment:'🧣',shoes:'👢',acc:'💍',acc2:'💍'};
+/* 九個部位分攤原本三件的總強度：生命分給身體／頭飾／披風／鞋子／嘴巴，爆擊分給兩個飾品和眼鏡 */
+const MAINK={weapon:'atk',armor:'hp',head:'hp',low:'hp',garment:'hp',shoes:'hp',acc:'crit',mid:'crit'},MAINW={weapon:1,armor:.35,head:.2,garment:.2,shoes:.15,low:.1,acc:.4,mid:.2};
+const AFFW={weapon:.55,armor:.4,head:.3,mid:.25,low:.25,garment:.3,shoes:.3,acc:.325},CARDW={head:.5,mid:.5,low:.5,garment:.5,shoes:.5};
+const cardCat=t=>t==='weapon'?'weapon':t==='acc'?'acc':'armor';
+const affV=(it,v,k)=>{const x=v*(AFFW[it.slot]||1);return k==='regen'?Math.round(x*10)/10:Math.max(1,Math.round(x))};
 const WNAME={nov:'木棒',sw:'長劍',mg:'法杖',ar:'長弓',ac:'錫杖',me:'戰斧',th:'匕首',sn:'木棒',gs:'左輪槍'},ANAME=['皮甲','鎖甲','法袍','輕甲'],CNAME=['項圈','鈴鐺','護符','戒指'];
+const XNAME={head:['毛帽','髮箍','皇冠','花冠'],mid:['墨鏡','單片眼鏡','護目鏡','圓框眼鏡'],low:['叼骨頭','口哨','領巾','奶嘴'],garment:['斗篷','披肩','羽披風','長圍巾'],shoes:['皮靴','布鞋','鐵靴','羽毛靴']};
 const MAT=['草原','森林','熔岩','冰霜','天空','黃沙','玩具'];
 const WLINE={sw:'護衛犬系',mg:'巫犬系',ar:'獵犬系',ac:'療癒犬系',me:'跑腿犬系',th:'偷襪小賊系',gs:'牛仔犬系'},FREEW=['nov','sn'];
 const wLineName=wt=>WLINE[wt]||'所有職業';
@@ -770,16 +783,19 @@ function rarOdds(stage,minR){const w=[60,26,10,3.4,.6].map((v,i)=>v*(1+stage*.35
 function guildHTML(){return `<h3 style="margin-top:14px" data-anchor="guild">狗狗公會設施　<span class="note">花金幣永久升級，你所有的狗狗都吃得到；越升越貴，最高 Lv${GUILD_MAX}</span></h3><div class="slots">${GUILD.map(g=>{const l=guildLv(g[0]),mx=l>=GUILD_MAX,c=guildCost(g);return `<div class="box"><strong>${g[1]} <span class="note">Lv ${l}/${GUILD_MAX}</span></strong><p class="note">${g[2]} +${g[4]*l}${g[5]}${mx?'（已滿）':`　→ 下一級 +${g[4]*(l+1)}${g[5]}`}</p><button class="btn sm" data-guild="${g[0]}" ${mx||SV.zeny<c?'disabled':''}>${mx?'已經滿級':c.toLocaleString()+' 金幣'}</button></div>`}).join('')}</div>`}
 
 
-function cmpTxt(it){const cur=SV.eq[it.slot];if(!cur)return '<small class="cmp up">身上沒有，可以直接穿</small>';const dm=mainVal(it)-mainVal(cur),ds=itemScore(it)-itemScore(cur),u=it.slot==='armor'?'':'%';
+
+let eqSel='weapon';
+function eqCell(k){const it=SV.eq[k],c=it?RAR[it.rar].c:'#cbbd9c';if(it)ITEMREF[it.id]=it;return `<button class="eqc${eqSel===k?' on':''}" data-eqsel="${k}" style="border-color:${c}">${it?`<canvas class="iic" width="88" height="88" data-it="${it.id}"></canvas>${it.ref?`<i class="rf">+${it.ref}</i>`:''}${it.uq?'<i class="uqm">★</i>':''}`:`<span class="eg">${SLOTG[k]}</span>`}<small>${SLOTN[k]}</small></button>`}
+function cmpTxt(it){const cur=it.slot==='acc'?([SV.eq.acc,SV.eq.acc2].filter(Boolean).sort((a,b)=>itemScore(a)-itemScore(b))[0]&&(SV.eq.acc&&SV.eq.acc2?[SV.eq.acc,SV.eq.acc2].sort((a,b)=>itemScore(a)-itemScore(b))[0]:null)):SV.eq[it.slot];if(!cur)return '<small class="cmp up">身上沒有，可以直接穿</small>';const dm=mainVal(it)-mainVal(cur),ds=itemScore(it)-itemScore(cur),u=MAINK[it.slot]==='hp'?'':'%';
   return `<small class="cmp ${ds>0?'up':ds<0?'dn':''}">比身上：主屬性 ${dm>=0?'+':''}${dm}${u}${dm>0?'↑':dm<0?'↓':''}・綜合 ${ds>0?'較好 ↑':ds<0?'較差 ↓':'差不多'}${cur.uq||cur.set!==undefined?'（身上是'+(cur.uq?'專屬裝':'套裝')+'）':''}</small>`}
 function codexNote(items){SV.codex=SV.codex||{set:{},uq:{}};for(const it of items){if(it.set!==undefined)SV.codex.set[it.set+':'+it.slot]=1;if(it.uq)SV.codex.uq[it.uq]=1}}
-function codexHTML(){const C=SV.codex||{set:{},uq:{}};let ns=0,nu=0;const rows=SETS.map((S,i)=>{const pcs=['weapon','armor','acc'].map(sl=>{const h=C.set[i+':'+sl];if(h)ns++;return `<span class="cx ${h?'on':''}">${S.n}${SETPC[sl]}</span>`}).join('');const u=UNIQ[i],hu=C.uq[i+1];if(hu)nu++;return `<div class="cxr"><b>${STAGES[i].n}</b>${pcs}<span class="cx uq ${hu?'on':''}">${u.n}</span></div>`}).join('');
-  return `<h3>收藏圖鑑　<span class="note">套裝 ${ns}/${SETS.length*3}・魔王專屬 ${nu}/${UNIQ.length}（只記錄，不給額外加成）</span></h3><div class="box">${rows}</div>`}
+function codexHTML(){const C=SV.codex||{set:{},uq:{}};let ns=0,nu=0;const rows=SETS.map((S,i)=>{const pcs=ITYPES.map(sl=>{const h=C.set[i+':'+sl];if(h)ns++;return `<span class="cx ${h?'on':''}">${S.n}${SETPC[sl]}</span>`}).join('');const u=UNIQ[i],hu=C.uq[i+1];if(hu)nu++;return `<div class="cxr"><b>${STAGES[i].n}</b>${pcs}<span class="cx uq ${hu?'on':''}">${u.n}</span></div>`}).join('');
+  return `<h3>收藏圖鑑　<span class="note">套裝 ${ns}/${SETS.length*ITYPES.length}・魔王專屬 ${nu}/${UNIQ.length}（只記錄，不給額外加成）</span></h3><div class="box">${rows}</div>`}
 function dropInfo(i){const S=STAGES[i],own=[...SV.inv,...(SV.stor||[]),...Object.values(SV.eq||{})].filter(Boolean),pc=v=>(v*100<.1?(v*100).toFixed(2):v*100<1?(v*100).toFixed(1):Math.round(v*100))+'%';
   const cards=S.pool.map(k=>{const c=CM['c_'+k];return c?`${SV.cards['c_'+k]?'✓':'・'}${EN[k]}：${c.n} ${pc(CARD_RATE.normal)}（菁英 ${pc(CARD_RATE.elite)}）`:''}).filter(Boolean).join('<br>');
   const bc=CM['c_b'+i];const st=SETS[i],u=UNIQ[i];
-  const setOwn=['weapon','armor','acc'].map(sl=>`${own.some(x=>x.set===i&&x.slot===sl)?'✓':'・'}${st.n}${SETPC[sl]}`).join('　');
-  return `<details class="dinfo"><summary>掉落資訊</summary><div><b>卡片</b><br>${cards}${bc?`<br>${SV.cards['c_b'+i]?'✓':'・'}${S.boss}：${bc.n} ${pc(CARD_RATE.boss)}`:''}<br><b>${st.n}套裝</b>（稀有以上裝備有 6% 機率是套裝）<br>${setOwn}<br><small>${setTxt(i)}</small><br><b>魔王專屬</b>：${own.some(x=>x.uq===i+1)?'✓':'・'}${u.n} ${pc(UNIQ_RATE)}（難度越高越容易）<br><small>每局自動獲得遺物「${RELICS[u.rel].g} ${RELICS[u.rel].n}」</small><br><b>素材</b>：🪨 精煉礦石（菁英 25%、魔王 ${2+Math.floor(i/2)} 個）、💎 升階石（魔王 25%）、📜 保護卷（魔王 8%）、🧩 卡片碎片</div></details>`}
+  const setOwn=ITYPES.map(sl=>`${own.some(x=>x.set===i&&x.slot===sl)?'✓':'・'}${st.n}${SETPC[sl]}`).join('　');
+  return `<details class="dinfo"><summary>掉落資訊</summary><div><b>卡片</b><br>${cards}${bc?`<br>${SV.cards['c_b'+i]?'✓':'・'}${S.boss}：${bc.n} ${pc(CARD_RATE.boss)}`:''}<br><b>${st.n}套裝</b>（稀有以上裝備有 6% 機率是套裝，8 個部位都有，穿滿 2 件、3 件就有效果）<br>${setOwn}<br><small>${setTxt(i)}</small><br><b>魔王專屬</b>：${own.some(x=>x.uq===i+1)?'✓':'・'}${u.n} ${pc(UNIQ_RATE)}（難度越高越容易）<br><small>每局自動獲得遺物「${RELICS[u.rel].g} ${RELICS[u.rel].n}」</small><br><b>素材</b>：🪨 精煉礦石（菁英 25%、魔王 ${2+Math.floor(i/2)} 個）、💎 升階石（魔王 25%）、📜 保護卷（魔王 8%）、🧩 卡片碎片</div></details>`}
 function shopInfo(s){const pct=v=>(v*100<1?(v*100).toFixed(1):Math.round(v*100))+'%';
   const row=(n,minR)=>{const p=rarOdds(s,minR);return `<tr><th>${n}</th>${p.map((v,i)=>`<td style="color:${RAR[i].c};font-weight:700">${v?pct(v):'—'}</td>`).join('')}</tr>`};
   const mr=(base,per)=>RAR.map(r=>Math.round((base+s*per)*r.m));
@@ -793,22 +809,22 @@ function rollRar(stage,minR){const w=[60,26,10,3.4,.6].map((v,i)=>v*(1+stage*.35
 function genItem(stage,minR,o){o=o||{};
   const myLn=JM[SV.job].line,wls=Object.keys(WLINE),wt=o.wt||(FREEW.includes(myLn)?(Math.random()<.5?'nov':wls[Math.floor(Math.random()*wls.length)]):(Math.random()<((typeof G!=='undefined'&&G&&state!=='hub')?.9:.75)?myLn:wls[Math.floor(Math.random()*wls.length)]));
   const rb=(typeof G!=='undefined'&&G&&G.heat&&state!=='hub')?Math.min(4,G.heat*.6):0;
-  const slot=o.slot||['weapon','armor','acc'][Math.floor(Math.random()*3)],rar=rollRar(stage+rb,minR),RR=RAR[rar];
-  const main=slot==='weapon'?Math.round((10+stage*12)*RR.m):slot==='armor'?Math.round((25+stage*40)*RR.m):Math.round((2+stage*1.5)*RR.m);
+  const slot=o.slot||ITW[Math.floor(Math.random()*ITW.length)],rar=rollRar(stage+rb,minR),RR=RAR[rar];
+  const mk=MAINK[slot],main=mk==='atk'?Math.round((10+stage*12)*RR.m):mk==='hp'?Math.round((25+stage*40)*RR.m):Math.round((2+stage*1.5)*RR.m);
   const keys2=Object.keys(AFF).sort(()=>Math.random()-.5).slice(0,RR.a);
   const aff=keys2.map(k=>{let v=AFF[k][2]*(1+stage*.6)*R(.7,1.25)*RR.m;v=k==='regen'?Math.round(v*10)/10:Math.max(1,Math.round(v));return[k,v]});
-  const base=slot==='weapon'?WNAME[wt]:slot==='armor'?ANAME[Math.floor(Math.random()*4)]:CNAME[Math.floor(Math.random()*4)];
-  const ic=slot==='armor'?ANAME.indexOf(base):slot==='acc'?CNAME.indexOf(base):0;
+  const base=slot==='weapon'?WNAME[wt]:slot==='armor'?ANAME[Math.floor(Math.random()*4)]:slot==='acc'?CNAME[Math.floor(Math.random()*4)]:XNAME[slot][Math.floor(Math.random()*4)];
+  const ic=slot==='armor'?ANAME.indexOf(base):slot==='acc'?CNAME.indexOf(base):XNAME[slot]?XNAME[slot].indexOf(base):0;
   const slots=rar===0?(Math.random()<.3?1:0):rar===1?1:rar===2?(Math.random()<.5?2:1):2+(Math.random()<.35?1:0);
   const it={id:SV.nid++,slot,rar,stage,main,aff,ref:0,n:`${MAT[stage]}${base}`,wt,ic,slots,cards:[]};
   if(!o.noSet&&typeof G!=='undefined'&&G&&state!=='hub'&&!G.coop&&G.mode!=='tower'&&rar>=2&&SETS[stage]&&Math.random()<.06){it.set=stage;it.n=SETS[stage].n+SETPC[slot]}
   return it;
 }
 const BAG=120;
-const mainVal=it=>{const F=SV.fair&&calcFair;return Math.round(it.main*(it.slot==='weapon'?.7:1)*(1+.1*(F?0:it.ref))*(1+.12*(F?0:(it.star||0))))};let calcFair=false;
+const mainVal=it=>{const F=SV.fair&&calcFair;return Math.round(it.main*(it.slot==='weapon'?.7:1)*(MAINW[it.slot]||1)*(1+.1*(F?0:it.ref))*(1+.12*(F?0:(it.star||0))))};let calcFair=false;
 const itemReq=it=>Math.max(1,(STAGES[it.stage||0]||STAGES[0]).rec-6*(SV.reb||0));const lvOK=it=>!it||SV.blv>=itemReq(it);
-const mainTxt=it=>it.slot==='weapon'?`傷害 +${mainVal(it)}%`:it.slot==='armor'?`生命 +${mainVal(it)}`:`爆擊率 +${mainVal(it)}%`;
-const affTxt=it=>it.aff.map(([k,v])=>`${AFF[k][0]} ${k==='cd'?'-':'+'}${v}${AFF[k][1]}`).join('、');
+const mainTxt=it=>MAINK[it.slot]==='atk'?`傷害 +${mainVal(it)}%`:MAINK[it.slot]==='hp'?`生命 +${mainVal(it)}`:`爆擊率 +${mainVal(it)}%`;
+const affTxt=it=>it.aff.map(([k,v])=>`${AFF[k][0]} ${k==='cd'?'-':'+'}${affV(it,v,k)}${AFF[k][1]}`).join('、');
 const starCost=it=>Math.round(600*((it.star||0)+1)**2*(1+it.stage*1.5)*(1+it.rar*.5));
 const refCost=it=>Math.round(80*(it.ref+1)**2*(1+it.stage*1.5));
 const sellVal=it=>Math.round(15*(1+it.stage*1.5)*(it.rar+1)**2*(1+it.ref*.5));
@@ -829,11 +845,11 @@ const SETS=[
  {n:'雷雲',b2:[['spd',3]],b3:[['crit',2],['atk',4]]},
  {n:'黃沙',b2:[['zeny',8]],b3:[['atk',4],['dr',3]]},
  {n:'發條',b2:[['cd',3]],b3:[['atk',5],['area',4]]}];
-const SETPC={weapon:'之牙',armor:'之衣',acc:'之鈴'};
-const UNIQ=[{slot:'acc',n:'古樹之冠',rel:'sanct'},{slot:'armor',n:'蛛后絲袍',rel:'fang'},{slot:'weapon',n:'熔岩巨拳',rel:'chain'},{slot:'acc',n:'猛獁冰牙',rel:'frost'},{slot:'weapon',n:'雷鳥之羽',rel:'thunder'},{slot:'armor',n:'法老黃金面具',rel:'angel'},{slot:'acc',n:'時計懷錶',rel:'hourglass'}];
+const SETPC={weapon:'之牙',armor:'之衣',acc:'之鈴',head:'之冠',mid:'之鏡',low:'之哨',garment:'之披風',shoes:'之靴'};
+const UNIQ=[{slot:'head',n:'古樹之冠',rel:'sanct'},{slot:'garment',n:'蛛后絲袍',rel:'fang'},{slot:'weapon',n:'熔岩巨拳',rel:'chain'},{slot:'low',n:'猛獁冰牙',rel:'frost'},{slot:'weapon',n:'雷鳥之羽',rel:'thunder'},{slot:'mid',n:'法老黃金面具',rel:'angel'},{slot:'acc',n:'時計懷錶',rel:'hourglass'}];
 const UNIQ_RATE=.01;
 function genUnique(st){const u=UNIQ[st];const it=genItem(st,4,{slot:u.slot,noSet:1});it.rar=4;it.n=u.n;it.uq=st+1;return it}
-function setCount(){const c={};for(const s of ['weapon','armor','acc']){const it=SV.eq[s];if(it&&it.set!==undefined&&lvOK(it))c[it.set]=(c[it.set]||0)+1}return c}
+function setCount(){const c={};for(const s of EQK){const it=SV.eq[s];if(it&&it.set!==undefined&&lvOK(it))c[it.set]=(c[it.set]||0)+1}return c}
 const REF_P=[1,1,1,1,1,.8,.65,.5,.35,.22,.1];
 const oreCost=()=>Math.round(300*(1+(SV.cleared||0)*1.2));
 const refOre=it=>1+Math.floor(it.ref/3);
@@ -858,6 +874,12 @@ function drawItemIcon(pc,it){const c=pc.getContext('2d'),w=pc.width,k=w/40,col=R
     else{c.beginPath();c.rect(-2.5,-15,5,30);stroke('#a8743a');c.beginPath();c.rect(-3,-4,6,5);stroke('#f0e2c4')}}
   else if(it.slot==='armor'){const i=itemIc(it,ANAME),cols=['#a8743a','#a8acb0','#7a4ab8','#4a7ad0'];c.beginPath();c.moveTo(-12,-12);c.lineTo(-5,-15);c.quadraticCurveTo(0,-11,5,-15);c.lineTo(12,-12);c.lineTo(10,-3);c.lineTo(8,-4);c.lineTo(8,i===2?16:13);c.lineTo(-8,i===2?16:13);c.lineTo(-8,-4);c.lineTo(-10,-3);c.closePath();stroke(cols[i]);
     if(i===1)for(let x=-5;x<=5;x+=3.4)for(let y=-6;y<=10;y+=3.4)circ(c,x,y,.9,'#5a5e66');if(i===2){rr(c,-1,-11,2,25,1,'#ffe27a')}if(i===3){rr(c,-8,0,16,2,1,'#d8e4f0');circ(c,0,-6,2.5,'#ffe27a')}if(i===0){rr(c,-8,3,16,2.4,1,'#5a3a1e')}}
+  else if(XNAME[it.slot]){const i=itemIc(it,XNAME[it.slot]),P=['#e05a5a','#5a8ae0','#e0b030','#7fd65a'][i];
+    if(it.slot==='head'){if(i===2){c.beginPath();c.moveTo(-12,6);c.lineTo(-12,-8);c.lineTo(-6,-2);c.lineTo(0,-12);c.lineTo(6,-2);c.lineTo(12,-8);c.lineTo(12,6);c.closePath();stroke('#ffd35a');circ(c,0,-3,2.2,'#e04a7a')}else if(i===3){for(let q=0;q<6;q++){const a=q*TAU/6;circ(c,Math.cos(a)*9,Math.sin(a)*4,4,['#ff8ab0','#ffe27a','#8ee8ff'][q%3])}circ(c,0,0,3,'#fff')}else if(i===1){c.beginPath();c.arc(0,4,13,Math.PI,0);c.strokeStyle=O;c.lineWidth=5;c.stroke();c.strokeStyle=P;c.lineWidth=3;c.stroke();circ(c,8,-6,4,'#ff8ab0')}else{c.beginPath();c.arc(0,4,12,Math.PI,0);c.closePath();stroke(P);c.beginPath();c.rect(-13,3,26,5);stroke('#fff4e0');circ(c,0,-10,3.5,'#fff4e0')}}
+    else if(it.slot==='mid'){const L=(x)=>{c.beginPath();if(i===3||i===1)c.arc(x,0,6,0,TAU);else{c.rect(x-7,-5,14,10)}stroke(i===0?'#2a2a3a':i===2?'#8ee8ff':'rgba(200,230,255,.6)')};if(i===1){L(4);c.beginPath();c.moveTo(10,0);c.quadraticCurveTo(14,8,10,14);c.strokeStyle='#d8a83a';c.lineWidth=1.2;c.stroke()}else{L(-8);L(8);c.beginPath();c.moveTo(-2,0);c.lineTo(2,0);c.strokeStyle=O;c.lineWidth=2;c.stroke()}}
+    else if(it.slot==='low'){if(i===0){c.beginPath();c.rect(-10,-3,20,6);stroke('#fff4e0');for(const x of[-11,11])for(const y of[-3,3])circ(c,x,y,3.4,'#fff4e0')}else if(i===1){c.beginPath();c.rect(-12,-4,16,8);stroke('#c8ccd2');circ(c,6,0,6,'#c8ccd2');c.beginPath();c.moveTo(-12,-4);c.lineTo(-16,-10);c.strokeStyle='#e04a3a';c.lineWidth=1.5;c.stroke()}else if(i===2){c.beginPath();c.moveTo(-13,-6);c.lineTo(13,-6);c.lineTo(0,12);c.closePath();stroke(P);circ(c,-3,-1,1.5,'#fff');circ(c,4,1,1.5,'#fff')}else{circ(c,0,4,7,'#ff8ab0');c.beginPath();c.arc(0,-6,4,0,TAU);stroke('#ffe27a')}}
+    else if(it.slot==='garment'){c.beginPath();c.moveTo(-6,-14);c.lineTo(6,-14);c.quadraticCurveTo(14,4,12,15);c.quadraticCurveTo(0,10,-12,15);c.quadraticCurveTo(-14,4,-6,-14);c.closePath();stroke(P);circ(c,0,-13,2.5,'#ffd35a')}
+    else{c.beginPath();c.moveTo(-6,-14);c.lineTo(4,-14);c.lineTo(4,4);c.lineTo(13,6);c.lineTo(13,12);c.lineTo(-6,12);c.closePath();stroke(['#8a5a2b','#e8e0d0','#a8acb0','#8ee8ff'][i]);c.beginPath();c.rect(-7,9,21,4);stroke('#5a3a1e')}}
   else{const i=itemIc(it,CNAME);
     if(i===0){c.beginPath();c.arc(0,-2,11,0,TAU);c.strokeStyle=O;c.lineWidth=6;c.stroke();c.strokeStyle='#e04a3a';c.lineWidth=3.6;c.stroke();c.beginPath();c.arc(0,11,4.5,0,TAU);stroke('#ffd35a')}
     else if(i===1){c.beginPath();c.moveTo(-10,8);c.quadraticCurveTo(-10,-12,0,-12);c.quadraticCurveTo(10,-12,10,8);c.closePath();stroke('#ffd35a');c.beginPath();c.rect(-11,7,22,3);stroke('#e0b030');circ(c,0,12,2.6,'#8a5a1a');circ(c,-4,-5,2,'#fff6c0')}
@@ -865,8 +887,8 @@ function drawItemIcon(pc,it){const c=pc.getContext('2d'),w=pc.width,k=w/40,col=R
     else{c.beginPath();c.arc(0,4,9,0,TAU);c.strokeStyle=O;c.lineWidth=5;c.stroke();c.strokeStyle='#ffd35a';c.lineWidth=3;c.stroke();c.beginPath();c.moveTo(0,-12);c.lineTo(5,-6);c.lineTo(0,-1);c.lineTo(-5,-6);c.closePath();stroke('#8ec5ff');circ(c,-1.5,-7,1.2,'#fff')}}
 }
 const SW={atk:1,hp:.12,crit:1.4,critD:.35,cd:1.6,area:.7,spd:1,regen:4,mag:.25,exp:.4,zeny:.3,dr:1.6};
-function itemScore(it){let v=it.slot==='weapon'?mainVal(it)*SW.atk:it.slot==='armor'?mainVal(it)*SW.hp:mainVal(it)*SW.crit;for(const [k,x] of it.aff)v+=x*(SW[k]||0);for(const cid of (it.cards||[]))if(CM[cid])for(const [k,x] of CM[cid].mods)v+=x*(SW[k]||0);return (v+(it.slots-(it.cards||[]).length)*2)*(it.uq?1.4:it.set!==undefined?1.15:1)}
-function autoEquip(){let n=0;for(const sl of ['weapon','armor','acc']){let best=SV.eq[sl],bs=best?itemScore(best):-1,bi=-1;SV.inv.forEach((it,i)=>{if(it.slot===sl&&canWear(it)&&lvOK(it)){const sc=itemScore(it);if(sc>bs){bs=sc;bi=i}}});if(bi>=0){const it=SV.inv.splice(bi,1)[0];if(SV.eq[sl])SV.inv.push(SV.eq[sl]);SV.eq[sl]=it;n++}}return n}
+function itemScore(it){let v=mainVal(it)*(SW[MAINK[it.slot]||'hp']||0);const aw=AFFW[it.slot]||1,cw=CARDW[it.slot]||1;for(const [k,x] of it.aff)v+=x*aw*(SW[k]||0);for(const cid of (it.cards||[]))if(CM[cid])for(const [k,x] of CM[cid].mods)v+=x*cw*(SW[k]||0);return (v+(it.slots-(it.cards||[]).length)*2)*(it.uq?1.4:it.set!==undefined?1.15:1)}
+function autoEquip(){let n=0;for(const sl of EQK){let best=SV.eq[sl],bs=best?itemScore(best):-1,bi=-1;SV.inv.forEach((it,i)=>{if(it.slot===eqType(sl)&&canWear(it)&&lvOK(it)){const sc=itemScore(it);if(sc>bs){bs=sc;bi=i}}});if(bi>=0){const it=SV.inv.splice(bi,1)[0];if(SV.eq[sl])SV.inv.push(SV.eq[sl]);SV.eq[sl]=it;n++}}return n}
 function cardHTML(cid,btns,dex){const c=CM[cid],n=SV.cards[cid]||0,src=typeof c.src==='number'?`${STAGES[c.src].n}魔王`:EN[c.src];
   return `<div class="cardi${dex&&!n?' no':''}"><canvas width="120" height="150" data-card="${cid}"></canvas><div><strong>${c.n}</strong>${n?`<em>×${n}</em>`:''}<small>${SLOTN[c.slot]}用 · ${modTxt(c.mods)}</small><small class="note">來源：${src}</small>${btns||''}</div></div>`}
 function drawCard(pc,cid){const c=pc.getContext('2d'),w=pc.width,h=pc.height,cd=CM[cid];c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
@@ -910,9 +932,9 @@ function calcStats0(){
   const t=k=>SV.tal[k]||0;
   const st={dmg:1+(SV.blv-1)*.022+t('a1')*.04,crit:.05+t('a2')*.02,critD:1.5+t('a4')*.1,sig:1+t('a3')*.08,cd:1-t('b1')*.03,area:1+t('b2')*.04,mag:75*(1+t('b3')*.1),exp:1+t('b3')*.05,zeny:1+t('b4')*.1,hp:100+(SV.blv-1)*6+t('c1')*15,regen:t('c2')*.3,spd:1+t('c3')*.03,dr:t('c4')*.03,revive:t('c5'),bonusLv:t('a5'),freePick:t('b5'),bossDmg:t('a6')*.03,hpPct:t('c6')*.02,leech:t('c7')*.3};
   st.crit+=t('a7')*.01;st.dmg+=t('a8')*.005;st.zeny+=t('b6')*.05;st.exp+=t('b6')*.03;st.cd*=1-t('b7')*.015;st.area+=t('b8')*.005;st.hp+=t('c8')*5;
-  for(const s of ['weapon','armor','acc']){const it=SV.eq[s];if(!it||!lvOK(it))continue;const mv=mainVal(it);
-    if(s==='weapon')st.dmg+=mv/100;else if(s==='armor')st.hp+=mv;else st.crit+=mv/100;
-    for(const [k,v] of it.aff)applyMod(st,k,v*(1+.12*(SV.fair?0:(it.star||0))));if(!SV.fair)for(const cid of (it.cards||[]))if(CM[cid])for(const [k,v] of CM[cid].mods)applyMod(st,k,v)}
+  for(const s of EQK){const it=SV.eq[s];if(!it||!lvOK(it))continue;const mv=mainVal(it),mk=MAINK[it.slot]||'hp';
+    if(mk==='atk')st.dmg+=mv/100;else if(mk==='hp')st.hp+=mv;else st.crit+=mv/100;
+    const aw=AFFW[it.slot]||1,cw=CARDW[it.slot]||1;for(const [k,v] of it.aff)applyMod(st,k,v*aw*(1+.12*(SV.fair?0:(it.star||0))));if(!SV.fair)for(const cid of (it.cards||[]))if(CM[cid])for(const [k,v] of CM[cid].mods)applyMod(st,k,v*cw)}
   for(const [k,n] of Object.entries(setCount())){const S=SETS[k];if(!S)continue;if(n>=2)for(const [a,v] of S.b2)applyMod(st,a,v);if(n>=3)for(const [a,v] of S.b3)applyMod(st,a,v)}
   for(const [k,v] of Object.entries(collectionMods().m))applyMod(st,k,v);
   guildMods(st);rebMods(st);paraMods(st);
@@ -1335,7 +1357,7 @@ function newRun(stage,trialJob,o){
   if(G.mul.gap>=3)setTimeout(()=>{if(G&&state==='play')banner(`越級挑戰：比推薦低 ${G.mul.gap} 級，怪物會比你強很多，小心！`)},3200);
   banner(trialJob?`試玩：${JM[job].n}（不會存檔）`:mode==='weekly'?`本週魔王：強化版${STAGES[stage].boss}！2:30 出現`:mode==='tower'?`無限之塔 第 ${G.floor} 層：撐 40 秒後打倒守衛`:mode==='dungeon'?`${DUNG[o.dtype].n}：撐到 3:00 打倒${STAGES[stage].boss}！`:`${STAGES[stage].n}：撐到 4:00 打倒${STAGES[stage].boss}！`);
   $('spdb').classList.toggle('hide',!!trialJob);$('spdb').textContent='×1';
-  if(!trialJob){for(const sl of ['weapon','armor','acc']){const it=SV.eq[sl];if(it&&it.uq&&lvOK(it)&&UNIQ[it.uq-1]&&!(G.rel&&G.rel[UNIQ[it.uq-1].rel])){gainRelic(UNIQ[it.uq-1].rel);G.relUq=(G.relUq||0)+1}}}
+  if(!trialJob){for(const sl of EQK){const it=SV.eq[sl];if(it&&it.uq&&lvOK(it)&&UNIQ[it.uq-1]&&!(G.rel&&G.rel[UNIQ[it.uq-1].rel])){gainRelic(UNIQ[it.uq-1].rel);G.relUq=(G.relUq||0)+1}}}
   state='play';show(null);$('pbtn').classList.remove('hide');$('dashb').classList.remove('hide');last=performance.now();document.body.classList.add('playing');playMusic('s'+stage);
   try{frame.scrollIntoView({block:'center'});frame.focus({preventScroll:true})}catch(e){}
   if(!trialJob)showTip('run','怎麼玩',`・<b>移動</b>：WASD／方向鍵，或按住滑鼠讓狗跟著游標走；手機按住畫面拖曳<br>・<b>攻擊</b>：招式會自動瞄準最近的怪物施放<br>・<b>升級</b>：撿寶石累積經驗，升級時從幾個強化裡挑一個<br>・<b>紅色磁鐵</b>：撿到會把畫面上的東西全部吸過來<br>・${mode==='tower'?'每層撐 40 秒後打倒守衛就能上樓':'撐到時間到、打倒魔王就通關'}`)
@@ -2454,8 +2476,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.44.0';
+const VERSION='0.45.0';
 const NEWS=[
+ {v:'0.45.0',d:'11/30',t:'九格裝備欄',items:[['新增','裝備欄擴充成 9 格：頭飾、眼鏡、嘴巴、武器、身體、披風、鞋子、飾品×2，每個部位都有自己的造型和圖示'],['新增','裝備頁改成裝備視窗：中間是你的狗狗，兩側是 9 個裝備格，點格子就能看詳細、精煉、升階、插卡，下面直接列出背包裡可以換上的同部位裝備並比較好壞'],['調整','總強度和原本差不多：生命分給身體、頭飾、披風、鞋子、嘴巴；爆擊分給兩個飾品和眼鏡；詞條和卡片效果依部位分攤（頭飾、眼鏡、嘴巴、披風、鞋子的卡片效果減半）。原本的裝備會先變弱一點，把新部位穿滿就會回到原本的強度'],['調整','套裝擴充到 8 個部位都會掉，穿 2、3 件有效果；部分魔王專屬裝改到新部位（古樹之冠＝頭飾、蛛后絲袍＝披風、猛獁冰牙＝嘴巴、法老黃金面具＝眼鏡）']]},
  {v:'0.44.0',d:'11/30',t:'新怪物・魔王招牌大招・圖鑑',items:[['新增','4 種新怪物職責：🎯射手會瞄準開槍（會先出現瞄準線）、💣自爆怪靠近會閃紅光後爆炸、💚補師會幫附近的怪回血、⛏️鑽地怪會從地底突襲（冒出前地上有紅圈）。越後面的地圖越常出現'],['新增','7 隻魔王各有招牌大招：古樹王藤蔓追擊、巨蛛女王蛛網、熔岩巨人火山噴發、雪原猛獁雪崩（找缺口）、雷鳥連續落雷、法老詛咒陣（只有一格安全）、時計魔王指針轉圈'],['新增','背包裡的裝備會直接顯示「比身上：主屬性 +X↑、綜合較好／較差」'],['新增','卡片研究所新增收藏圖鑑：記錄拿過的套裝和魔王專屬裝（只記錄，不給額外加成）'],['新增','第一次拿到素材、套裝、魔王專屬裝、集滿卡片碎片時，會跳出說明'],['調整','音效升級：打擊更厚實、升級和撿寶改成鈴聲加閃亮音、轉職和通關更有氣勢，傳說裝備掉落有專屬音效'],['調整','「怎麼玩」說明更新成怪物潮和新怪物的玩法']]},
  {v:'0.43.0',d:'11/30',t:'細節修正・更高難度',items:[['新增','關卡難度開放到難 10（打倒上一級魔王解鎖下一級），給養成完的角色挑戰'],['新增','團隊副本結算也會拿到精煉礦石、卡片碎片，通關有機率拿到升階石和保護卷'],['修正','升星、升階不會再吃掉背包裡的套裝和魔王專屬裝'],['調整','「一鍵換上最好的」和自動換裝會優先保留魔王專屬裝和套裝'],['調整','手機效能吃緊時會自動關掉環境光點和部分光暈，保持順暢'],['修正','無限之塔的加速說明文字']]},
  {v:'0.42.1',d:'11/30',t:'角色屬性一覽',items:[['新增','在城鎮點左上角的名字，可以打開角色的完整屬性：傷害、爆擊、冷卻、範圍、生命、減傷、閃避、移速、經驗金幣加成、六項素質、身上裝備和套裝效果']]},
@@ -2645,9 +2668,13 @@ function renderHub(){
     H.innerHTML=talTreeHTML(pts);
   }else if(tab==='eq'){
     const inv=SV.inv.slice().sort((a,b)=>b.rar-a.rar||b.stage-a.stage);
-    const canIns=it=>it.cards.length<it.slots&&Object.keys(SV.cards).some(c=>SV.cards[c]>0&&CM[c].slot===it.slot);
-    const insBox=(()=>{const it=insFor&&[...SV.inv,...Object.values(SV.eq)].find(x=>x&&x.id===insFor);if(!it)return '';const cs=Object.keys(SV.cards).filter(c=>SV.cards[c]>0&&CM[c].slot===it.slot);return `<div class="box"><strong>「${it.n}」的卡片</strong>${it.cards.length?`<p class="note" style="margin-bottom:2px">已經插上的卡片（拿下來要花 ${UNCARD} 金幣，卡片會回到收藏）：</p><div class="cards">${it.cards.map((c,i)=>cardHTML(c,`<button class="btn sm ghost" data-unc="${i}" ${SV.zeny<UNCARD?'disabled':''}>拿下來</button>`)).join('')}</div>`:''}<p class="note">${it.cards.length<it.slots?'可以插的卡片（插上後想換可以花金幣拿下來）：':'卡槽滿了，要先拿下一張才能再插。'}</p>${it.cards.length<it.slots?`<div class="cards">${cs.map(c=>cardHTML(c,`<button class="btn sm" data-ins2="${c}">插入</button>`)).join('')||'<p class="note">沒有可以插這個部位的卡片。</p>'}</div>`:''}<button class="btn sm ghost" data-insx="1">取消</button></div>`})();
-    H.innerHTML=`${insBox}<div class="box" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center"><b>素材</b>${Object.entries(M2N).map(([k,[n,g]])=>`<span>${g} ${n} <b>${m2()[k]||0}</b></span>`).join('')}<button class="btn sm ghost" data-buyore="1" ${SV.zeny<oreCost()?'disabled':''} style="margin:0">買礦石（${oreCost()} 金幣）</button><button class="btn sm ghost" data-buyprot="1" ${SV.bones<15?'disabled':''} style="margin:0">買保護卷（🦴15）</button><label class="note" style="margin:0"><input type="checkbox" id="useProt" ${SV.useProt?'checked':''}> 精煉 +7 以上時使用保護卷（失敗不會碎）</label>${SV.refMsg?`<p class="note" style="width:100%;margin:2px 0 0;font-weight:900;color:${SV.refMsg[1]}">${SV.refMsg[0]}</p>`:''}<p class="note" style="width:100%;margin:0">精煉 +1～+4 必定成功，+5 起會失敗：失敗退 1 級，目前 +7 以上失敗有 40% 機率讓裝備碎掉（插的卡片也會一起消失）。</p></div><h3>身上的裝備　<button class="btn sm" id="autoEq">一鍵換上最好的</button></h3><label class="note" style="display:block;margin:-4px 0 4px"><input type="checkbox" id="autoEqChk" ${SV.autoEq?'checked':''}> 每局結束自動換上撿到的更好裝備</label><label class="note" style="display:block;margin:0 0 10px"><input type="checkbox" id="autoSellChk" ${SV.autoSell?'checked':''}> 每局結束自動賣掉比身上差的普通、精良裝備（有插卡或升過星的不會賣）</label><div class="slots">${['weapon','armor','acc'].map(s=>{const it=SV.eq[s];return it?itemHTML(it,`${canIns(it)||it.cards.length?`<button class="btn sm" data-ins="${it.id}">${canIns(it)?'插卡':'卡片'}</button>`:''}<button class="btn sm" data-ref="${s}" ${SV.zeny<refCost(it)||it.ref>=10||m2().ore<refOre(it)?'disabled':''}>精煉 ${it.ref>=10?'MAX':`+${it.ref+1}（成功率 ${Math.round(REF_P[it.ref+1]*100)}%）・${refCost(it)} 金幣＋🪨${refOre(it)}`}</button>${it.rar<4&&!it.uq?`<button class="btn sm" data-asc="${s}" ${m2().asc<ASC_COST[it.rar]||SV.zeny<ascZeny(it)||!SV.inv.some(x=>x.slot===s&&!x.uq&&x.set===undefined)?'disabled':''}>升階→${RAR[it.rar+1].n}・💎${ASC_COST[it.rar]}＋${ascZeny(it)} 金幣＋1 件${SLOTN[s]}</button>`:''}<button class="btn sm" data-star="${s}" ${(it.star||0)>=5||SV.zeny<starCost(it)||!SV.inv.some(x=>x.slot===s&&!x.uq&&x.set===undefined)?'disabled':''}>升星 ${(it.star||0)>=5?'MAX':`★${(it.star||0)+1}・${starCost(it)} 金幣＋1 件${SLOTN[s]}`}</button><button class="btn sm ghost" data-uneq="${s}">卸下</button>`):`<div class="it"><div class="nm"><strong>${SLOTN[s]}</strong><small>空的，打倒菁英怪或到商店開寶箱拿裝備</small></div></div>`}).join('')}</div>
+    const canIns=it=>it.cards.length<it.slots&&Object.keys(SV.cards).some(c=>SV.cards[c]>0&&CM[c].slot===cardCat(it.slot));
+    const insBox=(()=>{const it=insFor&&[...SV.inv,...Object.values(SV.eq)].find(x=>x&&x.id===insFor);if(!it)return '';const cs=Object.keys(SV.cards).filter(c=>SV.cards[c]>0&&CM[c].slot===cardCat(it.slot));return `<div class="box"><strong>「${it.n}」的卡片</strong>${it.cards.length?`<p class="note" style="margin-bottom:2px">已經插上的卡片（拿下來要花 ${UNCARD} 金幣，卡片會回到收藏）：</p><div class="cards">${it.cards.map((c,i)=>cardHTML(c,`<button class="btn sm ghost" data-unc="${i}" ${SV.zeny<UNCARD?'disabled':''}>拿下來</button>`)).join('')}</div>`:''}<p class="note">${it.cards.length<it.slots?'可以插的卡片（插上後想換可以花金幣拿下來）：':'卡槽滿了，要先拿下一張才能再插。'}</p>${it.cards.length<it.slots?`<div class="cards">${cs.map(c=>cardHTML(c,`<button class="btn sm" data-ins2="${c}">插入</button>`)).join('')||'<p class="note">沒有可以插這個部位的卡片。</p>'}</div>`:''}<button class="btn sm ghost" data-insx="1">取消</button></div>`})();
+    H.innerHTML=`${insBox}<h3>身上的裝備　<button class="btn sm" id="autoEq">一鍵換上最好的</button></h3><label class="note" style="display:block;margin:-4px 0 4px"><input type="checkbox" id="autoEqChk" ${SV.autoEq?'checked':''}> 每局結束自動換上撿到的更好裝備</label><label class="note" style="display:block;margin:0 0 10px"><input type="checkbox" id="autoSellChk" ${SV.autoSell?'checked':''}> 每局結束自動賣掉比身上差的普通、精良裝備（有插卡或升過星的不會賣）</label><div class="eqwin"><div class="eqcol">${['head','mid','low','garment'].map(eqCell).join('')}</div><div class="eqmid"><canvas id="eqDog" width="220" height="260"></canvas><small>點裝備格看詳細</small></div><div class="eqcol">${['weapon','armor','shoes','acc','acc2'].map(eqCell).join('')}</div></div>
+      ${(()=>{const s=eqSel,it=SV.eq[s];const lst=SV.inv.filter(x=>x.slot===eqType(s)).sort((a,b)=>itemScore(b)-itemScore(a));
+        return `<h3>${SLOTG[s]} ${SLOTN[s]}${s==='acc'?'（左）':s==='acc2'?'（右）':''}</h3>${it?itemHTML(it,`${canIns(it)||it.cards.length?`<button class="btn sm" data-ins="${it.id}">${canIns(it)?'插卡':'卡片'}</button>`:''}<button class="btn sm" data-ref="${s}" ${SV.zeny<refCost(it)||it.ref>=10||m2().ore<refOre(it)?'disabled':''}>精煉 ${it.ref>=10?'MAX':`+${it.ref+1}（成功率 ${Math.round(REF_P[it.ref+1]*100)}%）・${refCost(it)} 金幣＋🪨${refOre(it)}`}</button>${it.rar<4&&!it.uq?`<button class="btn sm" data-asc="${s}" ${m2().asc<ASC_COST[it.rar]||SV.zeny<ascZeny(it)||!SV.inv.some(x=>x.slot===eqType(s)&&!x.uq&&x.set===undefined)?'disabled':''}>升階→${RAR[it.rar+1].n}・💎${ASC_COST[it.rar]}＋${ascZeny(it)} 金幣＋1 件${SLOTN[s]}</button>`:''}<button class="btn sm" data-star="${s}" ${(it.star||0)>=5||SV.zeny<starCost(it)||!SV.inv.some(x=>x.slot===eqType(s)&&!x.uq&&x.set===undefined)?'disabled':''}>升星 ${(it.star||0)>=5?'MAX':`★${(it.star||0)+1}・${starCost(it)} 金幣＋1 件${SLOTN[s]}`}</button><button class="btn sm ghost" data-uneq="${s}">卸下</button>`):`<div class="it"><div class="nm"><strong>${SLOTN[s]}</strong><small>空的，打倒菁英怪或到商店開寶箱拿裝備</small></div></div>`}
+        <h3>可以換上的${SLOTN[s]}（${lst.length}）</h3><div class="items">${lst.length?lst.map(x=>itemHTML(x,`${cmpTxt(x)}<button class="btn sm" data-eq="${x.id}" data-to="${s}" ${canWear(x)?'':'disabled'}>換上</button>`)).join(''):'<p class="note">背包裡沒有這個部位的裝備。</p>'}</div>`})()}
+      <div class="box" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center"><b>素材</b>${Object.entries(M2N).map(([k,[n,g]])=>`<span>${g} ${n} <b>${m2()[k]||0}</b></span>`).join('')}<button class="btn sm ghost" data-buyore="1" ${SV.zeny<oreCost()?'disabled':''} style="margin:0">買礦石（${oreCost()} 金幣）</button><button class="btn sm ghost" data-buyprot="1" ${SV.bones<15?'disabled':''} style="margin:0">買保護卷（🦴15）</button><label class="note" style="margin:0"><input type="checkbox" id="useProt" ${SV.useProt?'checked':''}> 精煉 +7 以上時使用保護卷（失敗不會碎）</label>${SV.refMsg?`<p class="note" style="width:100%;margin:2px 0 0;font-weight:900;color:${SV.refMsg[1]}">${SV.refMsg[0]}</p>`:''}<p class="note" style="width:100%;margin:0">精煉 +1～+4 必定成功，+5 起會失敗：失敗退 1 級，目前 +7 以上失敗有 40% 機率讓裝備碎掉（插的卡片也會一起消失）。</p></div>
       <h3>背包（${SV.inv.length}/${BAG}）　<button class="btn sm ghost" id="sellLow">賣掉所有普通、精良</button></h3><div class="items">${inv.length?inv.map(it=>itemHTML(it,`${cmpTxt(it)}${canIns(it)||it.cards.length?`<button class="btn sm ghost" data-ins="${it.id}">${canIns(it)?'插卡':'卡片'}</button>`:''}<button class="btn sm" data-eq="${it.id}" ${canWear(it)?'':'disabled'}>裝備</button><button class="btn sm ghost" data-sto="${it.id}" ${SV.stor.length>=STOR?'disabled':''}>放倉庫</button><button class="btn sm ghost" data-sell="${it.id}">賣 ${sellVal(it)}</button>`)).join(''):'<p class="note">背包是空的。</p>'}</div>
       <h3 data-anchor="stor">倉庫（${SV.stor.length}/${STOR}）　<span class="note">所有狗狗共用：把裝備放進來，換另一隻狗就能拿出來用</span></h3>${SV.invMoved?`<p class="note" style="color:#b86a10;font-weight:700">背包改成每隻狗各自一個，原本背包裡的 ${SV.invMoved} 件裝備都先放進倉庫了，要用的拿出來就好。</p>`:''}<div class="items">${SV.stor.length?SV.stor.slice().sort((a,b)=>b.rar-a.rar||b.stage-a.stage).map(it=>itemHTML(it,`<button class="btn sm" data-wd="${it.id}" ${SV.inv.length>=BAG?'disabled':''}>拿到背包</button>`)).join(''):'<p class="note">倉庫是空的。</p>'}</div>`;
   }else if(tab==='card'){
@@ -2699,7 +2726,7 @@ function renderHub(){
     const s=SV.stage,c1=Math.round(250*(1+s*1.8)),c2=Math.round(1800*(1+s*2.2));
     H.innerHTML=`<h3>商店</h3><div class="slots"><div class="box"><strong>冒險寶箱</strong><p class="note">隨機一件「${MAT[s]}」等級的裝備，任何品質都可能。</p><button class="btn" data-buy="0" ${SV.zeny<c1?'disabled':''}>${c1} 金幣</button></div><div class="box"><strong>黃金寶箱</strong><p class="note">至少「稀有」品質，有機會開出史詩、傳說。</p><button class="btn" data-buy="1" ${SV.zeny<c2?'disabled':''}>${c2} 金幣</button></div></div><div id="shopRes"></div>${guildHTML()}${shopInfo(s)}`;
   }
-  paintItems($('hbody'));if(tab==='char')paintRoster();portrait($('hubDog'),curSkin(),SV.job,0,false);auApply();
+  paintItems($('hbody'));if(tab==='char')paintRoster();if($('eqDog'))portrait($('eqDog'),curSkin(),SV.job,0,false,SV.wear,true);portrait($('hubDog'),curSkin(),SV.job,0,false);auApply();
 }
 const bonTxt=id=>{const b=skinBonus(id);return b?modTxt([b]):''};
 function pull(n){
@@ -2798,22 +2825,23 @@ function hubClick(e){
   if(b.id==='talAuto'){let pts=SV.tpe-tSpent(),i=0,guard=0;while(pts>0&&guard++<5000){const bi=i%3,br=TB[bi];const n=br.nodes.slice(0,7).find((x,ni)=>(SV.tal[x[0]]||0)<x[2]&&brSpent(bi)>=TREQ[ni])||(brSpent(bi)>=TREQ[7]?br.nodes[7]:null);if(n){SV.tal[n[0]]=(SV.tal[n[0]]||0)+1;pts--}i++}save();renderHub();return}
   if(d.sto){const i=SV.inv.findIndex(x=>x.id===+d.sto);if(i<0||SV.stor.length>=STOR)return;SV.stor.push(SV.inv.splice(i,1)[0]);SV.invMoved=0;save();renderHub();return}
   if(d.wd){const i=SV.stor.findIndex(x=>x.id===+d.wd);if(i<0||SV.inv.length>=BAG)return;SV.inv.push(SV.stor.splice(i,1)[0]);SV.invMoved=0;save();renderHub();return}
-  if(d.eq){const i=SV.inv.findIndex(x=>x.id===+d.eq);if(i<0)return;if(!canWear(SV.inv[i])){say(`這把是「${wLineName(SV.inv[i].wt)}」的武器，${JM[SV.job].n}不能用。\n可以放進倉庫，給其他狗狗用。`);return}if(!lvOK(SV.inv[i])){say(`這件是${MAT[SV.inv[i].stage||0]}的裝備，需要 Base Lv ${itemReq(SV.inv[i])} 才能穿（你現在 Lv ${SV.blv}）。`);return}const it=SV.inv.splice(i,1)[0];if(SV.eq[it.slot])SV.inv.push(SV.eq[it.slot]);SV.eq[it.slot]=it;save();renderHub();return}
+  if(d.eq){const i=SV.inv.findIndex(x=>x.id===+d.eq);if(i<0)return;if(!canWear(SV.inv[i])){say(`這把是「${wLineName(SV.inv[i].wt)}」的武器，${JM[SV.job].n}不能用。\n可以放進倉庫，給其他狗狗用。`);return}if(!lvOK(SV.inv[i])){say(`這件是${MAT[SV.inv[i].stage||0]}的裝備，需要 Base Lv ${itemReq(SV.inv[i])} 才能穿（你現在 Lv ${SV.blv}）。`);return}const it=SV.inv.splice(i,1)[0];let k=d.to&&eqType(d.to)===it.slot?d.to:it.slot;if(!d.to&&it.slot==='acc'&&SV.eq.acc&&!SV.eq.acc2)k='acc2';if(SV.eq[k])SV.inv.push(SV.eq[k]);SV.eq[k]=it;eqSel=k;save();renderHub();return}
   if(d.uneq){if(SV.inv.length>=BAG)return;SV.inv.push(SV.eq[d.uneq]);SV.eq[d.uneq]=null;save();renderHub();return}
   if(d.sell){const i=SV.inv.findIndex(x=>x.id===+d.sell);if(i<0)return;SV.zeny+=sellVal(SV.inv[i]);SV.inv.splice(i,1);save();renderHub();return}
   if(b.id==='sellLow'){let z=0;SV.inv=SV.inv.filter(it=>{if(it.rar<=1){z+=sellVal(it);return false}return true});SV.zeny+=z;save();renderHub();return}
-  if(d.star){const it=SV.eq[d.star];if(!it||(it.star||0)>=5)return;const c=starCost(it);const fodd=x=>x.uq||x.set!==undefined;const cand=SV.inv.filter(x=>x.slot===d.star&&!fodd(x)&&!(x.cards||[]).length).sort((a,b)=>itemScore(a)-itemScore(b))[0]||SV.inv.filter(x=>x.slot===d.star&&!fodd(x)).sort((a,b)=>itemScore(a)-itemScore(b))[0];if(!cand||SV.zeny<c)return;SV.zeny-=c;SV.inv=SV.inv.filter(x=>x!==cand);it.star=(it.star||0)+1;sfx('job');save();renderHub();return}
+  if(d.star){const it=SV.eq[d.star];if(!it||(it.star||0)>=5)return;const c=starCost(it);const fodd=x=>x.uq||x.set!==undefined;const cand=SV.inv.filter(x=>x.slot===eqType(d.star)&&!fodd(x)&&!(x.cards||[]).length).sort((a,b)=>itemScore(a)-itemScore(b))[0]||SV.inv.filter(x=>x.slot===eqType(d.star)&&!fodd(x)).sort((a,b)=>itemScore(a)-itemScore(b))[0];if(!cand||SV.zeny<c)return;SV.zeny-=c;SV.inv=SV.inv.filter(x=>x!==cand);it.star=(it.star||0)+1;sfx('job');save();renderHub();return}
   if(d.ref){const it=SV.eq[d.ref];if(!it||it.ref>=10)return;const c=refCost(it),o=refOre(it),M=m2();if(SV.zeny<c||M.ore<o)return;SV.zeny-=c;M.ore-=o;
     const p=REF_P[it.ref+1],prot=SV.useProt&&it.ref>=7&&M.prot>0;if(prot)M.prot--;
     if(Math.random()<p){it.ref++;SV.refMsg=[`✨ 精煉成功！${it.n} +${it.ref}`,'#2f7a3e'];sfx('lvl')}
     else if(it.ref>=7&&!prot&&Math.random()<.4){delete SV.eq[d.ref];SV.refMsg=[`💥 精煉失敗……${it.n} 碎掉了`,'#c0392b'];sfx('lose')}
     else{it.ref=Math.max(0,it.ref-1);SV.refMsg=[`精煉失敗，${it.n} 退到 +${it.ref}${prot?'（保護卷保住了裝備）':''}`,'#b86a10'];sfx('hit')}
     save();renderHub();return}
-  if(d.asc){const it=SV.eq[d.asc];if(!it||it.rar>=4||it.uq)return;const M=m2(),need=ASC_COST[it.rar],z=ascZeny(it);const fodd=x=>x.uq||x.set!==undefined;const cand=SV.inv.filter(x=>x.slot===d.asc&&!fodd(x)&&!(x.cards||[]).length).sort((a,b)=>itemScore(a)-itemScore(b))[0]||SV.inv.filter(x=>x.slot===d.asc&&!fodd(x)).sort((a,b)=>itemScore(a)-itemScore(b))[0];if(!cand||M.asc<need||SV.zeny<z)return;
+  if(d.asc){const it=SV.eq[d.asc];if(!it||it.rar>=4||it.uq)return;const M=m2(),need=ASC_COST[it.rar],z=ascZeny(it);const fodd=x=>x.uq||x.set!==undefined;const cand=SV.inv.filter(x=>x.slot===eqType(d.asc)&&!fodd(x)&&!(x.cards||[]).length).sort((a,b)=>itemScore(a)-itemScore(b))[0]||SV.inv.filter(x=>x.slot===eqType(d.asc)&&!fodd(x)).sort((a,b)=>itemScore(a)-itemScore(b))[0];if(!cand||M.asc<need||SV.zeny<z)return;
     SV.inv.splice(SV.inv.indexOf(cand),1);M.asc-=need;SV.zeny-=z;const r0=it.rar;it.rar++;it.main=Math.round(it.main/RAR[r0].m*RAR[it.rar].m);it.aff=it.aff.map(([k,v])=>[k,k==='regen'?Math.round(v/RAR[r0].m*RAR[it.rar].m*10)/10:Math.round(v/RAR[r0].m*RAR[it.rar].m)]);
     const free=Object.keys(AFF).filter(k=>!it.aff.some(a=>a[0]===k));if(free.length){const k=free[Math.floor(Math.random()*free.length)];let v=AFF[k][2]*(1+it.stage*.6)*R(.7,1.25)*RAR[it.rar].m;v=k==='regen'?Math.round(v*10)/10:Math.max(1,Math.round(v));it.aff.push([k,v])}
     if(it.rar===3&&(it.slots||0)<3)it.slots=(it.slots||0)+1;SV.refMsg=[`💎 升階成功！${it.n} 變成${RAR[it.rar].n}（用掉了 ${cand.n}）`,RAR[it.rar].c];sfx('job');save();renderHub();return}
   if(d.shard){const M=m2();if((M.shard||0)>=SHARD_NEED&&CM[d.shard]){M.shard-=SHARD_NEED;SV.cards[d.shard]=(SV.cards[d.shard]||0)+1;sfx('job');save();renderHub()}return}
+  if(d.eqsel){eqSel=d.eqsel;sfx('ui');renderHub();return}
   if(d.buyore){const c=oreCost();if(SV.zeny>=c){SV.zeny-=c;m2().ore++;save();renderHub()}return}
   if(d.buyprot){if(SV.bones>=15){SV.bones-=15;m2().prot++;save();renderHub()}return}
   if(d.buy!==undefined){const s=SV.stage,c=d.buy==='1'?Math.round(1800*(1+s*2.2)):Math.round(250*(1+s*1.8));if(SV.zeny<c||SV.inv.length>=BAG)return;SV.zeny-=c;const it=genItem(s,d.buy==='1'?2:0,{wt:JM[SV.job].line});SV.inv.push(it);save();renderHub();$('shopRes').innerHTML=`<p>開出了：</p>`+itemHTML(it,'');paintItems($('shopRes'));sfx('drop');return}
@@ -3685,7 +3713,7 @@ function leaveHouse(){const wasVisit=!!VISIT;VISIT=null;closeEmoteBar();inHouse=
 /* ---------- 角色完整屬性 ---------- */
 function statSheet(){const st=calcStats(),j=JM[SV.job],pc=v=>(Math.round(v*1000)/10)+'%',sc=setCount();
   const row=(n,v,tip)=>`<div class="sr"><span>${n}${tip?`<small>${tip}</small>`:''}</span><b>${v}</b></div>`;
-  const eq=['weapon','armor','acc'].map(s=>{const it=SV.eq[s];return `<div class="sr"><span>${SLOTN[s]}</span><b style="color:${it?RAR[it.rar].c:'#999'}">${it?`${RAR[it.rar].n} ${it.n}${it.ref?' +'+it.ref:''}${it.star?' '+'★'.repeat(it.star):''}${(it.cards||[]).length?`（卡 ${it.cards.length}）`:''}`:'（空）'}</b></div>`}).join('');
+  const eq=EQK.map(s=>{const it=SV.eq[s];return `<div class="sr"><span>${SLOTN[s]}</span><b style="color:${it?RAR[it.rar].c:'#999'}">${it?`${RAR[it.rar].n} ${it.n}${it.ref?' +'+it.ref:''}${it.star?' '+'★'.repeat(it.star):''}${(it.cards||[]).length?`（卡 ${it.cards.length}）`:''}`:'（空）'}</b></div>`}).join('');
   const sets=Object.entries(sc).filter(([k,n])=>n>=2).map(([k,n])=>`<div class="sr"><span>${SETS[k].n}套裝 ${n}/3</span><b style="font-size:12px">${n>=3?'2、3 件效果都生效':'2 件效果生效'}</b></div>`).join('');
   const base=STATS.map(([k,n,ab])=>`${ab} ${stv(k)}`).join('　');
   $('statBody').innerHTML=`<div class="srh">${dogName()}　<small>${j.n}・Base Lv ${SV.blv}${SV.para?` ★${SV.para}`:''}・Job Lv ${SV.jlv}${SV.reb?`・轉生 ${SV.reb}`:''}</small></div>
