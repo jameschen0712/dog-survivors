@@ -445,7 +445,7 @@ const JOBS=[
 ['rogue','搗蛋鬼','th',2,'thief','#d0d6dc','mask',[['偷咬屁股','背','bash','#d0d6dc',{big:1}],['回旋骨鏢','鏢','boomer','#d0d6dc',{shape:'blade'}]]],
 ['stalker','怪盜犬','th',3,'rogue','#b8c8ff','mask',[['模仿秀','仿','bolt','#b8c8ff'],['偷襲撲咬','襲','flurry','#b8c8ff']]],
 ['chaser','幻影怪盜犬','th',4,'stalker','#ff9ec4','mask',[['泥巴爆彈','彩','flask','#ff9ec4',{paint:1}],['三連飛骨','角','arrow','#ff9ec4',{n:3}]]],
-['snov','超級幼犬','sn',1,'novice','#ffe27a','scarf',[['萬能小星星','星','orb','#ffe27a',{star:1}],['幼犬猛撲','擊','bash','#ffcf7a',{big:1}]]],
+['snov','超級幼犬','sn',1,'novice','#ffe27a','scarf',[['萬能小星星','星','orb','#ffe27a',{star:1}],['幼犬猛撲','擊','bash','#ffcf7a',{big:1}],['星星飛鏢','鏢','bolt','#ffe27a']]],
 ['snov2','超級幼犬・進化','sn',2,'snov','#ffb347','scarf',[['什麼都試試看','試','meteor','#ffb347'],['小小怒吠','爆','burst','#ff7a2e']]],
 ['snov3','超級幼犬・覺醒','sn',3,'snov2','#fff27a','scarf',[['不服輸光環','服','aura','#fff27a'],['天使之光','光','holy','#fff6b0',{n:2}]]],
 ['snov4','超級幼犬・極','sn',4,'snov3','#ffd35a','scarf',[['全力以赴','全','nova','#ffd35a',{big:1,rainbow:1}],['幼犬奧義','奧','asura','#ffe27a']]],
@@ -456,7 +456,7 @@ const JOBS=[
 const TM=[1,1.15,1.5,1.95,2.6],TIERN=['見習','一轉','二轉','三轉','四轉'],JREQ=[10,30,40,40],JCAP=[10,40,50,50,60];
 const JM={},SKL={};
 /* 職業平衡（V0.24 模擬結果）：太弱的職業招式加傷害，太強的稍微降 */
-const JTUNE={"sage":1.06,"hunter":0.94,"dancer":2.4,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.8,"rogue":1.1,"snov2":0.95,"gun2":3.2,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.8,"snov":1.56,"gun":2.2,"sword":0.88,"archer":1.6,"aco":2.7,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.5};
+const JTUNE={"sage":1.06,"hunter":0.94,"dancer":2.4,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.8,"rogue":1.1,"snov2":0.95,"gun2":2.56,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.8,"snov":1.56,"gun":1.76,"sword":0.88,"archer":1.6,"aco":2.7,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.5};
 for(const r of JOBS){const j={id:r[0],n:r[1],line:r[2],tier:r[3],p:r[4],c:r[5],acc:r[6]};j.sk=r[7].map((s,i)=>{const o={id:r[0]+'_'+i,n:s[0],g:s[1],k:s[2],c:s[3],x:s[4]||{},m:TM[r[3]]*(JTUNE[r[0]]||1),sig:i===0,job:r[0]};SKL[o.id]=o;return o});JM[j.id]=j}
 const kids=id=>JOBS.filter(r=>r[4]===id).map(r=>r[0]);
 function chain(id){const a=[];while(id){a.unshift(id);id=JM[id].p}return a}
@@ -567,7 +567,7 @@ function styleClick(e){const b=e.target.closest('button');if(!b)return;const d=b
   else return;
   sfx('ui');save();const sc=$('styBody').scrollTop;renderStyle();$('styBody').scrollTop=sc}
 const runSkills=()=>{const a=[];for(const jid of chain(G.job))if(jid==='novice'?G.job==='novice':1)a.push(...JM[jid].sk);if(G.bsk)a.push(G.bsk);return a};
-const bMul=k=>G&&G.bfav?(G.bfav.includes(k)?G.bdm:BNF):G&&G.build==='balance'?1.2:1;
+const bMul=k=>(G&&G.bfav?(G.bfav.includes(k)?G.bdm:BNF):G&&G.build==='balance'?1.2:1)*(G&&G.heat&&!BCAT.area.includes(k)?1+Math.min(.15,.015*G.heat):1);
 const LINES=[['sw','護衛犬系'],['mg','巫犬系'],['ar','獵犬系'],['ac','療癒犬系'],['me','跑腿犬系'],['th','搗蛋犬系'],['sn','超級幼犬系'],['gs','牛仔犬系']];
 
 const MECH={
@@ -1326,7 +1326,7 @@ const JDMG={dknight:.8,gun4:.8,snov4:.8,mech:.85,chaser:.85,maestro:.85,fist:.85
 function mkRunSt(st){return {dmg:st.dmg*(JDMG[st.job||SV.job]||1),cd:st.cd,area:st.area,mag:st.mag,regen:st.regen,spd:st.spd,crit:st.crit,critD:st.critD,sig:st.sig,dr:st.dr,exp:st.exp,zeny:st.zeny,bossDmg:st.bossDmg,leech:st.leech,phy:st.phy||1,rng:st.rng||1,mgc:st.mgc||1,dodge:st.dodge||0,lo:st.lo||.75}}
 function initLoadout(g,job,bk,lv0){
   {const bk0=bk,fav=BCAT[bk0];
-   for(const jid of chain(job)){const s=JM[jid].sk[0];if(jid==='novice'&&job!=='novice')continue;if(fav&&jid!==job&&!fav.includes(s.k))continue;g.wep[s.id]={l:lv0,cd:.3,a:0,tick:0,s}}}
+   for(const jid of chain(job)){if(jid==='novice'&&job!=='novice')continue;for(const s of (jid==='snov'&&job==='snov'?[JM[jid].sk[0],JM[jid].sk[2]]:[JM[jid].sk[0]])){if(fav&&jid!==job&&!fav.includes(s.k))continue;g.wep[s.id]={l:lv0,cd:.3,a:0,tick:0,s}}}}
   {const bk2=bk,bd=BUILDS[bk];g.build=bk;if(BCAT[bk]){g.bfav=BCAT[bk];g.bdm=bd.dm*(1+.08*Math.max(0,4-buildCount(job,bk)));g.bcd=bd.cd;g.bsk=buildSkill(job,bk);g.wep[g.bsk.id]={l:lv0+1,cd:.5,a:0,tick:0,s:g.bsk};const f2=chain(job).slice().reverse().filter(id=>id!=='novice'||job==='novice').flatMap(id=>JM[id].sk).find(s2=>g.bfav.includes(s2.k)&&!g.wep[s2.id]);if(f2)g.wep[f2.id]={l:lv0,cd:.6,a:0,tick:0,s:f2}}if(bd.perk)bd.perk(g)}
   {const own=Object.values(g.wep),cur=JM[job].sk[0];const pri=w=>w.s===g.bsk?0:w.s===cur?1:2;own.sort((a,b)=>pri(a)-pri(b));for(const w of own.slice(2))delete g.wep[w.s.id]}
   g.wcap=wepCap(job);
@@ -1369,7 +1369,7 @@ const BAL_RAMP=[0,.4,.7,1,1,1,1],balK=(k,st)=>1+(BAL[k]-1)*(BAL_RAMP[st]??1);
 /* 各職業打魔王的傷害校正：讓每個職業打同級魔王都差不多 50 秒（V0.33 實測） */
 const BOSST={"lknight":1.38,"dknight":2.034,"paladin":0.9,"guard":2.169,"hwiz":2.22,"star":1.156,"savant":2.18,"elem":3.099,"sniper":0.58,"ranger":1.084,"clown":0.85,"maestro":2.389,"diva":0.45,"wander":1.974,"hpriest":1.24,"bishop":1.349,"champ":0.78,"fist":1.326,"wsmith":2.13,"mech":2.524,"creator":1.22,"genetic":1.929,"across":0.78,"gcross":1.839,"stalker":0.58,"chaser":1.415,"snov3":1.13,"snov4":4.31,"gun3":0.45,"gun4":0.609,"thief":1.3,"assassin":1.2};
 /* 各職業生命校正（生存力實測後補強） */
-const JHP={savant:1.25,wsmith:1.2,champ:1.2,hwiz:1.15,ranger:1.22,maestro:1.22,wander:1.22,gun4:1.22,mech:1.22,bishop:1.15,fist:1.15};
+const JHP={savant:1.25,wsmith:1.2,champ:1.2,hwiz:1.15,ranger:1.22,maestro:1.22,wander:1.22,gun4:1.22,mech:1.22,bishop:1.15,fist:1.15,gun:.9,gun2:.9};
 const xpNeed=l=>Math.floor((3+l*2.5+l*l*.45)*(typeof G!=='undefined'&&G&&!G.coop?balK('xp',G.stage):BAL.xp));
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const DNUM=['全部','只看爆擊','關閉'],dnLab=()=>`傷害數字：${DNUM[SV.dnum||0]}（點一下切換）`;
@@ -1614,7 +1614,7 @@ const BOSS_SIG={
  clockking(e,p,Z){for(let i=0;i<12;i++){const a=-Math.PI/2+i*TAU/12;Z(p.x+Math.cos(a)*140,p.y+Math.sin(a)*140,46,1.1+i*.12,.22,'#c89aff')}setTimeout0(1.1,()=>{if(!G||!G.p)return;Z(G.p.x,G.p.y,90,1.2,.3,'#c89aff')});banner('🕰️ 時計魔王的指針轉一圈！')}};
 function bossAI(e,dt){
   if(e.ent>0){e.ent-=dt;return}
-  if(!G.coop&&!e.guard){e.bigT=(e.bigT===undefined?5:e.bigT)-dt*(e.enr?1.4:1);if(e.bigT<=0){e.bigT=7;const p=G.p,Z=(x,y,R,life,pct,c,o)=>G.Z.push(Object.assign({k:'bz',x,y,R,life,max:life,dmg:0,pct,c:c||'#ff2a4a'},o||{})),n=(e.bigN=(e.bigN||0)+1);
+  if(!G.coop&&!e.guard){e.bigT=(e.bigT===undefined?(G.stage<=4?4:5):e.bigT)-dt*(e.enr?1.4:1);if(e.bigT<=0){e.bigT=G.stage<=4?5.5:7;const p=G.p,Z=(x,y,R,life,pct,c,o)=>G.Z.push(Object.assign({k:'bz',x,y,R,life,max:life,dmg:0,pct,c:c||'#ff2a4a'},o||{})),n=(e.bigN=(e.bigN||0)+1);
     if(n%2===1&&BOSS_SIG[e.type]){BOSS_SIG[e.type](e,p,Z)}
     else if(n%4===2){Z(p.x,p.y,135,1.6,.42);banner('💥 魔王要放大招了！快離開紅圈')}
     else{const a=R(0,Math.PI);for(const aa of [a,a+Math.PI/2])for(let k=-6;k<=6;k++)Z(p.x+Math.cos(aa)*k*58,p.y+Math.sin(aa)*k*58,40,1.5,.3);banner('💥 十字斬！往斜角閃')}
@@ -1694,7 +1694,7 @@ function updWorld(dt){const p=G.p;
   G.shT=(G.shT||70)-dt;if(G.shT<=0&&!G.boss){G.shT=75;const a=R(0,TAU);G.Z.push({k:'shrine',x:p.x+Math.cos(a)*260,y:p.y+Math.sin(a)*260,life:35,max:35});banner('附近出現了祭壇！')}
   if(G.mode!=='tower'&&!G.warned&&G.t>=G.bossT-15){G.warned=1;banner(`${STAGES[G.stage].boss}即將出現！`);sfx('bossin')}
   if(G.mode!=='tower'&&G.boss&&!G.bossDone&&G.t>=G.bossT+BOSS_ESC&&!G.winT){G.escaped=1;sfx('lose');end(false);return true}
-  if(G.mode!=='tower'&&!G.boss&&!G.bossDone&&G.t>=G.bossT){const a=R(0,TAU),d=Math.hypot(W,H)/S/2,hp=4200*balK('bhp',G.stage)*STAGES[G.stage].hp*G.mul.hp*(G.mode==='weekly'?2.6/1.7:G.heat?1:([.75,.95][G.stage]||1));
+  if(G.mode!=='tower'&&!G.boss&&!G.bossDone&&G.t>=G.bossT){const a=R(0,TAU),d=Math.hypot(W,H)/S/2,hp=4200*balK('bhp',G.stage)*STAGES[G.stage].hp*G.mul.hp*(G.mode==='weekly'?2.6/1.7:G.heat?1:([.75,.95][G.stage]||1))*(G.mode!=='weekly'&&G.stage<=4?1.15:1);
     const e={type:STAGES[G.stage].bt,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,r:46,hp,max:hp,spd:42,dmg:Math.round(24*STAGES[G.stage].dmg*balK('edmg',G.stage)),boss:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:5};if(G.stage===0)e.dmg=Math.round(e.dmg*.75);
     e.ent=2.5;G.E.push(e);G.boss=e;banner(`${STAGES[G.stage].boss}出現了！`);playMusic('boss'+G.stage);sfx('bossin');bossRoar()}
   if(G.winT>0){G.winT-=dt;if(G.winT<=0){end(true);return true}}
@@ -2478,8 +2478,9 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.45.11';
+const VERSION='0.46.0';
 const NEWS=[
+ {v:'0.46.0',d:'11/30',t:'魔王加強・職業平衡',items:[['調整','前五張地圖（青青草原到天空之城）的魔王血量 +15%，預警大招放得更頻繁，一定要走位'],['新增','超級幼犬（超級初心者一轉）開場多一招遠距離的「星星飛鏢」，不用一直貼著魔王打'],['調整','牛仔犬、快槍牛仔犬（槍手一轉、二轉）傷害 -20%、生命 -10%：原本太輕鬆，幾乎不會輸'],['調整','難度越高，近戰和遠程招式的傷害加成越多（每級 +1.5%，最多 +15%），讓近戰、遠程也能往高難度爬；範圍招式不變']]},
  {v:'0.45.11',d:'11/30',t:'屬性表顯示流派',items:[['新增','角色屬性表（點左上角名字）最上面會顯示目前的流派和效果，並註明流派加成是出戰時才套用']]},
  {v:'0.45.10',d:'11/30',t:'偷襪小賊加強',items:[['調整','偷襪小賊（盜賊系一轉）傷害再提高一些。實測熔岩洞窟的失敗率從約 30% 降到約 15%，還是比其他一轉難一點']]},
  {v:'0.45.9',d:'11/30',t:'聖職四轉加強',items:[['調整','聖光守護神犬、肉球宗師（聖職系四轉）生命 +15%。實測高難度時計塔撐的時間，只有暗黑騎士的六成左右']]},
