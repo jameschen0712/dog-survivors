@@ -639,7 +639,7 @@ const PD={
  luck:{n:'幸運',g:'運',c:'#ffe27a',d:()=>'爆擊率 +5%',f:g=>{g.st.crit+=.05}}};
 
 const ET={
- xsanta:{hp:40,spd:50,r:22,dmg:14,xp:30},xknight:{hp:60,spd:58,r:22,dmg:16,xp:40},
+ wolfstar:{hp:1,spd:46,r:56,dmg:10,xp:0},xsanta:{hp:40,spd:50,r:22,dmg:14,xp:30},xknight:{hp:60,spd:58,r:22,dmg:16,xp:40},
  xginger:{hp:10,spd:70,r:11,dmg:6,xp:1},xsock:{hp:20,spd:62,r:12,dmg:8,xp:2},xcandy:{hp:12,spd:96,r:10,dmg:6,xp:1},xsnow:{hp:60,spd:38,r:18,dmg:13,xp:4},xgift:{hp:40,spd:54,r:15,dmg:10,xp:3},xnut:{hp:85,spd:52,r:16,dmg:14,xp:5},
  mimic:{hp:30,spd:128,r:16,dmg:0,xp:20},sprout:{hp:9,spd:52,r:12,dmg:6,xp:1},bat:{hp:6,spd:92,r:10,dmg:5,xp:1},shroom:{hp:22,spd:44,r:14,dmg:8,xp:2},
  wisp:{hp:16,spd:74,r:12,dmg:8,xp:2},golem:{hp:70,spd:34,r:20,dmg:14,xp:4},knight:{hp:120,spd:58,r:18,dmg:16,xp:5},
@@ -658,7 +658,7 @@ const STAGES=[
 
 const SG=()=>(G&&G.xsg)||STAGES[G.stage];
 /* ---------- monsters & cards ---------- */
-const EN={xsanta:'搗蛋聖誕老狗',xknight:'哈士奇冰騎士',xginger:'薑餅人',xsock:'聖誕襪怪',xcandy:'拐杖糖蝙蝠',xsnow:'小雪人',xgift:'禮物盒怪',xnut:'胡桃鉗士兵',mimic:'寶箱怪',sprout:'苔芽',bat:'燈籠蝠',shroom:'毒菇',wisp:'墨靈',golem:'卵石魔像',knight:'枯木騎士',beetle:'角甲蟲',spider:'樹蛛',owl:'夜梟',lavablob:'熔岩泥',imp:'火焰小鬼',yeti:'小雪怪',penguin:'企鵝兵',cloud:'雲精靈',gargoyle:'石像鬼',scarab:'聖甲蟲',cactus:'仙人掌怪',mummy:'繃帶木乃伊',sandworm:'沙蟲',balloon:'氣球怪',gearbot:'齒輪精',tinsoldier:'發條士兵',toybox:'玩具箱怪'};
+const EN={wolfstar:'天狼',xsanta:'搗蛋聖誕老狗',xknight:'哈士奇冰騎士',xginger:'薑餅人',xsock:'聖誕襪怪',xcandy:'拐杖糖蝙蝠',xsnow:'小雪人',xgift:'禮物盒怪',xnut:'胡桃鉗士兵',mimic:'寶箱怪',sprout:'苔芽',bat:'燈籠蝠',shroom:'毒菇',wisp:'墨靈',golem:'卵石魔像',knight:'枯木騎士',beetle:'角甲蟲',spider:'樹蛛',owl:'夜梟',lavablob:'熔岩泥',imp:'火焰小鬼',yeti:'小雪怪',penguin:'企鵝兵',cloud:'雲精靈',gargoyle:'石像鬼',scarab:'聖甲蟲',cactus:'仙人掌怪',mummy:'繃帶木乃伊',sandworm:'沙蟲',balloon:'氣球怪',gearbot:'齒輪精',tinsoldier:'發條士兵',toybox:'玩具箱怪'};
 /* card: id, name, slot, mods [[key,value]], source monster type (or boss stage index), drop text */
 const CARDS=[
  ['c_sprout','苔芽卡','armor',[['hp',40]],'sprout'],
@@ -871,7 +871,7 @@ function genItem(stage,minR,o){o=o||{};
   return it;
 }
 const BAG=120;
-const mainVal=it=>{const F=SV.fair&&calcFair;return Math.round(it.main*(it.slot==='weapon'?.7:1)*(MAINW[it.slot]||1)*(1+.1*(F?0:it.ref))*(1+.12*(F?0:(it.star||0))))};let calcFair=false;
+const mainVal=it=>{const F=SV.fair&&calcFair;return Math.round(it.main*(it.slot==='weapon'?.7:1)*(MAINW[it.slot]||1)*(1+REF_STEP*(F?0:it.ref))*(1+STAR_STEP*(F?0:(it.star||0))))};let calcFair=false;
 const itemReq=it=>Math.max(1,(STAGES[it.stage||0]||STAGES[0]).rec-6*(SV.reb||0));const lvOK=it=>!it||SV.blv>=itemReq(it);
 const mainTxt=it=>MAINK[it.slot]==='atk'?`傷害 +${mainVal(it)}%`:MAINK[it.slot]==='hp'?`生命 +${mainVal(it)}`:`爆擊率 +${mainVal(it)}%`;
 const skbTxt=it=>{if(!it||!it.skb)return '';let n=it.skb[0];for(const j in JM){const f=(JM[j].sk||[]).find(x=>x&&x.id===it.skb[0]);if(f){n=f.n;break}}return `「${n}」傷害 +${it.skb[1]}%`};
@@ -901,6 +901,7 @@ const UNIQ=[{slot:'head',n:'古樹之冠',rel:'sanct'},{slot:'garment',n:'蛛后
 const UNIQ_RATE=.01;
 function genUnique(st){const u=UNIQ[st];const it=genItem(st,4,{slot:u.slot,noSet:1});it.rar=4;it.n=u.n;it.uq=st+1;return it}
 function setCount(){const c={};for(const s of EQK){const it=SV.eq[s];if(it&&it.set!==undefined&&lvOK(it))c[it.set]=(c[it.set]||0)+1}return c}
+const REF_STEP=.04,STAR_STEP=.05;
 const REF_P=[1,1,1,1,1,.8,.65,.5,.35,.22,.1];
 const oreCost=()=>Math.round(300*(1+(SV.cleared||0)*1.2));
 const refOre=it=>1+Math.floor(it.ref/3);
@@ -938,7 +939,7 @@ function drawItemIcon(pc,it){const c=pc.getContext('2d'),w=pc.width,k=w/40,col=R
     else{c.beginPath();c.arc(0,4,9,0,TAU);c.strokeStyle=O;c.lineWidth=5;c.stroke();c.strokeStyle='#ffd35a';c.lineWidth=3;c.stroke();c.beginPath();c.moveTo(0,-12);c.lineTo(5,-6);c.lineTo(0,-1);c.lineTo(-5,-6);c.closePath();stroke('#8ec5ff');circ(c,-1.5,-7,1.2,'#fff')}}
 }
 const SW={atk:1,hp:.12,crit:1.4,critD:.35,cd:1.6,area:.7,spd:1,regen:4,mag:.25,exp:.4,zeny:.3,dr:1.6};
-function itemCrit(it){if(!it)return 0;let c=MAINK[it.slot]==='crit'?mainVal(it):0;const aw=AFFW[it.slot]||1,cw=CARDW[it.slot]||1;for(const [k,x] of it.aff)if(k==='crit')c+=x*aw*CRIT_AFF*(1+.12*(it.star||0));for(const cid of (it.cards||[]))if(CM[cid])for(const [k,x] of CM[cid].mods)if(k==='crit')c+=x*cw;return c/100}
+function itemCrit(it){if(!it)return 0;let c=MAINK[it.slot]==='crit'?mainVal(it):0;const aw=AFFW[it.slot]||1,cw=CARDW[it.slot]||1;for(const [k,x] of it.aff)if(k==='crit')c+=x*aw*CRIT_AFF*(1+STAR_STEP*(it.star||0));for(const cid of (it.cards||[]))if(CM[cid])for(const [k,x] of CM[cid].mods)if(k==='crit')c+=x*cw;return c/100}
 function critRoom(sl){try{return Math.max(0,CRIT_CAP-(calcStats0().crit-itemCrit(SV.eq[sl])))}catch(e){return 9}}
 function itemScore(it,room){let v=mainVal(it)*(SW[MAINK[it.slot]||'hp']||0);const aw=AFFW[it.slot]||1,cw=CARDW[it.slot]||1;for(const [k,x] of it.aff)v+=x*aw*(k==='crit'?CRIT_AFF:1)*(SW[k]||0);for(const cid of (it.cards||[]))if(CM[cid])for(const [k,x] of CM[cid].mods)v+=x*cw*(SW[k]||0);if(room!==undefined){const c=itemCrit(it);if(c>room)v-=(c-room)*100*SW.crit}return (v+(it.slots-(it.cards||[]).length)*2)*(it.uq?1.4:it.set!==undefined?1.15:1)}
 function powerOf(st){st=st||calcStats0();const dt=jobDT(SV.job),sm=dt==='mag'?st.mgc:dt==='rng'?st.rng:st.phy;
@@ -1076,7 +1077,7 @@ function calcStats0(){
     if(mk==='atk')st.dmg+=mv/100;else if(mk==='hp')st.hp+=mv;else st.crit+=mv/100;
     if(it.skb){st.skb=st.skb||{};st.skb[it.skb[0]]=(st.skb[it.skb[0]]||0)+it.skb[1]/100}
     if(it.abx&&ABX[it.abx[0]])ABX[it.abx[0]].f(st,it.abx[1]);
-    const aw=AFFW[it.slot]||1,cw=CARDW[it.slot]||1;for(const [k,v] of it.aff)applyMod(st,k,v*aw*(k==='crit'?CRIT_AFF:1)*(1+.12*(SV.fair?0:(it.star||0))));if(!SV.fair)for(const cid of (it.cards||[]))if(CM[cid])for(const [k,v] of CM[cid].mods)applyMod(st,k,v*cw)}
+    const aw=AFFW[it.slot]||1,cw=CARDW[it.slot]||1;for(const [k,v] of it.aff)applyMod(st,k,v*aw*(k==='crit'?CRIT_AFF:1)*(1+STAR_STEP*(SV.fair?0:(it.star||0))));if(!SV.fair)for(const cid of (it.cards||[]))if(CM[cid])for(const [k,v] of CM[cid].mods)applyMod(st,k,v*cw)}
   for(const [k,n] of Object.entries(setCount())){const S=SETS[k];if(!S)continue;if(n>=2)for(const [a,v] of S.b2)applyMod(st,a,v);if(n>=3)for(const [a,v] of S.b3)applyMod(st,a,v)}
   for(const [k,v] of Object.entries(collectionMods().m))applyMod(st,k,v);
   guildMods(st);rebMods(st);paraMods(st);
@@ -1309,6 +1310,49 @@ function xmasStart(){if(!xmasOn())return;const st=xmasTier();newRun(st,null,{hea
 function drawSnow(c){const t=G.t,n=QL.lvl>0||FXLOW?24:60;c.save();c.fillStyle='rgba(210,235,255,.10)';c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){const sp=18+(i*37%23),x=((i*97.3+Math.sin(t*.7+i)*30+t*8)%(W+20)+W+20)%(W+20)-10,y=((i*53.7+t*sp)%(H+20))-10,r=1+(i%3)*.7;c.globalAlpha=.5+.5*((i%5)/5);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}c.restore()}
 function xmasBox(){if(!xmasOn())return '';const own=SV.cown||[];return `<div class="box xmas"><div><b>🎄 聖誕節限定活動</b>　<span class="note">到 1/5 為止・🔔 鈴鐺 <b>${SV.xbell||0}</b>${xmasDouble()?'・今天鈴鐺 ×2！':''}</span></div><p class="note" style="margin:4px 0 6px">選一個難度進入<b>聖誕雪鎮</b>（打得到哪張地圖，就開到哪一級）：<b>2:00</b> 出現「🎅 搗蛋聖誕老狗」，<b>4:00</b> 魔王「❄️ 哈士奇冰騎士」來決鬥。打倒牠們拿聖誕鈴鐺（12/24、12/25 加倍），換限定聖誕時裝。越難鈴鐺越多、裝備越好；不算一般關卡的通關和星星。</p><div class="tcp" style="margin:0 0 6px">${STAGES.map((st,i)=>{const ok=i<=xmasMaxT(),on=i===xmasTier();return `<button class="btn sm ${on?'':'ghost'}" data-xtier="${i}" ${ok?'':'disabled'}>${ok?'':'🔒'}${MAT[i]}級</button>`}).join('')}</div><p class="note" style="margin:0 0 6px">${(()=>{const t=xmasTier(),k=xmasBellK(t);return `推薦 Base Lv ${STAGES[t].rec}・魔王鈴鐺 ×${k.toFixed(2).replace(/0$/,'')}${t>=2?'・小怪偶爾掉鈴鐺':''}${t>=1?'・裝備稀有度提高':''}${SV.blv<STAGES[t].rec-5?'・<b style="color:#c0392b">你的等級偏低，會很難</b>':''}`})()}</p><button class="btn" data-xgo="1" style="margin:0 0 8px">🎄 進入聖誕雪鎮・${MAT[xmasTier()]}級</button><div class="xmgrid">${XMAS_COS.map(([d,slot,n,a,b,cost,kind,req])=>{const id='xm_'+d,has=own.includes(id),lk=req&&(SV.xbest===undefined?-1:SV.xbest)<req;return `<button class="btn sm ${has?'ghost':''}" data-xbuy="${id}" ${has||lk||(SV.xbell||0)<cost?'disabled':''}>${has?'✔ ':''}${n}${has?'':lk?`・🔒 ${MAT[req]}級以上打倒冰騎士`:`・🔔${cost}`}</button>`}).join('')}</div></div>`}
 function xmasBuy(id){const o=CSM[id];if(!o||!o.lim)return;SV.cown=SV.cown||[];if(SV.cown.includes(id)||(SV.xbell||0)<o.cost)return;if(o.req&&(SV.xbest===undefined?-1:SV.xbest)<o.req){say(`要先在「${MAT[o.req]}級」以上的聖誕雪鎮打倒哈士奇冰騎士才能換`);return}SV.xbell-=o.cost;SV.cown.push(id);save();cosReveal(id)}
+/* ---------- 世界魔王「天狼」：每天 1 次、3 分鐘比總傷害、每週一 0 點（台灣時間）結算 ---------- */
+const twD=()=>new Date(Date.now()+8*36e5),twDay=()=>twD().toISOString().slice(0,10);
+const twWeek=off=>{const d=twD(),dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow-7*(off||0));return d.toISOString().slice(0,10)};
+const twWeekLeft=()=>{const d=twD(),dow=(d.getUTCDay()+6)%7;return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-dow+7)-d.getTime()};
+const WB_T=180,WB_LV=20;
+const WB_VAR=[{k:'fire',n:'炎',c:'#ff6a2e',fav:'mgc',fn:'魔法招式'},{k:'ice',n:'冰',c:'#7fd6ff',fav:'phy',fn:'物理招式'},{k:'thunder',n:'雷',c:'#ffe27a',fav:'rng',fn:'遠程招式'},{k:'shadow',n:'影',c:'#b06aff',fav:'crit',fn:'爆擊'}];
+const wbVar=()=>WB_VAR[Math.floor(Date.parse(twWeek())/6048e5)%WB_VAR.length];
+const wbName=v=>`天狼・${(v||wbVar()).n}之形態`;
+/* 每天的傷害門檻獎勵（當天第一次打到才給） */
+const WB_TIER=[[0,'參加獎',{bones:3}],[1.5e5,'銅',{asc:1}],[5e5,'銀',{void:1}],[1.5e6,'金',{void:1,asc:1}],[4e6,'虹',{void:1,bones:10}]];
+const WB_RANK=[[80,6,4],[60,5,3],[50,4,3],[30,2,1],[30,2,1],[30,2,1],[30,2,1],[30,2,1],[30,2,1],[30,2,1]];
+const wbRwTxt=o=>[o.bones?`🦴${o.bones}`:'',o.asc?`💎${o.asc}`:'',o.void?`🔮${o.void}`:''].filter(Boolean).join(' ');
+const wbBest=()=>SV.wb&&SV.wb.wk===twWeek()?SV.wb.best:0;
+const wbTitle=()=>SV.wbTitle&&SV.wbTitle.wk===twWeek()?`天狼討伐第 ${SV.wbTitle.r} 名`:'';
+function wbStart(){if(SV.blv<WB_LV){say(`Base Lv ${WB_LV} 才能挑戰世界魔王`);return}if(SV.wbDay===twDay()){say('今天已經挑戰過了，明天再來！');return}SV.wbDay=twDay();save();newRun(xmasStage(),null,{mode:'wboss'})}
+function wbSetup(){const v=G.wbVar=wbVar();G.wbDmg=0;G.eliteT=1e9;G.shT=1e9;
+  if(v.fav==='crit')G.st.critD+=.3;else G.st[v.fav]=(G.st[v.fav]||1)*1.25;
+  for(let k=0;k<14;k++){G.lvl++;G.need=xpNeed(G.lvl);const cs=rollChoices().filter(o=>o.t!=='h');if(!cs.length)break;applyChoice(cs.sort((a,b)=>choiceScore(b)-choiceScore(a))[0])}
+  const sg=SG(),e={type:'wolfstar',x:0,y:-300,r:56,hp:1e13,max:1e13,spd:46,dmg:Math.round(26*sg.dmg*balK('edmg',G.stage)*.4),boss:true,wboss:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:6,ent:2.5,elc:v.c,kbr:1};
+  e.sumT=9;e.fanT=1e9;G.E.push(e);G.boss=e;G.bossArena={x:0,y:0,R:DUEL_R};G.duelOn=1;fx({k:'ring',x:0,y:0,R:DUEL_R,c:v.c,life:.9,max:.9});setTimeout(()=>{if(G&&G.mode==='wboss'&&state==='play'){banner(`🐺 ${wbName(v)}：弱點是${v.fn}（傷害 +25%）`);G.banner.life=3.5}},1600)}
+function wbAI(e,dt){const p=G.p,ph=G.t>=120?2:G.t>=60?1:0,sp=1+.25*ph,sd=SG().dmg*(G.mul?G.mul.dmg:1),v=G.wbVar||WB_VAR[0];
+  if(ph>(G.wbPh||0)){G.wbPh=ph;e.enr=1;banner(ph>=2?'💢 天狼完全狂暴了！':'💢 天狼越來越狂暴了！');G.banner.life=2;G.shake=Math.max(G.shake,.5);sfx('bossin')}
+  e.cwT=(e.cwT===undefined?3:e.cwT)-dt*sp;if(e.cwT<=0){e.cwT=3.2;const a0=Math.atan2(p.y-e.y,p.x-e.x);for(let k=1;k<=5;k++)G.Z.push({k:'bz',x:e.x+Math.cos(a0)*k*70,y:e.y+Math.sin(a0)*k*70,R:42,life:.75+k*.12,max:.75+k*.12,dmg:Math.round(15*sd),c:v.c})}
+  e.hwT=(e.hwT===undefined?6:e.hwT)-dt*sp;if(e.hwT<=0){e.hwT=6.5;const n=16+4*ph,o=R(0,TAU);for(let i=0;i<n;i++){const a=o+i*TAU/n;G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*170,vy:Math.sin(a)*170,r:7,dmg:Math.round(11*sd),life:4,fire:v.k==='fire'?1:0,ice:v.k==='ice'?1:0})}txt(e.x,e.y-e.r-24,'天狼嚎！',v.c,true)}
+  e.elT=(e.elT===undefined?4:e.elT)-dt*sp;
+  if(v.k==='fire'&&e.elT<=0){e.elT=2.6;for(let i=0;i<4;i++)G.Z.push({k:'bz',x:p.x+R(-110,110),y:p.y+R(-110,110),R:50,life:1.1,max:1.1,dmg:Math.round(14*sd),c:'#ff6a2e'})}
+  if(v.k==='thunder'&&e.elT<=0){e.elT=1.7;G.Z.push({k:'bz',x:p.x+R(-25,25),y:p.y+R(-25,25),R:50,life:.9,max:.9,dmg:Math.round(15*sd),c:'#fff27a',zap:1})}
+  if(v.k==='shadow'&&e.elT<=0){e.elT=14;const P=SG().pool;for(let i=0;i<2;i++){const a=R(0,TAU);const m=spawnEnemy(P[Math.floor(Math.random()*P.length)],true,e.x+Math.cos(a)*90,e.y+Math.sin(a)*90);m.minion=1}txt(e.x,e.y-e.r-24,'影子分身！','#d8b0ff',true)}
+  if(v.k==='ice'){if(e.dash>0){e.dash-=dt;e.x+=e.dvx*dt;e.y+=e.dvy*dt;if(e.dash<=0){for(let i=0;i<12;i++){const a=i*TAU/12;G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*185,vy:Math.sin(a)*185,r:7,dmg:Math.round(10*sd),life:3,ice:1})}}return}
+    if(e.wind>0){e.wind-=dt;if(e.wind<=0){const a=Math.atan2(p.y-e.y,p.x-e.x);e.dvx=Math.cos(a)*560;e.dvy=Math.sin(a)*560;e.dash=.65;sfx('boom')}return}
+    if(e.elT<=0){e.elT=5.5;e.wind=1.05;txt(e.x,e.y-e.r-24,'冰霜衝撞！','#bfe6ff',true)}}}
+function wbEnd(){const dmg=Math.round(G.wbDmg||0),wk=twWeek();SV.wb=SV.wb&&SV.wb.wk===wk?SV.wb:{wk,best:0};const nb=dmg>SV.wb.best;if(nb)SV.wb.best=dmg;
+  const day=twDay();SV.wbGot=SV.wbGot&&SV.wbGot.d===day?SV.wbGot:{d:day,n:0};const got=[];const M=m2();
+  WB_TIER.forEach(([th,n,o],i)=>{if(dmg>=th&&SV.wbGot.n<=i){SV.bones+=o.bones||0;M.asc+=o.asc||0;M.void=(M.void||0)+(o.void||0);got.push(`${n}（${wbRwTxt(o)}）`);SV.wbGot.n=i+1}});
+  return {dmg,nb,got}}
+async function wbReward(){try{if(!DogCloud.topWB||!DogCloud.status().loggedIn)return;const lw=twWeek(1);if(SV.wbRw===lw)return;const L=await DogCloud.topWB(lw,10),me=DogCloud_me();SV.wbRw=lw;const i=L.findIndex(r=>r.user_id===me);if(i>=0){const [b,a,v]=WB_RANK[i],M=m2();SV.bones+=b;M.asc+=a;M.void=(M.void||0)+v;if(i<3)SV.wbTitle={wk:twWeek(),r:i+1};save();say(`🐺 上週世界魔王，你是第 ${i+1} 名！\n獲得 🦴${b} 💎${a} 🔮${v}${i<3?`\n本週稱號「天狼討伐第 ${i+1} 名」`:''}`)}else save()}catch(e){}}
+function wbBox(){if(!SV.breed)return '';const v=wbVar(),done=SV.wbDay===twDay(),ms=twWeekLeft(),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),lock=SV.blv<WB_LV,gotN=SV.wbGot&&SV.wbGot.d===twDay()?SV.wbGot.n:0;
+  const top=(RANK.wb||[]).slice(0,5);
+  return `<div class="box wbox" style="border-color:${v.c}"><div><b>🐺 世界魔王・${wbName(v)}</b>　<span class="note">每天 1 次・3 分鐘比總傷害・${dd} 天 ${hh} 小時後結算（每週一 0 點，台灣時間）</span></div>
+  <p class="note" style="margin:4px 0">本週弱點：<b style="color:${v.c}">${v.fn}傷害 +25%</b>・天狼打不死，越打越狂暴；倒下也會照傷害算分。本週最佳 <b>${wbBest().toLocaleString()}</b>${wbTitle()?`・<b style="color:#c08a00">🏆 ${wbTitle()}</b>`:''}</p>
+  <p class="note" style="margin:0 0 4px">每日傷害獎勵：${WB_TIER.map(([th,n,o],i)=>`<span style="${i<gotN?'color:#2f7a3e;font-weight:700':''}">${i<gotN?'✔':''}${n}${th?` ${th/1e4} 萬`:''}（${wbRwTxt(o)}）</span>`).join('、')}<br>每週排名：第 1 名 🦴80 💎6 🔮4、第 2 名 🦴60 💎5 🔮3、第 3 名 🦴50 💎4 🔮3（前三名另有一週稱號）、第 4～10 名 🦴30 💎2 🔮1，要登入雲端存檔才會上榜</p>
+  ${top.length?`<p class="note" style="margin:0 0 4px">本週排行：${top.map((r,i)=>`${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(r.name||r.username||'狗狗')} ${(+r.wbv||0).toLocaleString()}`).join('　')}</p>`:''}
+  <button class="btn" data-wbgo="1" ${done||lock?'disabled':''} style="margin:0 0 4px">${lock?`🔒 Base Lv ${WB_LV} 開放`:done?'今天已挑戰（明天再來）':'⚔️ 挑戰世界魔王（今天剩 1 次）'}</button></div>`}
 const CSLOTN={head:'頭飾',neck:'脖子',back:'背後',aura:'光環'};
 function cosReveal(id){const o=CSM[id],ov=$('cosrevov');if(!o||!ov)return;$('crN').textContent=o.n;$('crD').textContent=`聖誕節限定時裝・${CSLOTN[o.slot]||''}・到「收藏」→「時裝」也能換`;const pc=document.createElement('canvas');pc.width=pc.height=300;try{portrait(pc,curSkin(),SV.job,1.2,false,{...(SV.wear||{}),[o.slot]:id})}catch(e){}
   ov.classList.remove('hide');sfx('legend');setTimeout(()=>sfx('s_gift'),380);try{renderHub()}catch(e){}
@@ -1441,6 +1485,14 @@ function drawEnemyBody(c,e,t){const bob=Math.sin(t*6+e.ph)*1.2;
     case 'toybox':{const op=Math.max(0,Math.sin(t*4+e.ph))*.5;rr(c,-13,-4,26,17,3,'#a86ad8');rr(c,-13,2,26,3,1,'#ffe27a');c.save();c.translate(-13,-4);c.rotate(-op);rr(c,0,-5,26,6,2,'#8a4ab8');c.restore();if(op>.1){circ(c,-4,-6,2,'#fff');circ(c,4,-6,2,'#fff');circ(c,-4,-6,1,'#1a1414');circ(c,4,-6,1,'#1a1414');ell(c,0,0,5,2.5,0,'#ff6a8a')}break}
     case 'pharaoh':{ell(c,0,4,13,10,0,'#f0c040');ell(c,-9,10,4,3,0,'#e0b030');ell(c,9,10,4,3,0,'#e0b030');circ(c,0,-6,9,'#f4d070');for(let k=0;k<5;k++){const y=-12+k*3.5;tri(c,-9,y,-15,y+10,-9,y+3,k%2?'#2a5ab8':'#f0c040');tri(c,9,y,15,y+10,9,y+3,k%2?'#2a5ab8':'#f0c040')}rr(c,-9,-17,18,6,3,'#2a5ab8');rr(c,-9,-15,18,2,1,'#f0c040');tri(c,-7,-15,-4,-22,-1,-15,'#f4d070');tri(c,1,-15,4,-22,7,-15,'#f4d070');circ(c,-3,-6,1.8,'#2a8a3a');circ(c,3,-6,1.8,'#2a8a3a');tri(c,-1,-3,1,-3,0,-1.6,'#ff8aa0');rr(c,-1.2,-1,2.4,6,1,'#2a5ab8');break}
     case 'clockking':{rr(c,-9,10,5,6,2,'#5a3a7a');rr(c,4,10,5,6,2,'#5a3a7a');circ(c,0,0,15,'#5a3a7a');circ(c,0,0,12.5,'#f8f2ff');for(let k=0;k<12;k++){const a=k*TAU/12;circ(c,Math.cos(a)*10.5,Math.sin(a)*10.5,k%3?0.8:1.5,'#5a3a7a')}c.strokeStyle='#2a1a3a';c.lineCap='round';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(t*.6-1.57)*6,Math.sin(t*.6-1.57)*6);c.stroke();c.lineWidth=1.2;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(t*4-1.57)*9,Math.sin(t*4-1.57)*9);c.stroke();circ(c,0,0,1.6,'#c89aff');tri(c,-12,-12,-6,-15,-15,-6,'#f0c040');tri(c,12,-12,6,-15,15,-6,'#f0c040');circ(c,-4,-4,1.4,'#ff3a6a');circ(c,4,-4,1.4,'#ff3a6a');break}
+    case 'wolfstar':{const ec=e.elc||'#7fd6ff',gl=.6+.4*Math.sin(t*3+e.ph),tw=Math.sin(t*4+e.ph);c.save();c.globalAlpha=.28*gl;circ(c,0,0,30,ec);c.globalAlpha=1;c.restore();
+      c.save();c.translate(-17,4);c.rotate(-.5+tw*.15);ell(c,-6,0,12,5,-.3,'#1c2340');ell(c,-13,-2,4,3,-.3,ec);c.restore();
+      rr(c,-14,8,7,9,3,'#141a30');rr(c,6,8,7,9,3,'#141a30');ell(c,-2,2,18,12,0,'#1c2340');ell(c,0,-1,13,8,0,'#25305a');
+      for(let k=0;k<7;k++){const a=k*1.1+.3,rx=Math.cos(a)*14,ry=Math.sin(a)*8;c.globalAlpha=.5+.5*Math.sin(t*5+k*1.7);star4(c,rx-2,ry+2,1.8,t+k,'#ffffff');c.globalAlpha=1}
+      for(let k=0;k<6;k++){const a=-2.6+k*.38;tri(c,10+Math.cos(a)*7,-8+Math.sin(a)*7,10+Math.cos(a)*15,-8+Math.sin(a)*15-2,10+Math.cos(a+.25)*8,-8+Math.sin(a+.25)*8,ec)}
+      ell(c,12,-10,10,9,0,'#25305a');tri(c,6,-16,9,-28,13,-17,'#1c2340');tri(c,13,-17,18,-29,20,-15,'#1c2340');tri(c,8,-17,9.5,-24,11.5,-17.5,ec);tri(c,14.5,-17,17.5,-24,18.5,-16,ec);
+      ell(c,21,-7,7,4.5,.1,'#3a4878');circ(c,27,-8,2,'#0a0e1c');c.globalAlpha=gl;ell(c,10,-12,2.8,1.8,0,ec);ell(c,16,-12,2.8,1.8,0,ec);c.globalAlpha=1;circ(c,10.6,-12.3,.9,'#ffffff');circ(c,16.6,-12.3,.9,'#ffffff');
+      tri(c,20,-4,22,-1,24,-4,'#ffffff');tri(c,24,-4,25.5,-1.5,27,-4,'#ffffff');break}
     case 'xginger':{const sw=Math.sin(t*12+e.ph)*3;c.translate(0,bob*.4);rr(c,-7+sw*.3,6,5,8,2.5,'#b8702e');rr(c,2-sw*.3,6,5,8,2.5,'#b8702e');rr(c,-14,-3+sw*.2,7,5,2.5,'#c07a3a');rr(c,7,-3-sw*.2,7,5,2.5,'#c07a3a');rr(c,-7,-5,14,14,5,'#c88040');circ(c,0,-10,7.5,'#c88040');
       c.strokeStyle='#ffffff';c.lineWidth=1.2;c.lineCap='round';c.beginPath();c.moveTo(-13,-.5);c.lineTo(-11.5,-2.5);c.lineTo(-10,-.5);c.moveTo(10,-.5);c.lineTo(11.5,-2.5);c.lineTo(13,-.5);c.moveTo(-6,12);c.lineTo(-3,12);c.moveTo(3,12);c.lineTo(6,12);c.stroke();
       circ(c,0,-1,1.6,'#e0303a');circ(c,0,3.5,1.6,'#2e9a4a');circ(c,-2.6,-11,1.3,'#3a2010');circ(c,2.6,-11,1.3,'#3a2010');c.beginPath();c.arc(0,-9,2.6,.25,Math.PI-.25);c.stroke();circ(c,-5,-8.5,1.2,'#ff9aa0');circ(c,5,-8.5,1.2,'#ff9aa0');break}
@@ -1554,8 +1606,9 @@ function newRun(stage,trialJob,o){
   if(mode==='tower'){stage=towerStage(o.floor);mul=towerMul(o.floor)}
   if(mode==='dungeon'){mul={hp:1.4,dmg:1.25,rw:1.5,exp:1,zeny:1,card:1,...DUNG[o.dtype].mul}}
   if(mode==='weekly'){mul={hp:1.7,dmg:1.4,rw:2,exp:1,zeny:1,card:2}}
+  if(mode==='wboss'){mul={hp:1,dmg:1,rw:1,exp:1,zeny:1,card:1}}
   const gap=(mode==='raid'||mode==='def'||trialJob)?0:Math.max(0,STAGES[mode==='dungeon'?dungStage():stage].rec+(mode==='dungeon'?5:0)-SV.blv);applyGap(mul,gap);
-  G={heat,cur:{spawn:1+.12*heat,taken:1,hp:1,drop:1},t:0,mode,floor:o.floor||0,startFloor:o.floor||0,ft:0,dtype:o.dtype,mul,speed:1,bossT:mode==='dungeon'?180:mode==='weekly'?150:BOSS_T,eliteGap:mode==='dungeon'?30:60,stage,trial:!!trialJob,job,skin:curSkin(),kills:0,lvl:1,xp:0,need:xpNeed(1),pend:0,
+  G={heat,cur:{spawn:1+.12*heat,taken:1,hp:1,drop:1},t:0,mode,floor:o.floor||0,startFloor:o.floor||0,ft:0,dtype:o.dtype,mul,speed:1,bossT:mode==='dungeon'?180:mode==='weekly'?150:mode==='wboss'?1e9:BOSS_T,eliteGap:mode==='dungeon'?30:60,stage,trial:!!trialJob,job,skin:curSkin(),kills:0,lvl:1,xp:0,need:xpNeed(1),pend:0,
     p:{x:0,y:0,r:13,hp:st.hp,max:st.hp,spd:150,fx:1,fy:0,face:1,inv:0,mv:false},
     st:mkRunSt(st),
     pet:SV.pet&&PM[SV.pet]&&!trialJob?{id:SV.pet,x:-30,y:10,cd:1,dmg:(10+SV.blv*1.2)*(1+.2*((SV.pets[SV.pet]||1)-1))}:null,revive:st.revive,wep:{},pas:{},E:[],P:[],B:[],J:[],Z:[],FX:[],TX:[],spawn:1,eliteT:60,boss:null,bossDone:false,winT:0,shake:0,banner:null,ring2:0,ring4:0,
@@ -1565,10 +1618,11 @@ function newRun(stage,trialJob,o){
   G.cur.drop*=guildDrop()*(1+.2*(G.heat||0));
   if(mode==='stage'&&!trialJob){const M=SV.mods||{};let lb=0;if(M.crowd){G.cur.spawn*=1.4;lb+=.25}if(M.swift){G.espd=1.15;lb+=.2}if(M.elite){G.eliteGap*=.6;lb+=.25}if(M.glass){G.cur.taken*=1.3;lb+=.3}if(lb){G.modLoot=1+lb;G.cur.drop*=1+lb;G.mul.zeny*=1+lb*.6}}
   if(G.mul.gap>=3)setTimeout(()=>{if(G&&state==='play')banner(`越級挑戰：比推薦低 ${G.mul.gap} 級，怪物會比你強很多，小心！`)},3200);
-  banner(trialJob?`試玩：${JM[job].n}（不會存檔）`:mode==='weekly'?`本週魔王：強化版${STAGES[stage].boss}！撐過 5 波就出現`:mode==='tower'?`無限之塔 第 ${G.floor} 層：撐 40 秒後打倒守衛`:mode==='dungeon'?`${DUNG[o.dtype].n}：撐過 6 波怪物潮，打倒${STAGES[stage].boss}！`:`${STAGES[stage].n}：撐過 8 波怪物潮，打倒${STAGES[stage].boss}！`);
+  banner(trialJob?`試玩：${JM[job].n}（不會存檔）`:mode==='wboss'?`🐺 世界魔王：3 分鐘內打出越多傷害越好！`:mode==='weekly'?`本週魔王：強化版${STAGES[stage].boss}！撐過 5 波就出現`:mode==='tower'?`無限之塔 第 ${G.floor} 層：撐 40 秒後打倒守衛`:mode==='dungeon'?`${DUNG[o.dtype].n}：撐過 6 波怪物潮，打倒${STAGES[stage].boss}！`:`${STAGES[stage].n}：撐過 8 波怪物潮，打倒${STAGES[stage].boss}！`);
   $('spdb').classList.toggle('hide',!!trialJob);$('spdb').textContent='×1';
   if(!trialJob){for(const sl of EQK){const it=SV.eq[sl];if(it&&it.uq&&lvOK(it)&&UNIQ[it.uq-1]&&!(G.rel&&G.rel[UNIQ[it.uq-1].rel])){gainRelic(UNIQ[it.uq-1].rel);G.relUq=(G.relUq||0)+1}}}
-  state='play';show(null);$('pbtn').classList.remove('hide');$('dashb').classList.remove('hide');last=performance.now();document.body.classList.add('playing');playMusic('s'+stage);
+  if(mode==='wboss')wbSetup();
+  state='play';show(null);$('pbtn').classList.remove('hide');$('dashb').classList.remove('hide');last=performance.now();document.body.classList.add('playing');playMusic(mode==='wboss'?'boss'+stage:'s'+stage);
   try{frame.scrollIntoView({block:'center'});frame.focus({preventScroll:true})}catch(e){}
   if(!trialJob)showTip('run','怎麼玩',`・<b>移動</b>：WASD／方向鍵，或按住滑鼠讓狗跟著游標走；手機按住畫面拖曳<br>・<b>攻擊</b>：招式會自動瞄準最近的怪物施放<br>・<b>升級</b>：撿寶石累積經驗，升級時從幾個強化裡挑一個<br>・<b>紅色磁鐵</b>：撿到會把畫面上的東西全部吸過來<br>・${mode==='tower'?'每層撐 40 秒後打倒守衛就能上樓':'撐過一波波怪物潮，最後打倒魔王就通關'}<br>・<b>紅圈</b>：地上出現紅色圈圈就快離開，魔王的大招站著硬吃會掉很多血<br>・<b>加速</b>：右下角可以切換 ×1／×2／×3`)
 }
@@ -1612,9 +1666,9 @@ function pickType(t){const PL=SG().pool,UT=[0,20,50,110,180];const pool=PL.map((
 function ring(type,n){const p=G.coop?coopRandP():G.p,d=Math.hypot(W,H)/S/2+10;for(let i=0;i<n;i++){const a=i*TAU/n;spawnEnemy(type,false,p.x+Math.cos(a)*d,p.y+Math.sin(a)*d)}banner('被包圍了！')}
 function hurt(e,d,kx,ky,kb,col,raw){
   if(!e||e.dead)return;if(G.vis){e.hit=.12;return}if(e.inv){if(!e.under&&Math.random()<.15)txt(e.x,e.y-e.r-4,'護盾','#d8c8ff');return}
-  if(raw){if(e.stun>0)d*=1.5;d*=gapPen();dmgRec(Math.min(d,Math.max(0,e.hp)));e.hp-=d;e.hit=Math.max(e.hit,.05);if(Math.random()<.6)txt(e.x+R(-8,8),e.y-e.r-2,Math.round(d),col||'#ffb070');if(e.hp<=0)kill(e);return}if(e.stun>0)d*=1.5;d*=G.st.dmg*(G.st.fdm||1)*gapPen();const LO=G.st.lo||.75,RL=LO+Math.random()*(1-LO);d*=RL*DMG_NORM;const CC=Math.min(CRIT_CAP,G.st.crit),CD=G.st.critD;if(e.shield>0){const ab=Math.min(e.shield,d*.6);e.shield-=ab;d-=ab;if(e.shield<=0)sparks(e.x,e.y,14,'#8ec5ff',220)}if((e.elite||e.boss)&&G.st.bossDmg)d*=1+G.st.bossDmg;if(e.boss&&!G.coop)d*=BOSST[G.job]||1;let crit=false;if(Math.random()<CC){d*=CD/RL;crit=true;if(Math.random()<.35&&G.FX.length<240)fx({k:'star',x:e.x+R(-6,6),y:e.y-e.r*.6,R:16,c:'#ffd35a',life:.32,max:.32})}else if(G.critOnly)d*=.9;
+  if(raw){if(e.stun>0)d*=1.5;d*=gapPen();dmgRec(Math.min(d,Math.max(0,e.hp)));e.hp-=d;if(e.wboss)G.wbDmg+=d;e.hit=Math.max(e.hit,.05);if(Math.random()<.6)txt(e.x+R(-8,8),e.y-e.r-2,Math.round(d),col||'#ffb070');if(e.hp<=0)kill(e);return}if(e.stun>0)d*=1.5;d*=G.st.dmg*(G.st.fdm||1)*gapPen();const LO=G.st.lo||.75,RL=LO+Math.random()*(1-LO);d*=RL*DMG_NORM;const CC=Math.min(CRIT_CAP,G.st.crit),CD=G.st.critD;if(e.shield>0){const ab=Math.min(e.shield,d*.6);e.shield-=ab;d-=ab;if(e.shield<=0)sparks(e.x,e.y,14,'#8ec5ff',220)}if((e.elite||e.boss)&&G.st.bossDmg)d*=1+G.st.bossDmg;if(e.boss&&!G.coop)d*=BOSST[G.job]||1;let crit=false;if(Math.random()<CC){d*=CD/RL;crit=true;if(Math.random()<.35&&G.FX.length<240)fx({k:'star',x:e.x+R(-6,6),y:e.y-e.r*.6,R:16,c:'#ffd35a',life:.32,max:.32})}else if(G.critOnly)d*=.9;
   const SY=G.sty&&!G.coop;if(SY)d=styHit(e,d);if(G.rel&&G.rel.rage&&G.p.hp<G.p.max*.5)d*=1.4;G.ah=G.ah?G.ah*.985+Math.min(d,(G.ah||d)*6)*.015:d;
-  dmgRec(Math.min(d,Math.max(0,e.hp)));e.hp-=d;if(G.rel&&G.rel.exec&&!e.boss&&!e.elite&&e.hp>0&&e.hp<e.max*.12){e.hp=0;if(Math.random()<.25)txt(e.x,e.y-e.r-10,'斬！','#ff8a5a')}e.hit=.12;e.sq=.22;if(SY&&G.sty.el&&e.hp>0)styProc(e,d,crit);
+  dmgRec(Math.min(d,Math.max(0,e.hp)));e.hp-=d;if(e.wboss)G.wbDmg+=d;if(G.rel&&G.rel.exec&&!e.boss&&!e.elite&&e.hp>0&&e.hp<e.max*.12){e.hp=0;if(Math.random()<.25)txt(e.x,e.y-e.r-10,'斬！','#ff8a5a')}e.hit=.12;e.sq=.22;if(SY&&G.sty.el&&e.hp>0)styProc(e,d,crit);
   if(!e.boss&&kb){const k=kb*1.25/(e.elite?3:1)*(1-(e.kbr||0));e.kx+=kx*k;e.ky+=ky*k;const km=Math.hypot(e.kx,e.ky);if(km>240){e.kx*=240/km;e.ky*=240/km}}
   if(crit)G.shake=Math.max(G.shake,G.E.length>150?.04:.08);if((e.elite||e.boss)&&(crit||d>e.max*.15)&&!(G.hsCd>0)){G.hs=.035;G.hsCd=1.2}
   if(G.FX.length<(G.E.length>250?90:200)){const n=G.E.length>250?(crit?3:1):(crit?6:3),bx=kx||R(-1,1),by=ky||R(-1,1);for(let i=0;i<n;i++)fx({k:'pt',x:e.x,y:e.y,vx:bx*R(140,340)+R(-90,90),vy:by*R(140,340)+R(-90,90),s:R(1.2,2.6),c:crit?'#ffd35a':'#ffffff',life:.22,max:.22})}
@@ -1738,7 +1792,7 @@ function kill(e){
   if(e.elite)G.J.push({x:e.x,y:e.y+14,v:0,chest:1,m:false});
   if((e.elite&&Math.random()<.35)||Math.random()<.0035||(G.J.length>260&&!G.J.some(j=>j.mag)&&Math.random()<.02))G.J.push({x:e.x-10,y:e.y,v:0,mag:1,m:false});
 }
-const EC={xsanta:'#d8263a',xknight:'#7fd6ff',xginger:'#c88040',xsock:'#d8263a',xcandy:'#ff5a6a',xsnow:'#e8f6ff',xgift:'#3aaa58',xnut:'#3a5ac8',sprout:'#7cc35a',bat:'#5a60a0',shroom:'#4aa3a0',wisp:'#7a5ab8',golem:'#a3a59a',knight:'#9a7048',treant:'#6b4a2e',beetle:'#3f7a4a',spider:'#7a4a9a',owl:'#a8865a',lavablob:'#ff7a2e',imp:'#e04a3a',yeti:'#e8f0f8',penguin:'#2a3040',cloud:'#ffffff',gargoyle:'#8a8e96',spiderq:'#6a3a8a',lavagiant:'#ff6a2e',mammoth:'#8a5a3a',thunderbird:'#ffe27a',scarab:'#2a7ab8',cactus:'#5aa84a',mummy:'#e8dcc0',sandworm:'#c8a060',balloon:'#ff6a8a',gearbot:'#b8a070',tinsoldier:'#d83a3a',toybox:'#a86ad8',pharaoh:'#f0c040',clockking:'#c89aff'};
+const EC={wolfstar:'#25305a',xsanta:'#d8263a',xknight:'#7fd6ff',xginger:'#c88040',xsock:'#d8263a',xcandy:'#ff5a6a',xsnow:'#e8f6ff',xgift:'#3aaa58',xnut:'#3a5ac8',sprout:'#7cc35a',bat:'#5a60a0',shroom:'#4aa3a0',wisp:'#7a5ab8',golem:'#a3a59a',knight:'#9a7048',treant:'#6b4a2e',beetle:'#3f7a4a',spider:'#7a4a9a',owl:'#a8865a',lavablob:'#ff7a2e',imp:'#e04a3a',yeti:'#e8f0f8',penguin:'#2a3040',cloud:'#ffffff',gargoyle:'#8a8e96',spiderq:'#6a3a8a',lavagiant:'#ff6a2e',mammoth:'#8a5a3a',thunderbird:'#ffe27a',scarab:'#2a7ab8',cactus:'#5aa84a',mummy:'#e8dcc0',sandworm:'#c8a060',balloon:'#ff6a8a',gearbot:'#b8a070',tinsoldier:'#d83a3a',toybox:'#a86ad8',pharaoh:'#f0c040',clockking:'#c89aff'};
 function floorUp(){const old=G.stage;G.floor++;if(!G.trial&&G.floor-1>(SV.towerBest||0)){SV.towerBest=G.floor-1;G.towerRec=1;save()}snapRun();G.stage=towerStage(G.floor);G.mul=towerMul(G.floor);G.ft=0;G.boss=null;G.B=[];heal(G.p.max*.25);if((G.floor-1)%5===0)G.rw.bones++;
   banner(`第 ${G.floor-1} 層通過！前往第 ${G.floor} 層`);sfx('lvl');flash=.3;if(G.stage!==old){G.E=G.E.filter(e=>e.boss);banner(`進入新區域：${SG().n}（第 ${G.floor} 層）`)}playMusic('s'+G.stage)}
 let chestT=null;
@@ -1848,18 +1902,20 @@ function duelStart(e){const p=G.p;let n=0;
   setTimeout(()=>{if(G&&G.bossArena&&state==='play'){banner(first?'⚔️ 決鬥！打倒魔王前出不去・血條上的金線是 80%，守住就有第三顆星':'⚔️ 決鬥開始！小怪都被魔王的氣勢嚇跑了');G.banner.life=first?4.5:2.4}},900)}
 function duelTick(e,dt){const A=G.bossArena;if(!A||e.ent>0)return;const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);
   if(!['spiderq','pharaoh','clockking','thunderbird'].includes(e.type)){e.sumT-=dt*(e.enr?1.3:1)}if(e.sumT<=0){e.sumT=12;const P=SG().pool,k=3+Math.floor(Math.random()*4)+(G.stage>=4?1:0);for(let i=0;i<k;i++){const a=R(0,TAU),d=R(40,90);const m=spawnEnemy(P[Math.floor(Math.random()*P.length)],false,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d);m.minion=1}fx({k:'ring',x:e.x,y:e.y,R:110,c:'#c89aff',life:.5,max:.5});txt(e.x,e.y-e.r-30,'召喚小弟！','#e0c0ff',true)}
-  if(!['spiderq','lavagiant','mammoth','pharaoh','xknight'].includes(e.type))e.fanT-=dt*(e.enr?1.3:1);if(e.fanT<=0){e.fanT=8.5;let v=0;const shoot=()=>{if(!G||!G.boss||G.boss!==e||e.dead)return;const a0=Math.atan2(p.y-e.y,p.x-e.x),N=9;for(let i=0;i<N;i++){const a=a0+(i-(N-1)/2)*.17+(v%2?.085:0);G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:8,dmg:12*sd,life:3.2})}v++;sfx('boom',0,.1)};
+  if(!['spiderq','lavagiant','mammoth','pharaoh','xknight','wolfstar'].includes(e.type))e.fanT-=dt*(e.enr?1.3:1);if(e.fanT<=0){e.fanT=8.5;let v=0;const shoot=()=>{if(!G||!G.boss||G.boss!==e||e.dead)return;const a0=Math.atan2(p.y-e.y,p.x-e.x),N=9;for(let i=0;i<N;i++){const a=a0+(i-(N-1)/2)*.17+(v%2?.085:0);G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:8,dmg:12*sd,life:3.2})}v++;sfx('boom',0,.1)};
     txt(e.x,e.y-e.r-30,'扇形彈幕！','#ffb0a0',true);fx({k:'ring',x:e.x,y:e.y,R:70,c:'#ff6a5a',life:.6,max:.6});
     G.Z.push({k:'later',life:.6,max:.6,fn:shoot},{k:'later',life:1.0,max:1.0,fn:shoot},{k:'later',life:1.4,max:1.4,fn:shoot})}}
 function duelClamp(){const A=G.bossArena;if(!A)return;const p=G.p;let dx=p.x-A.x,dy=p.y-A.y,d=Math.hypot(dx,dy);if(d>A.R){p.x=A.x+dx/d*A.R;p.y=A.y+dy/d*A.R;if(!(G.edgeT>0)){G.edgeT=5;txt(p.x,p.y-40,'出不去！打倒魔王才能離開','#ffe27a',true)}}G.edgeT=(G.edgeT||0)-1/60;
   for(const e of G.E){if(e.dead)continue;dx=e.x-A.x;dy=e.y-A.y;d=Math.hypot(dx,dy);const lim=A.R-(e.r||10)*.5;if(d>lim){e.x=A.x+dx/d*lim;e.y=A.y+dy/d*lim}}}
 function bossAI(e,dt){if(G.bossArena&&!G.coop)duelTick(e,dt);
   if(e.ent>0){e.ent-=dt;return}
+  if(e.wboss)wbAI(e,dt);
   if(!G.coop&&!e.guard){e.bigT=(e.bigT===undefined?(G.stage<=4?4:5):e.bigT)-dt*(e.enr?1.4:1);if(e.bigT<=0){e.bigT=G.stage<=4?5.5:7;const p=G.p,Z=(x,y,R,life,pct,c,o)=>G.Z.push(Object.assign({k:'bz',x,y,R,life,max:life,dmg:0,pct,c:c||'#ff2a4a'},o||{})),n=(e.bigN=(e.bigN||0)+1);
     if(n%2===1&&BOSS_SIG[e.type]){BOSS_SIG[e.type](e,p,Z)}
     else if(n%4===2){Z(p.x,p.y,135,1.6,.42);banner('💥 魔王要放大招了！快離開紅圈')}
     else{const a=R(0,Math.PI);for(const aa of [a,a+Math.PI/2])for(let k=-6;k<=6;k++)Z(p.x+Math.cos(aa)*k*58,p.y+Math.sin(aa)*k*58,40,1.5,.3);banner('💥 十字斬！往斜角閃')}
     G.banner.life=1.4;sfx('bossin',0,.15)}}
+  if(e.type==='wolfstar')return;
   if(e.type==='xknight'){e.irT=(e.irT||5)-dt*(e.enr?1.4:1);if(e.irT<=0&&!(e.dash>0)&&!(e.wind>0)){e.irT=6;const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);for(let i=0;i<5;i++)G.Z.push({k:'bz',x:p.x+R(-120,120),y:p.y+R(-120,120),R:46,life:1.15,max:1.15,dmg:Math.round(14*sd),c:'#9fe0ff'});txt(e.x,e.y-e.r-20,'冰晶雨！','#bfe6ff',true)}return}
   e.at-=dt;e.st-=dt;if(e.enr){e.at-=dt*.5;e.st-=dt*.5}const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);
   if(e.type==='spiderq'){if(e.at<=0){e.at=2.6;const a0=Math.atan2(p.y-e.y,p.x-e.x);for(let i=-1;i<=1;i++){const a=a0+i*.3;G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*210,vy:Math.sin(a)*210,r:9,dmg:10*sd,life:4,web:1})}}if(e.st<=0){e.st=6;for(let i=0;i<5;i++){const a=i*TAU/5;spawnEnemy('spider',false,e.x+Math.cos(a)*60,e.y+Math.sin(a)*60)}}return}
@@ -1879,6 +1935,7 @@ function update(dt){
   if(G.coop&&G.coop.role==='client'){coopClient(dt);return}
   updPlayer(dt);
   if(G.coop)coopHostPre(dt);
+  if(G.mode==='wboss'&&G.t>=WB_T&&state==='play'){G.wbFull=1;end(true);return}
   if(updWorld(dt))return;
   buildGrid();
   updWeapons(dt);if(G.coop)coopMatesWeapons(dt);
@@ -2032,7 +2089,7 @@ function updEnemies(dt){const p=G.p;
     if(e.cv){e.cl-=dt;e.x+=(e.cv[0]*(e.slow>0?.5:1)+e.kx)*dt;e.y+=(e.cv[1]*(e.slow>0?.5:1)+e.ky)*dt;if(e.cl<=0){e.cv=null}}else{e.x+=(dx/d*sp*rm+e.kx)*dt;e.y+=(dy/d*sp*rm+e.ky)*dt}e.kx*=dec;e.ky*=dec;
     if(Math.abs(dx)>2)e.face=dx<0?-1:1;
     if(tp!==p&&d<e.r+tp.r-2&&!(e.ent>0))coopContact(e,tp,dt);
-    else if(d<e.r+p.r-2&&!(e.ent>0)&&!e.under){if(!(p.inv>0))G.lastHit=e.boss?(e.guard?'守衛':SG().boss)+'的撞擊':(e.elite&&!e.xev?'菁英':'')+(EN[e.type]||'怪物');damageP(e.dmg)}
+    else if(d<e.r+p.r-2&&!(e.ent>0)&&!e.under){if(!(p.inv>0))G.lastHit=e.boss?(e.wboss?'天狼':e.guard?'守衛':SG().boss)+'的撞擊':(e.elite&&!e.xev?'菁英':'')+(EN[e.type]||'怪物');damageP(e.dmg)}
     if(!e.boss&&!G.crys&&d>far*1.7){const a=Math.atan2(tp.fy||1,tp.fx||0)+R(-1,1);e.x=tp.x+Math.cos(a)*far;e.y=tp.y+Math.sin(a)*far}
     if(e.xev&&!(e.stun>0))xmasAI(e,dt);if(e.boss&&!(e.stun>0)){if(G.coop){const sv=G.p;let ap=tp;if(tp.crys){let bd=1e18;ap=sv;for(const q of coopPlayers()){const d2=(q.x-e.x)**2+(q.y-e.y)**2;if(d2<bd){bd=d2;ap=q}}}G.p=ap;try{bossAI(e,dt)}finally{G.p=sv}}else bossAI(e,dt)}
   }
@@ -2136,7 +2193,8 @@ function deathRecap(died){const out=[];const tips=[];
   return out.join('<br>')+tips.map(t=>`<br>💡 ${t}`).join('')}
 function end(win){
   if(state==='over')return;state='over';try{$('lvb').classList.add('hide')}catch(e){}clearRun();const t=Math.floor(G.t),sg=SG(),rw=G.rw;if(win)for(const j of G.J)if(j.coin&&!j.got)rw.zeny+=j.coin;stopMusic();sfx(win?'win':'lose');
-  $('ovT').textContent=G.mode==='weekly'?(win?`擊破本週魔王・強化版${sg.boss}！`:G.escaped?`本週魔王逃走了`:'你倒下了'):G.coop?(win?`${RAIDM[G.coop.mode].n}成功！`:`${RAIDM[G.coop.mode].n}失敗`):G.mode==='tower'?`無限之塔：到達第 ${G.floor} 層`:win?`通關！${sg.boss}倒下了`:G.escaped?`時間到，${sg.boss}逃走了`:G.retreat?'撤退回城鎮':'你倒下了';
+  const WBR=G.mode==='wboss'&&!G.trial?wbEnd():null;
+  $('ovT').textContent=WBR?`🐺 世界魔王・總傷害 ${WBR.dmg.toLocaleString()}`:G.mode==='weekly'?(win?`擊破本週魔王・強化版${sg.boss}！`:G.escaped?`本週魔王逃走了`:'你倒下了'):G.coop?(win?`${RAIDM[G.coop.mode].n}成功！`:`${RAIDM[G.coop.mode].n}失敗`):G.mode==='tower'?`無限之塔：到達第 ${G.floor} 層`:win?`通關！${sg.boss}倒下了`:G.escaped?`時間到，${sg.boss}逃走了`:G.retreat?'撤退回城鎮':'你倒下了';
   {let cause=$('ovCause');if(!cause){cause=document.createElement('p');cause.id='ovCause';cause.className='note recap';cause.style.margin='-4px 0 6px';$('ovT').after(cause)}const died=!win&&!G.retreat&&!G.escaped&&G.p.hp<=0;if(G.coop)cause.textContent=G.coop.why||'';else if(died||G.escaped)cause.innerHTML=deathRecap(died);else cause.textContent='';cause.classList.toggle('hide',!cause.textContent)}
   $('ovS').innerHTML=`<div><b>${fmt(t)}</b><span>存活時間</span></div><div><b>${G.lvl}</b><span>本局等級</span></div><div><b>${G.kills}</b><span>擊倒數</span></div>`;
   let lines=[];
@@ -2156,6 +2214,7 @@ function end(win){
     if(G.mode==='stage'&&!G.xmasRun&&(!SV.best[G.stage]||t>SV.best[G.stage]))SV.best[G.stage]=t;save();try{rankPush()}catch(e){}if(CLOUD())DogCloud.flush(VERSION);
     if(G.mode==='weekly'&&win&&!weeklyDone()){SV.wk={k:weekKey(),done:1};SV.bones+=20;SV.raidTok=(SV.raidTok||0)+5;rw.items.push(genItem(G.stage,3));save();lines.push('<div><b style="color:#c0407a">本週魔王首次擊破！🦴+20、團隊徽章 +5、史詩裝備 1 件</b>（下週一會換新的魔王）</div>')}
     if(G.coop){SV.raidTok=(SV.raidTok||0)+G.coop.tok;ST.raids=(ST.raids||0)+1;if(win)ST.raidWins=(ST.raidWins||0)+1;save();lines.push(`<div><b style="color:#7a4ad8">團隊徽章 +${G.coop.tok}</b>（共 ${SV.raidTok} 個，到「團隊」頁兌換）</div>`)}
+    if(WBR)lines.push(`<div><b style="color:#7a4ad8">${WBR.nb?'🎉 本週新紀錄！':'本週最佳'} ${wbBest().toLocaleString()}</b>${G.wbFull?'（撐滿 3 分鐘）':''}${WBR.got.length?`<br>今日傷害獎勵：${WBR.got.join('、')}`:''}<br><span class="note">登入雲端存檔就會上本週排行，每週一 0 點（台灣時間）結算</span></div>`);
     if(G.xmasRun)lines.push(`<div><b style="color:#c0263a">🔔 聖誕鈴鐺 +${rw.xbell||0}</b>（共 ${SV.xbell||0} 個，到出戰頁的聖誕活動換時裝）</div>`);
     {const rs=Object.keys(G.rel||{});if(rs.length||(G.comboMax||0)>=30)lines.push(`<div>${rs.length?`遺物：${rs.map(k=>RELICS[k].g+RELICS[k].n).join('、')}`:''}${rs.length&&G.comboMax>=30?'　':''}${G.comboMax>=30?`最高無傷連殺 <b>${G.comboMax}</b>`:''}</div>`)}
     if(G.mode==='tower')lines.push(`<div><b>這次通過了 ${fl} 層</b>${towerNew?'（新紀錄！）':''}　最高紀錄 ${SV.towerBest||0} 層</div>`);
@@ -2732,14 +2791,14 @@ function guideHTML(){const g=guideNow();if(!g)return '';const last=SV.guide>=GUI
 function guideClick(e){const b=e.target.closest('[data-gd]');if(!b)return;const g=GUIDE[SV.guide||0];if(b.dataset.gd==='x'){SV.guideOff=1;save();renderTownUI();return}if(g.pn){openPanel(g.pn);return}const n=NPCS.find(x=>x.id===g.npc);if(n&&n.open)n.open()}
 function drawGuideArrow(c,t){if(inHouse||VISIT)return;const g=SV.guideOff?null:GUIDE[SV.guide||0];if(!g||!g.npc)return;const n=NPCS.find(x=>x.id===g.npc);if(!n)return;const y=n.y-(n.b?100:70)-Math.abs(Math.sin(t*4))*10;c.save();c.fillStyle='#ffd35a';c.strokeStyle='#5a3410';c.lineWidth=3;c.beginPath();c.moveTo(n.x,y+18);c.lineTo(n.x-14,y);c.lineTo(n.x-6,y);c.lineTo(n.x-6,y-14);c.lineTo(n.x+6,y-14);c.lineTo(n.x+6,y);c.lineTo(n.x+14,y);c.closePath();c.stroke();c.fill();c.restore()}
 /* ---------- 排行榜 ---------- */
-const RANK={lv:[],tower:[],ch:[],week:[],t:0,tab:'lv',err:'',line:''};
+const RANK={lv:[],tower:[],ch:[],week:[],wb:[],t:0,tab:'lv',err:'',line:''};
 const lastWeekKey=()=>{const d=new Date(weekKey());d.setDate(d.getDate()-7);return d.toDateString()};
 async function weekReward(){try{if(!DogCloud.topWeek||!DogCloud.status().loggedIn)return;const lw=lastWeekKey();if(SV.wkRw===lw)return;const L=await DogCloud.topWeek(lw,10),me=DogCloud_me();SV.wkRw=lw;const i=L.findIndex(r=>r.user_id===me);if(i>=0){const b=[30,20,15,8,8,8,8,8,8,8][i];SV.bones+=b;save();say(`🏆 上週無限之塔賽季，你是第 ${i+1} 名！\n獲得 🦴 ${b}`)}else save()}catch(e){}}let rankKey='',rankKeyC='';
 function myBest(){try{syncChar()}catch(e){}const cs=(SV.chars&&SV.chars.length?SV.chars:[charSnap()]).filter(c=>c&&c.breed);if(!cs.length)return null;const sc=c=>(c.reb||0)*1e6+(c.blv||1)*1e4+(c.para||0);const b=cs.slice().sort((x,y)=>sc(y)-sc(x))[0];
-  return{name:cleanName(b.name)||'狗狗',sk:(SV.skin&&SV.skin[b.breed])||BASE[b.breed]||BASE.shiba,j:b.job||'novice',w:Object.assign({},b.wear||{},{wk:weekKey(),wt:(SV.wkt&&SV.wkt.k===weekKey())?SV.wkt.best:0}),reb:Math.min(10,b.reb||0),lv:Math.min(99,Math.max(1,b.blv||1)),para:b.para||0,tower:Math.max(0,...cs.map(c=>c.towerBest||0),SV.towerBest||0)}}
+  return{name:cleanName(b.name)||'狗狗',sk:(SV.skin&&SV.skin[b.breed])||BASE[b.breed]||BASE.shiba,j:b.job||'novice',w:Object.assign({},b.wear||{},{wk:weekKey(),wt:(SV.wkt&&SV.wkt.k===weekKey())?SV.wkt.best:0,wbk:twWeek(),wbv:wbBest()}),reb:Math.min(10,b.reb||0),lv:Math.min(99,Math.max(1,b.blv||1)),para:b.para||0,tower:Math.max(0,...cs.map(c=>c.towerBest||0),SV.towerBest||0)}}
 function rankPush(){if(!CLOUD()||!DogCloud.status().loggedIn||!DogCloud.putScore)return;const r=myBest();if(!r)return;const k=JSON.stringify(r);if(k===rankKey){rankPushChars();return}rankKey=k;DogCloud.putScore(r).then(()=>{RANK.t=0}).catch(()=>{rankKey=''});rankPushChars()}
 function rankPushChars(){if(!DogCloud.putChars)return;const rows=(SV.chars||[]).map((c,i)=>c&&c.breed?{slot:i,name:cleanName(c.name)||'狗狗',sk:(SV.skin&&SV.skin[c.breed])||BASE[c.breed]||BASE.shiba,j:c.job||'novice',reb:Math.min(10,c.reb||0),lv:Math.min(99,Math.max(1,c.blv||1)),para:c.para||0,tower:c.towerBest||0}:null).filter(Boolean).slice(0,9);const k=JSON.stringify(rows);if(k===rankKeyC)return;rankKeyC=k;DogCloud.putChars(rows).then(()=>{RANK.t=0}).catch(()=>{rankKeyC=''})}
-async function rankLoad(force){if(!CLOUD()||!DogCloud.topScores)return;if(!force&&Date.now()-RANK.t<90000)return;RANK.t=Date.now();try{const [a,b,ch,wk]=await Promise.all([DogCloud.topScores('lv',50),DogCloud.topScores('tower',50),DogCloud.topChars?DogCloud.topChars(200).catch(()=>[]):[],DogCloud.topWeek?DogCloud.topWeek(weekKey(),50).catch(()=>[]):[]]);RANK.lv=a;RANK.tower=b;RANK.ch=ch;RANK.week=wk;weekReward();RANK.err=''}catch(e){RANK.err=e.message||String(e)}rankStatues();if(!$('rankov').classList.contains('hide'))renderRank()}
+async function rankLoad(force){if(!CLOUD()||!DogCloud.topScores)return;if(!force&&Date.now()-RANK.t<90000)return;RANK.t=Date.now();try{const [a,b,ch,wk]=await Promise.all([DogCloud.topScores('lv',50),DogCloud.topScores('tower',50),DogCloud.topChars?DogCloud.topChars(200).catch(()=>[]):[],DogCloud.topWeek?DogCloud.topWeek(weekKey(),50).catch(()=>[]):[]]);RANK.lv=a;RANK.tower=b;RANK.ch=ch;RANK.week=wk;weekReward();try{RANK.wb=DogCloud.topWB?await DogCloud.topWB(twWeek(),50):[]}catch(e){RANK.wb=[]}wbReward();RANK.err=''}catch(e){RANK.err=e.message||String(e)}rankStatues();if(!$('rankov').classList.contains('hide'))renderRank()}
 function rankStatues(){for(let i=NPCS.length-1;i>=0;i--)if(NPCS[i].rank!==undefined)NPCS.splice(i,1);const pos=PODIUM.map(q=>[q[0],q[1]]);
   RANK.lv.slice(0,3).forEach((r,i)=>NPCS.push({id:'rank'+i,n:r.name||r.username||'狗狗',r:'',x:pos[i][0],y:pos[i][1],skin:SKM[r.sk]?r.sk:BASE.shiba,job:JM[r.j]?r.j:'novice',rank:i,rd:r,open:()=>openRank('lv')}))}
 /* 頒獎台：中間第 1 名最高，左邊第 2 名，右邊第 3 名 [x, 台面 y, 寬] */
@@ -2754,9 +2813,9 @@ function drawPed(c,n,t){}
 function drawPedOld(c,n,t){const col=['#f5c542','#cfd6e0','#d89a5a'][n.rank],x=n.x,y=n.y;rr(c,x-24,y+6,48,18,5,'#8a8578');rr(c,x-24,y+4,48,8,4,'#a8a396');rr(c,x-24,y+4,48,3,2,col);c.font='900 11px Fredoka,sans-serif';c.textAlign='center';c.fillStyle=col;c.fillText(['1st','2nd','3rd'][n.rank],x,y+21);if(n.rank===0){c.globalAlpha=.25+.15*Math.sin(t*3);circ(c,x,y-6,26,'#fff6b0');c.globalAlpha=1}}
 function lvTxt(r){return `${r.reb?r.reb+' 轉 ':''}Lv ${r.lv}${r.para?' ★'+r.para:''}`}
 function openRank(tab){RANK.tab=tab||RANK.tab;$('rankov').classList.remove('hide');renderRank();rankPush();rankLoad(true)}
-function renderRank(){const me=DogCloud_me(),CH=RANK.tab==='ch',L=(RANK.tab==='tower'?RANK.tower:RANK.tab==='week'?RANK.week:CH?RANK.ch.filter(r=>!RANK.line||(JM[r.j]&&JM[r.j].line)===RANK.line).slice(0,100):RANK.lv);
-  $('rankTabs').innerHTML=[['lv','等級'],['ch','全角色'],['week','本週塔'],['tower','塔紀錄']].map(([k,n])=>`<button class="btn sm${RANK.tab===k?'':' ghost'}" data-rk="${k}">${n}</button>`).join('')+(RANK.tab==='ch'?`<div class="rklines">${[['','全部'],['nov','見習生'],...LINES].map(([k,n])=>`<button class="${RANK.line===k?'on':''}" data-rl="${k}">${n}</button>`).join('')}</div>`:'');
-  $('rankList').innerHTML=(RANK.tab==='week'?`<p class="note" style="text-align:center;margin:0 0 4px">本週無限之塔最高層數（每週一 0 點重新開始）<br>上週前 3 名 🦴30／20／15，第 4～10 名 🦴8，下次上線時自動發放${SV.wkt&&SV.wkt.k===weekKey()?`<br>你本週：第 ${SV.wkt.best} 層`:''}</p>`:'')+(CH?'<p class="note" style="text-align:center;margin:0 0 4px">每隻狗狗分開排名（同一個帳號可以有好幾隻上榜）</p>':'')+(!CLOUD()?'<p class="note">這個版本沒有開啟線上功能。</p>':RANK.err?`<p class="note">${esc(RANK.err)}</p>`:CH&&RANK.ch.length&&!L.length?'<p class="note">這個職業系還沒有狗狗上榜。</p>':!L.length?'<p class="note">讀取中…（還沒有人上榜的話，登入後打完一局就會出現）</p>':L.map((r,i)=>`<div class="rrow${r.user_id===me?' me':''}"><b class="rno${i<3?' r'+i:''}">${i+1}</b><canvas width="72" height="54" data-rksk="${esc(r.sk||'')}" data-rkj="${esc(r.j||'novice')}"></canvas><span><b>${esc(r.name||'狗狗')}</b><small>@${esc(r.username||'')}・${JM[r.j]?JM[r.j].n:''}</small></span><em>${RANK.tab==='tower'?'第 '+r.tower+' 層':RANK.tab==='week'?'第 '+r.wtower+' 層':lvTxt(r)}</em></div>`).join('')+(CLOUD()&&!DogCloud.status().loggedIn?'<p class="note">登入帳號後，你的狗狗也會上榜。</p>':''));
+function renderRank(){const me=DogCloud_me(),CH=RANK.tab==='ch',L=(RANK.tab==='tower'?RANK.tower:RANK.tab==='week'?RANK.week:RANK.tab==='wb'?RANK.wb:CH?RANK.ch.filter(r=>!RANK.line||(JM[r.j]&&JM[r.j].line)===RANK.line).slice(0,100):RANK.lv);
+  $('rankTabs').innerHTML=[['lv','等級'],['ch','全角色'],['week','本週塔'],['wb','世界魔王'],['tower','塔紀錄']].map(([k,n])=>`<button class="btn sm${RANK.tab===k?'':' ghost'}" data-rk="${k}">${n}</button>`).join('')+(RANK.tab==='ch'?`<div class="rklines">${[['','全部'],['nov','見習生'],...LINES].map(([k,n])=>`<button class="${RANK.line===k?'on':''}" data-rl="${k}">${n}</button>`).join('')}</div>`:'');
+  $('rankList').innerHTML=(RANK.tab==='wb'?`<p class="note" style="text-align:center;margin:0 0 4px">本週世界魔王「${wbName()}」最高總傷害（每週一 0 點結算，台灣時間）<br>第 1 名 🦴80 💎6 🔮4、第 2 名 🦴60 💎5 🔮3、第 3 名 🦴50 💎4 🔮3、第 4～10 名 🦴30 💎2 🔮1；前三名得到一週稱號${wbBest()?`<br>你本週：${wbBest().toLocaleString()}`:''}</p>`:'')+(RANK.tab==='week'?`<p class="note" style="text-align:center;margin:0 0 4px">本週無限之塔最高層數（每週一 0 點重新開始）<br>上週前 3 名 🦴30／20／15，第 4～10 名 🦴8，下次上線時自動發放${SV.wkt&&SV.wkt.k===weekKey()?`<br>你本週：第 ${SV.wkt.best} 層`:''}</p>`:'')+(CH?'<p class="note" style="text-align:center;margin:0 0 4px">每隻狗狗分開排名（同一個帳號可以有好幾隻上榜）</p>':'')+(!CLOUD()?'<p class="note">這個版本沒有開啟線上功能。</p>':RANK.err?`<p class="note">${esc(RANK.err)}</p>`:CH&&RANK.ch.length&&!L.length?'<p class="note">這個職業系還沒有狗狗上榜。</p>':!L.length?'<p class="note">讀取中…（還沒有人上榜的話，登入後打完一局就會出現）</p>':L.map((r,i)=>`<div class="rrow${r.user_id===me?' me':''}"><b class="rno${i<3?' r'+i:''}">${i+1}</b><canvas width="72" height="54" data-rksk="${esc(r.sk||'')}" data-rkj="${esc(r.j||'novice')}"></canvas><span><b>${esc(r.name||'狗狗')}</b><small>@${esc(r.username||'')}・${JM[r.j]?JM[r.j].n:''}</small></span><em>${RANK.tab==='tower'?'第 '+r.tower+' 層':RANK.tab==='week'?'第 '+r.wtower+' 層':RANK.tab==='wb'?(+r.wbv||0).toLocaleString():lvTxt(r)}</em></div>`).join('')+(CLOUD()&&!DogCloud.status().loggedIn?'<p class="note">登入帳號後，你的狗狗也會上榜。</p>':''));
   for(const cv of $('rankList').querySelectorAll('canvas[data-rksk]'))try{portrait(cv,SKM[cv.dataset.rksk]?cv.dataset.rksk:BASE.shiba,JM[cv.dataset.rkj]?cv.dataset.rkj:'novice',0,false)}catch(e){}}
 let againGo=null;
 function startStage(i,heat){const k='s'+i+'a';if(!heat&&STORY[k]&&!storySeen(k))playStory(k,()=>newRun(i,null,{heat:0}));else newRun(i,null,{heat})}
@@ -2769,7 +2828,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.61.0';
+const VERSION='0.62.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2783,6 +2842,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.62.0',d:'12/02',t:'世界魔王・強化調整',items:[['新增','世界魔王「天狼」（Base Lv 20 開放）：每天挑戰 1 次，3 分鐘內比總傷害；天狼打不死，每 60 秒更狂暴，倒下也照打出的傷害算分。入口在「出戰」頁'],['新增','天狼每週換一種形態（炎／冰／雷／影），招式不同，弱點也不同（魔法、物理、遠程招式或爆擊傷害 +25%），每種職業輪流吃香'],['新增','每日傷害獎勵：參加、15 萬、50 萬、150 萬、400 萬，可以拿 🦴、💎、🔮；每週一 0 點（台灣時間）結算排行，前 10 名有獎勵，前三名得到一週稱號。排行榜多了「世界魔王」分頁（要登入雲端存檔）'],['調整','裝備強化效果調低：精煉每級主屬性 +10% → +4%（+10 是 +40%），升星每顆 +12% → +5%（★5 是 +25%），已經強化過的裝備也會一起調整。原本把低階裝備強化滿，就能跨很多等級打怪']]},
  {v:'0.61.0',d:'12/02',t:'新稀有度・聖誕修正',items:[['新增','傳說之上多了三種稀有度：🔴神話（主屬性 ×3.4）、⚫深淵（×3.8，多一條有代價的「深淵詞條」）、🌈虹光（×4.2，深淵詞條更強）；都是 5 條詞條、3 個卡片孔'],['新增','取得方式：難5 以上、無限之塔 50 層以上、聖誕雪鎮玩具級、本週魔王掉落的傳說有機率直接變成更高稀有度；也可以用新素材「🔮 深淵結晶」把傳說一路升階上去（高難度魔王有機率掉）'],['新增','兌換聖誕時裝時會跳出展示畫面，可以馬上穿上'],['修正','聖誕雪鎮的小怪強度改成跟那張地圖的怪物一樣（原本只有大約一半，所以太好打）'],['修正','打完聖誕雪鎮不會再跳出一般關卡的劇情；結算的「再挑戰一次」會回到聖誕雪鎮'],['修正','角色、收藏頁上方的分頁列往下捲時，不會再跟內容疊在一起']]},
  {v:'0.60.2',d:'12/02',t:'加速自動恢復',items:[['調整','開了 ×2、×3 加速時，魔王（包括聖誕老狗、無限之塔守衛）出現會自動回到 ×1，避免來不及反應']]},
  {v:'0.60.1',d:'12/02',t:'聖誕雪鎮難度',items:[['新增','聖誕雪鎮可以自己選難度：草原級～玩具級共 7 級，打得到哪張地圖就開到哪一級，怪物強度和掉落的裝備等級跟那張地圖一樣'],['新增','越難獎勵越好：兩隻活動魔王的鈴鐺最多 ×1.75；熔岩級以上小怪偶爾會掉鈴鐺；裝備比較容易出高稀有度'],['新增','高難度限定時裝：「冰晶王冠」（天空級以上打倒哈士奇冰騎士）、「極光」光環（玩具級打倒哈士奇冰騎士）'],['調整','聖誕雪鎮的名字會顯示難度，例如「聖誕雪鎮・冰霜級」']]},
@@ -2996,13 +3056,13 @@ function renderHub(){renderHub0();try{for(const el of $('hbody').querySelectorAl
 function renderHub0(){
   const j=JM[SV.job],tier=j.tier,cap=JCAP[tier],pts=SV.tpe-tSpent();
   $('hinfo').innerHTML=`<strong class="${starTot()>=STAR_MAXT()?'goldname':''}">${esc(dogName())}</strong><small>${TIERN[tier]} · ${j.n}</small>
-    <div class="blab"><span>Base Lv ${SV.blv}${SV.para?` ★${SV.para}`:''}${rebTitle(SV.reb||0)?`・${rebTitle(SV.reb)}`:''}${starTitle()?`・${starTitle()}`:''}</span><span>${SV.blv>=99?`巔峰 ${SV.pxp||0}/${pNeed(SV.para||0)}`:`${SV.bxp}/${bNeed(SV.blv)}`}</span></div><div class="bar"><i style="width:${Math.min(100,SV.blv>=99?(SV.pxp||0)/pNeed(SV.para||0)*100:SV.bxp/bNeed(SV.blv)*100)}%"></i></div>
+    <div class="blab"><span>Base Lv ${SV.blv}${SV.para?` ★${SV.para}`:''}${rebTitle(SV.reb||0)?`・${rebTitle(SV.reb)}`:''}${starTitle()?`・${starTitle()}`:''}${wbTitle()?`・🏆${wbTitle()}`:''}</span><span>${SV.blv>=99?`巔峰 ${SV.pxp||0}/${pNeed(SV.para||0)}`:`${SV.bxp}/${bNeed(SV.blv)}`}</span></div><div class="bar"><i style="width:${Math.min(100,SV.blv>=99?(SV.pxp||0)/pNeed(SV.para||0)*100:SV.bxp/bNeed(SV.blv)*100)}%"></i></div>
     <div class="blab"><span>Job Lv ${SV.jlv}/${cap}</span><span>${SV.jlv>=cap?'MAX':SV.jxp+'/'+jNeed(SV.jlv,tier)}</span></div><div class="bar j"><i style="width:${SV.jlv>=cap?100:Math.min(100,SV.jxp/jNeed(SV.jlv,tier)*100)}%"></i></div>`;
   $('hzeny').textContent=`${SV.zeny.toLocaleString()} 金幣　🦴 ${SV.bones}`;
   $('tabs').innerHTML=TABS.map(([k,n,ic])=>`<button class="tab${tab===k?' on':''}" data-tab="${k}"><span class="tic">${ic}</span>${n}${(k==='char'&&canJob())||(k==='tal'&&pts>0)||(k==='ach'&&(achReady().length||questReady()))?'<i class="dot"></i>':''}</button>`).join('');
   const H=$('hbody');
   if(tab==='go'){
-    H.innerHTML=`<p class="note">流派：${styleSum()}　<button class="btn sm ghost" data-style="main" style="margin:0">流派配置</button></p><h3>選擇關卡</h3>${xmasBox()}${modsBox()}<div class="stages">${STAGES.map((s,i)=>{const lock=i>Math.max(SV.stage||0,Math.min(STAGES.length-1,SV.cleared||0));return `<div class="stg${lock?' lock':''}" style="background:linear-gradient(160deg,${s.g[2]},${s.col})"><strong>${s.n}${(SV.cleared||0)>i?` <span class="stgst" title="★通關　★全程生命沒低於 50%　★魔王戰生命沒低於 80%">${starRow((SV.stgStar||{})[i]||0)}</span>`:''}${(SV.nohit||{})[i]?' <span title="整局無傷通關過">🏅</span>':''}</strong><small>推薦 Base Lv ${s.rec} · 推薦戰力 <b style="color:${gearScore()>=REC_GS[i]?'#c8ffb0':'#ffd0a0'}">${REC_GS[i]}</b> · 魔王：${s.boss}</small>${dropInfo(i)}${!lock&&SV.blv<s.rec?`<small style="color:#fff3a0;font-weight:900">你現在 Lv ${SV.blv}，比推薦低 ${s.rec-SV.blv} 級${s.rec-SV.blv>=15?'，非常危險':s.rec-SV.blv>=8?'，會很吃力':''}</small>`:''}<small>獎勵 ×${s.rw}${SV.best[i]!==undefined?` · 最佳 ${fmt(SV.best[i])}`:''}${(SV.cleared||0)>i?' · 已通關':''}</small>${lock?'<small>通關上一關後解鎖</small>':`${(()=>{const hs=((SV.heatSel||{})[i])||0,top=((SV.heat||{})[i]||0)+1;const sel=(SV.cleared||0)>i?Math.min(hs,top):0;return `${(SV.cleared||0)>i?`<span class="heat"><small style="display:block;font-weight:700;margin-bottom:2px">選擇難度（打倒這一級的魔王，才會打開下一級）：</small>${[0,1,2,3,4,5,6,7,8,9,10].map(h=>{const lock=h>top,on=h===sel;return `<button class="btn sm ${on?"":"ghost"}${on?" hsel":""}" data-hsel="${i}:${h}" ${lock?"disabled":""}>${lock?"🔒":""}${h?"難"+h:"普通"}${h&&h<=top-1?"✓":""}</button>`}).join("")}</span>`:""}<button class="btn sm" data-stage="${i}" data-heat="${sel}">${sel?`出發（難${sel}）`:"出發"}</button>${sweepBtns(i)}`})()}${(SV.cleared||0)>i?`<small class="hinfo2">${(()=>{const h=Math.min(((SV.heatSel||{})[i])||0,((SV.heat||{})[i]||0)+1);return h?`<b>難${h}</b>：怪物血量 ×${(1+.35*h).toFixed(2)}、攻擊 ×${(1+.2*h).toFixed(2)}、數量 ×${(1+.12*h).toFixed(2)}；經驗 ×${Math.min(1+.3*h,1.6).toFixed(1)}、金幣 ×${(1+.3*h).toFixed(1)}；好裝備機率提高、卡片掉率 ×${(1+.2*h).toFixed(1)}${h>=5?'、魔王寶物全部史詩以上':h>=3?'、魔王寶物必有史詩':''}，第一次通過送 🦴${5*h}`:"<b>普通</b>：怪物血量、攻擊、數量都是 ×1。每升一級難度：血量 +35%、攻擊 +20%、數量 +12%、金幣 +30%（經驗最多 ×1.6）"})()}</small>`:''}`}</div>`}).join('')}</div>
+    H.innerHTML=`<p class="note">流派：${styleSum()}　<button class="btn sm ghost" data-style="main" style="margin:0">流派配置</button></p><h3>選擇關卡</h3>${xmasBox()}${wbBox()}${modsBox()}<div class="stages">${STAGES.map((s,i)=>{const lock=i>Math.max(SV.stage||0,Math.min(STAGES.length-1,SV.cleared||0));return `<div class="stg${lock?' lock':''}" style="background:linear-gradient(160deg,${s.g[2]},${s.col})"><strong>${s.n}${(SV.cleared||0)>i?` <span class="stgst" title="★通關　★全程生命沒低於 50%　★魔王戰生命沒低於 80%">${starRow((SV.stgStar||{})[i]||0)}</span>`:''}${(SV.nohit||{})[i]?' <span title="整局無傷通關過">🏅</span>':''}</strong><small>推薦 Base Lv ${s.rec} · 推薦戰力 <b style="color:${gearScore()>=REC_GS[i]?'#c8ffb0':'#ffd0a0'}">${REC_GS[i]}</b> · 魔王：${s.boss}</small>${dropInfo(i)}${!lock&&SV.blv<s.rec?`<small style="color:#fff3a0;font-weight:900">你現在 Lv ${SV.blv}，比推薦低 ${s.rec-SV.blv} 級${s.rec-SV.blv>=15?'，非常危險':s.rec-SV.blv>=8?'，會很吃力':''}</small>`:''}<small>獎勵 ×${s.rw}${SV.best[i]!==undefined?` · 最佳 ${fmt(SV.best[i])}`:''}${(SV.cleared||0)>i?' · 已通關':''}</small>${lock?'<small>通關上一關後解鎖</small>':`${(()=>{const hs=((SV.heatSel||{})[i])||0,top=((SV.heat||{})[i]||0)+1;const sel=(SV.cleared||0)>i?Math.min(hs,top):0;return `${(SV.cleared||0)>i?`<span class="heat"><small style="display:block;font-weight:700;margin-bottom:2px">選擇難度（打倒這一級的魔王，才會打開下一級）：</small>${[0,1,2,3,4,5,6,7,8,9,10].map(h=>{const lock=h>top,on=h===sel;return `<button class="btn sm ${on?"":"ghost"}${on?" hsel":""}" data-hsel="${i}:${h}" ${lock?"disabled":""}>${lock?"🔒":""}${h?"難"+h:"普通"}${h&&h<=top-1?"✓":""}</button>`}).join("")}</span>`:""}<button class="btn sm" data-stage="${i}" data-heat="${sel}">${sel?`出發（難${sel}）`:"出發"}</button>${sweepBtns(i)}`})()}${(SV.cleared||0)>i?`<small class="hinfo2">${(()=>{const h=Math.min(((SV.heatSel||{})[i])||0,((SV.heat||{})[i]||0)+1);return h?`<b>難${h}</b>：怪物血量 ×${(1+.35*h).toFixed(2)}、攻擊 ×${(1+.2*h).toFixed(2)}、數量 ×${(1+.12*h).toFixed(2)}；經驗 ×${Math.min(1+.3*h,1.6).toFixed(1)}、金幣 ×${(1+.3*h).toFixed(1)}；好裝備機率提高、卡片掉率 ×${(1+.2*h).toFixed(1)}${h>=5?'、魔王寶物全部史詩以上':h>=3?'、魔王寶物必有史詩':''}，第一次通過送 🦴${5*h}`:"<b>普通</b>：怪物血量、攻擊、數量都是 ×1。每升一級難度：血量 +35%、攻擊 +20%、數量 +12%、金幣 +30%（經驗最多 ×1.6）"})()}</small>`:''}`}</div>`}).join('')}</div>
       <h3 style="margin-top:18px" data-anchor="weekly">本週魔王　<span class="note">每週一換一隻，可以重複挑戰</span></h3><div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>強化版${STAGES[weeklyStage()].boss}</b>（${STAGES[weeklyStage()].n}）<p class="note" style="margin:2px 0 0">怪物血量 ×1.7、攻擊 ×1.4，撐過 5 波魔王就出現，而且血量 ×2.6；金幣經驗 ×2、卡片掉率 ×2，魔王寶物至少史詩。${weeklyDone()?'<b style="color:#2f7a3e">本週已擊破 ✓</b>':'<b>每週第一次擊破：🦴20、團隊徽章 5、史詩裝備</b>'}</p></div><button class="btn sm" data-weekly="1">挑戰</button></div>
       <h3 style="margin-top:18px">團隊副本　<span class="note">徽章 ${SV.raidTok||0} 個</span></h3><div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><p class="note" style="margin:0;flex:1;min-width:200px">和好友或隨機玩家 2／4／6 人一起打「灰霧大魔王討伐」或「守護彩虹橋」，湊不到人會補 AI 狗狗。</p><button class="btn sm" data-tab="team">前往團隊副本</button></div>
       <h3 style="margin-top:18px" data-anchor="tower">無限之塔　<span class="note">最高紀錄：第 ${SV.towerBest||0} 層</span></h3>
@@ -3172,6 +3232,7 @@ function hubClick(e){
   if(b.id==='jtAuto'){jstAuto();SV.jstNote=0;save();sfx('lvl');renderHub();return}
   if(b.id==='jtReset'){SV.jst={};save();sfx('ui');renderHub();return}
   if(d.xgo){xmasStart();return}
+  if(d.wbgo){wbStart();return}
   if(d.xtier!==undefined){const i=+d.xtier;if(i<=xmasMaxT()){SV.xTier=i;save();renderHub()}return}
   if(d.xbuy){xmasBuy(d.xbuy);const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.mod){SV.mods=SV.mods||{};SV.mods[d.mod]=!SV.mods[d.mod];save();const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
@@ -3615,9 +3676,9 @@ function hud(){
    {const p=G.p,k=Math.max(0,Math.min(1,p.hp/p.max));rr(c,lx,PY+12,lw,16,8,'rgba(0,0,0,.55)');rr(c,lx,PY+12,Math.max(k>0?12:0,lw*k),16,8,k>.5?'#5ad17a':k>.25?'#f5c542':'#ff5a5a');if(G.mode==='stage'&&!G.trial&&!G.coop&&SV.hpMarks!==false){const mk=(v,col,lost)=>{const x=lx+lw*v;c.fillStyle=lost?'rgba(255,255,255,.3)':col;c.fillRect(x-1.5,PY+7,3,7);c.fillRect(x-1.5,PY+26,3,7);c.globalAlpha=lost?.15:.45;c.fillRect(x-.5,PY+12,1,16);c.globalAlpha=1};mk(.5,'#ffffff',(G.minHp===undefined?1:G.minHp)<.5);if(G.boss&&!G.bossDone)mk(.8,'#ffd35a',(G.bossMin===undefined?1:G.bossMin)<.8)}c.font='800 11px Fredoka, sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText(`${Math.max(0,Math.ceil(p.hp))} / ${Math.round(p.max)}`,lx+lw/2,PY+14)}
    c.textAlign='center';c.font='800 19px Fredoka, sans-serif';c.fillStyle='#fff';c.fillText(fmt(G.t),PX+PW-rw/2-4,PY+9);
    let yb=PY+PH+4;
-   if(G.boss){const bw=Math.min(W-16,PW+50),bxx=8,bh=22,k=Math.max(0,G.boss.hp/G.boss.max);rr(c,bxx,yb,bw,bh,11,'rgba(10,22,16,.7)');rr(c,bxx+3,yb+3,(bw-6)*k,bh-6,8,G.boss.enr?'#ff6b5a':'#b46bff');
-     c.font=f(900,12);c.textAlign='left';c.fillStyle='#fff';c.fillText((G.boss.enr?'💢 ':'👑 ')+(G.boss.guard?`第 ${G.floor} 層守衛・${SG().boss}`:SG().boss),bxx+12,yb+4);
-     if(!G.boss.guard&&!G.coop){const left=G.bossT+BOSS_ESC*(G.duelOn?1.4:1)-G.t;c.textAlign='right';c.fillStyle=left<30&&Math.floor(G.t*3)%2?'#ffb0a8':'#fff';c.fillText(`${fmt(Math.max(0,left))} 後逃走`,bxx+bw-12,yb+4)}yb+=bh+4}
+   if(G.boss){const bw=Math.min(W-16,PW+50),bxx=8,bh=22,k=G.boss.wboss?Math.max(0,1-G.t/WB_T):Math.max(0,G.boss.hp/G.boss.max);rr(c,bxx,yb,bw,bh,11,'rgba(10,22,16,.7)');rr(c,bxx+3,yb+3,(bw-6)*k,bh-6,8,G.boss.enr?'#ff6b5a':'#b46bff');
+     c.font=f(900,12);c.textAlign='left';c.fillStyle='#fff';c.fillText(G.boss.wboss?`🐺 ${wbName(G.wbVar)}　總傷害 ${Math.round(G.wbDmg||0).toLocaleString()}`:(G.boss.enr?'💢 ':'👑 ')+(G.boss.guard?`第 ${G.floor} 層守衛・${SG().boss}`:SG().boss),bxx+12,yb+4);
+     if(G.boss.wboss){c.textAlign='right';c.fillStyle='#fff';c.fillText(`剩 ${fmt(Math.max(0,WB_T-G.t))}`,bxx+bw-12,yb+4)}else if(!G.boss.guard&&!G.coop){const left=G.bossT+BOSS_ESC*(G.duelOn?1.4:1)-G.t;c.textAlign='right';c.fillStyle=left<30&&Math.floor(G.t*3)%2?'#ffb0a8':'#fff';c.fillText(`${fmt(Math.max(0,left))} 後逃走`,bxx+bw-12,yb+4)}yb+=bh+4}
    else{let tip='';if(G.mode==='tower')tip=`守衛出現 ${Math.max(0,Math.ceil(40-G.ft))} 秒`;else if(!G.coop&&!G.bossDone){if(waveOn()){const w=waveInfo();tip=w.rest?`第 ${w.k}/${w.nW} 波結束・${Math.ceil(WAVE_LEN-w.tin)} 秒後${w.k>=w.nW?'魔王登場':'下一波'}`:`第 ${w.k}/${w.nW} 波・剩 ${Math.ceil(WAVE_LEN-WAVE_REST-w.tin)} 秒`}else tip=`魔王 ${fmt(Math.max(0,G.bossT-G.t))} 後出現`}
      if(tip){c.font=f(800,11);const tw=c.measureText(tip).width+22;const cxx=PX+Math.min(W-16,PW+50)/2;rr(c,cxx-tw/2,yb,tw,20,10,'rgba(10,22,16,.55)');c.textAlign='center';c.fillStyle='#fff3c0';c.fillText(tip,cxx,yb+4);yb+=24}}
    G.hudB=yb;G.hudY=yb}
