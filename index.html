@@ -2602,7 +2602,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.54.0';
+const VERSION='0.54.1';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2616,6 +2616,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.54.1',d:'12/01',t:'修正電腦版畫面跳走',items:[['修正','電腦版按「出戰」、打開裝備強化等視窗時，整個網頁會往下捲、遊戲畫面跑到上面去；現在只會捲動視窗裡面的內容']]},
  {v:'0.54.0',d:'12/01',t:'死亡回顧・掃蕩・操作設定',items:[['新增','倒下或魔王逃走時，結算會告訴你被什麼打倒、最後 5 秒的傷害來源，以及一句建議（怎麼閃、戰力夠不夠）'],['新增','拿滿三星的關卡可以「⚡ 掃蕩」：直接拿到一般通關約 60% 的經驗、金幣、素材，有機會拿到裝備（不掉卡片）；每天 10 次。需要用普通難度再通關一次記錄獎勵'],['新增','第一次遇到升級重抽、魔王決鬥、關卡星星時，會有簡短說明'],['新增','⚙️ 設定多了「操作・顯示」：左手模式（衝刺鍵換到左邊）、搖桿固定在角落或跟著手指、搖桿大小、大字體、關閉畫面閃光和震動、關閉手機震動']]},
  {v:'0.53.0',d:'12/01',t:'自動檢查新版本',items:[['新增','遊戲會自動檢查有沒有新版本。有新版時，只會在你待在主城、沒有開任何視窗的時候，在畫面上方提醒「有新版本」；按「現在更新」幾秒就好，存檔不會不見。打怪、選升級、精煉時都不會跳出來'],['說明','按「等一下」會 20 分鐘後再提醒']]},
  {v:'0.52.1',d:'12/01',t:'第三顆星改成魔王戰 80%',items:[['調整','第三顆星從「魔王戰無傷」改成「魔王戰生命沒低於 80%」，近身職業也拿得到。已經拿到的星星不會不見'],['新增','上方血條多了警示線：白線是 50%（第二顆星），魔王戰時多一條金線是 80%（第三顆星）；掉到線以下，線會變淡，代表這顆星這局拿不到了'],['說明','「整局完全無傷」的成就維持不變，當作最高難度挑戰']]},
@@ -2937,7 +2938,7 @@ function openPull(kind,n,html){pullKind=kind;pullN=n;const best=Math.max(...(kin
   $('pullT').textContent=(kind==='skin'?'毛色':'時裝')+(n>1?'十連抽':'單抽')+(best>=3?'・出現 SSR！':best>=2?'・出現 SR！':'');$('pullB').innerHTML=html;
   $('pullAgain').textContent=`再抽一次　🦴${n}（剩 ${SV.bones}）`;$('pullAgain').disabled=SV.bones<n;$('pullov').classList.remove('hide');$('pullB').scrollTop=0}
 function closePull(){$('pullov').classList.add('hide');if(pullKind==='skin')skinSec='new';else cosSec='new';renderHub();toSecs()}
-function toSecs(){const sc=$('hbody').querySelector('.secs');if(sc)try{sc.scrollIntoView({block:'start'})}catch(e){}}
+function toSecs(){const sc=$('hbody').querySelector('.secs');if(sc)try{hbScroll(sc,'start')}catch(e){}}
 const UNCARD=500,BONE_DAY=10;
 function boneBuyN(){const d=new Date().toDateString();if(!SV.boneBuy||SV.boneBuy.d!==d)SV.boneBuy={d,n:0};return SV.boneBuy.n}
 const boneCost=()=>1000*(boneBuyN()+1);
@@ -3837,7 +3838,7 @@ const NPCS=[
  {id:'tower',n:'塔守・小灰',r:'無限之塔',x:340,y:-352,skin:'husky0',job:'wizard',open:()=>openPanel('go','tower'),b:{k:'tower',w:90,h:170,wall:'#b8b2c8',roof:'#6a4ab8'}},
  {id:'cave',n:'地城嚮導・波波',r:'每日副本',x:-340,y:-352,skin:'lab1',job:'hunter',open:()=>openPanel('go','dung'),b:{k:'cave',w:150,h:96}},
  {id:'jobm',n:'轉職教官・雷歐',r:'轉職',x:-280,y:-170,skin:'golden0',job:'lknight',open:panelTab('char'),b:{k:'house',w:150,h:84,wall:'#f3e6c8',roof:'#c8443a',sign:'轉職所'}},
- {id:'smith',n:'工匠犬・大熊',r:'裝備・精煉',x:280,y:-170,skin:'border0',job:'smith',open:()=>{smithNext=true;const tg=!!smithTarget;if(smithTarget){eqSel=smithTarget;smithTarget=null}openPanel('eq');if(tg)setTimeout(()=>{const el=$('hbody').querySelector('[data-ref]');if(el)try{el.scrollIntoView({block:'center'})}catch(e){}},30)},b:{k:'house',w:150,h:84,wall:'#d8c8b0',roof:'#5a5a62',sign:'鐵匠鋪'}},
+ {id:'smith',n:'工匠犬・大熊',r:'裝備・精煉',x:280,y:-170,skin:'border0',job:'smith',open:()=>{smithNext=true;const tg=!!smithTarget;if(smithTarget){eqSel=smithTarget;smithTarget=null}openPanel('eq');if(tg)setTimeout(()=>{const el=$('hbody').querySelector('[data-ref]');if(el)try{hbScroll(el,'center')}catch(e){}},30)},b:{k:'house',w:150,h:84,wall:'#d8c8b0',roof:'#5a5a62',sign:'鐵匠鋪'}},
  {id:'elder',n:'長老・白鬍子',r:'天賦',x:-400,y:60,skin:'westie0',job:'sage',open:panelTab('tal'),b:{k:'house',w:136,h:80,wall:'#e8e0f0',roof:'#6a5ab8',sign:'長老之家'}},
  {id:'card',n:'研究員・眼鏡妹',r:'卡片',x:400,y:60,skin:'poodle0',job:'alch',open:panelTab('card'),b:{k:'house',w:136,h:80,wall:'#f0e8f8',roof:'#c8508a',sign:'卡片研究所'}},
  {id:'salon',n:'美容師・可可',r:'毛色扭蛋',x:-290,y:270,skin:'poodle2',job:'dancer',open:panelTab('skin'),b:{k:'house',w:150,h:84,wall:'#fff0f4',roof:'#ff8ab0',sign:'狗狗美容院'}},
@@ -3917,7 +3918,8 @@ function refFx(kind,title,sub,big,suspense){const ov=$('reffx'),cd=$('rfcard');r
     sfx(kind==='ok'?(big&&/\+(7|8|9|10)/.test(big)?'legend':'refok'):kind==='brk'?'refbreak':kind==='prot'?'refbad':'refbad');try{!SV.noVib&&navigator.vibrate&&navigator.vibrate(kind==='brk'?[80,40,120]:kind==='ok'?30:60)}catch(e){}refBusy=false};
   if(suspense){cd.className='rfcard';cd.innerHTML='<div class="anv hit">🔨</div><h3>大熊敲打中…</h3><p>叮、叮、叮…</p>';let n=0;const tk=()=>{sfx('clink',null,.01);if(++n<3)setTimeout(tk,260)};tk();setTimeout(show,900)}else show()}
 
-function openPanel(t,scrollTo){smithMode=!!smithNext&&t==='eq';smithNext=false;tab=t;state='hub';keys.clear();blurActive();renderHub();show('hub');$('hbody').scrollTop=0;if(scrollTo){const el=$('hbody').querySelector('[data-anchor="'+scrollTo+'"]');if(el)try{el.scrollIntoView({block:'start'})}catch(e){}}else if(t==='go'&&(SV.cleared||0)>1){const mx=Math.min(STAGES.length-1,SV.cleared||0);let bi=0;for(let i=0;i<=mx;i++)if(STAGES[i].rec<=SV.blv+4)bi=i;const el=$('hbody').querySelector('[data-stage="'+bi+'"]');const card=el&&(el.closest('.stg')||el.parentElement);if(card&&bi>0)try{card.scrollIntoView({block:'start'})}catch(e){}}sfx('ui')}
+function openPanel(t,scrollTo){smithMode=!!smithNext&&t==='eq';smithNext=false;tab=t;state='hub';keys.clear();blurActive();renderHub();show('hub');$('hbody').scrollTop=0;if(scrollTo){const el=$('hbody').querySelector('[data-anchor="'+scrollTo+'"]');if(el)try{hbScroll(el,'start')}catch(e){}}else if(t==='go'&&(SV.cleared||0)>1){const mx=Math.min(STAGES.length-1,SV.cleared||0);let bi=0;for(let i=0;i<=mx;i++)if(STAGES[i].rec<=SV.blv+4)bi=i;const el=$('hbody').querySelector('[data-stage="'+bi+'"]');const card=el&&(el.closest('.stg')||el.parentElement);if(card&&bi>0)try{hbScroll(card,'start')}catch(e){}}sfx('ui')}
+function hbScroll(el,blk){const H=$('hbody');if(!H||!el)return;const r=el.getBoundingClientRect(),h=H.getBoundingClientRect();let y=H.scrollTop+r.top-h.top-8;if(blk==='center')y-=(h.height-r.height)/2;H.scrollTop=Math.max(0,y)}
 function backToTown(){blurActive();show(null);state=inHouse?'house':'town';last=performance.now();renderTownUI()}
 function goTown(){G=null;inHouse=false;state='town';show(null);document.body.classList.add('app');document.body.classList.remove('playing');TP.x=0;TP.y=110;TP.go=TP.tgt=null;playMusic('town');renderTownUI();blurActive();{let n=0;const tryL=()=>{if(state!=='town')return;if([...document.querySelectorAll('.ov')].some(o=>!o.classList.contains('hide'))){if(++n<20)setTimeout(tryL,1500);return}loginCheck()};setTimeout(tryL,900)}
   if((SV.runs||0)>=1)showTip('town2','主城操作','・<b>走路</b>：電腦用方向鍵／WASD；手機按住畫面拖曳，或點一下想去的地方<br>・<b>使用功能</b>：直接<b>點 NPC</b>，狗狗會自己走過去打開；或走到 NPC 旁邊按下方黃色按鈕（電腦可按 E／空白鍵／Enter）<br>・NPC 頭上的<b>黃色標籤</b>是他負責的功能，有紅色 <b>!</b> 代表有事要處理<br>・不想走路也可以按下方「出戰」「選單」<br>・按 <kbd>Esc</kbd> 可以關掉視窗')}
