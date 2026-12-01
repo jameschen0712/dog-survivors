@@ -542,3 +542,7 @@
 - 遊戲端：開打時呼叫 `wbStart`、結算時 `wbSubmit`（沒登入或還沒套用 SQL 時安靜失敗，不影響遊玩）。
 - 新增 `privacy.html`（隱私權政策＋使用條款），設定頁和登入畫面都有連結；聯絡方式先用 GitHub 問題回報頁。
 - Cloudflare Pages `_headers`：nosniff、Referrer-Policy、Permissions-Policy，version.json 不快取。沒有加禁止內嵌，因為之後要放進遊戲平台的 iframe。
+
+## 待使用者處理（每次回覆都要提醒，直到使用者說做完）
+- [ ] Supabase SQL Editor 執行 `supabase/security_v2.sql`（世界魔王伺服器驗證、排行榜守門）
+- [ ] Cloudflare 後台開 Bot Fight Mode（可順便設流量限制）
