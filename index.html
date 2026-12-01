@@ -1424,8 +1424,8 @@ function drawEnemyBody(c,e,t){const bob=Math.sin(t*6+e.ph)*1.2;
   }
 }
 const ECACHE=new Map(),EC_RES=2.2,EC_SZ=30,EC_FR=12;
-function enemySprite(type,fr,stage){const k=type+'|'+fr+'|'+stage;let cv2=ECACHE.get(k);if(cv2)return cv2;cv2=document.createElement('canvas');const n=Math.ceil(EC_SZ*2*EC_RES);cv2.width=cv2.height=n;const c2=cv2.getContext('2d');c2.translate(n/2,n/2);c2.scale(EC_RES,EC_RES);ell(c2,0,10.8,10.8,4.2,0,'rgba(0,0,0,.22)');drawEnemyBody(c2,{type,ph:0,face:1},fr/EC_FR*TAU/6);ECACHE.set(k,cv2);return cv2}
-function enemySpriteF(type,fr,stage){const k=type+'|'+fr+'|'+stage+'|f';let cv2=ECACHE.get(k);if(cv2)return cv2;const src=enemySprite(type,fr,stage);cv2=document.createElement('canvas');cv2.width=src.width;cv2.height=src.height;const c2=cv2.getContext('2d');c2.translate(src.width,0);c2.scale(-1,1);c2.drawImage(src,0,0);ECACHE.set(k,cv2);return cv2}
+function enemySprite(type,fr,stage){const hd=ART(),k=type+'|'+fr+'|'+stage+(hd?'|hd':'');let cv2=ECACHE.get(k);if(cv2)return cv2;if(hd){cv2=enemySpriteHD(type,fr,stage);ECACHE.set(k,cv2);return cv2}cv2=document.createElement('canvas');const n=Math.ceil(EC_SZ*2*EC_RES);cv2.width=cv2.height=n;const c2=cv2.getContext('2d');c2.translate(n/2,n/2);c2.scale(EC_RES,EC_RES);ell(c2,0,10.8,10.8,4.2,0,'rgba(0,0,0,.22)');drawEnemyBody(c2,{type,ph:0,face:1},fr/EC_FR*TAU/6);ECACHE.set(k,cv2);return cv2}
+function enemySpriteF(type,fr,stage){const k=type+'|'+fr+'|'+stage+'|f'+(ART()?'|hd':'');let cv2=ECACHE.get(k);if(cv2)return cv2;const src=enemySprite(type,fr,stage);cv2=document.createElement('canvas');cv2.width=src.width;cv2.height=src.height;const c2=cv2.getContext('2d');c2.translate(src.width,0);c2.scale(-1,1);c2.drawImage(src,0,0);ECACHE.set(k,cv2);return cv2}
 function drawEnemy(c,e,t){
   if(e.role==='burrow'&&e.under){ell(c,e.x,e.y+4,e.r*1.1,e.r*.45,0,'rgba(110,80,50,.75)');for(let q=0;q<3;q++)circ(c,e.x+Math.sin(t*9+q*2+e.ph)*e.r*.8,e.y+2+Math.cos(t*7+q)*3,2.5,'#8a6a4a');return}
   const cached=!e.boss&&!e.col;if(!cached)shadow(c,e.x,e.y+e.r*.9,e.r*.9,e.r*.35);
@@ -2716,7 +2716,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.58.3';
+const VERSION='0.59.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2730,6 +2730,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.59.0',d:'12/01',t:'精緻畫風',items:[['新增','新的「精緻畫風」：怪物和狗狗加上深色描邊和立體光影（上亮下暗）、更柔和的影子；地面多了起伏的明暗、草叢、小石頭、熔岩裂縫、冰晶等細節；畫面上方有暖光、四周有淡淡的暗角'],['設定','⚙️ 設定 →「操作・顯示」可以切換「畫風：精緻（新）／經典」，喜歡原本的樣子可以切回經典'],['說明','手機跑不動時，會自動關掉場景光線，保持順暢']]},
  {v:'0.58.3',d:'12/01',t:'聖誕音樂',items:[['新增','聖誕關卡有自己的音樂：雪橇鈴鐺、鐘琴、長笛的〈Jingle Bells〉改編'],['新增','搗蛋聖誕老狗、暴雪騎士出現時換成緊張版的〈God Rest Ye Merry Gentlemen〉改編（銅管、定音鼓、合唱）；打倒後換回原本的聖誕音樂']]},
  {v:'0.58.2',d:'12/01',t:'聖誕關卡入口',items:[['新增','「出戰」頁的聖誕活動框多了「🎄 進入聖誕關卡」按鈕：雪地地圖、一直下雪，會依你的等級選適合的難度；1:15 出現搗蛋聖誕老狗、2:50 出現暴雪騎士'],['調整','活動魔王只出現在聖誕關卡，一般關卡不會再出現']]},
  {v:'0.58.1',d:'12/01',t:'聖誕活動調整',items:[['調整','兩隻活動魔王變耐打（原本幾秒就倒），打起來更像魔王；暴雪騎士改成 3:00 出現'],['調整','暴雪騎士衝鋒前，地上會先出現一排藍色預警圈，碰撞和冰晶傷害降低'],['調整','限定時裝的鈴鐺價格降低，全部換齊大約 30 局']]},
@@ -2966,7 +2967,7 @@ function renderHub0(){
   }else if(tab==='set'){
     H.innerHTML=`<h3>⚙️ 設定</h3><div class="box"><strong>聲音</strong><div class="vol" style="margin-top:8px"><span>音樂</span><input type="range" min="0" max="1" step="0.05" data-vol="m" aria-label="音樂音量"><span>音效</span><input type="range" min="0" max="1" step="0.05" data-vol="s" aria-label="音效音量"></div><p class="note">音樂和音效都是原創、用程式即時合成的。</p></div>
       <div class="box"><strong>戰鬥畫面</strong><div class="tcp" style="margin-top:6px"><button class="btn sm ghost" id="setDnum">${dnLab()}</button><button class="btn sm ghost" id="setMini">${SV.minimap!==false?'小地圖：開':'小地圖：關'}</button><button class="btn sm ghost" id="setAuto">${SV.autoPick?'自動選技能：開':'自動選技能：關'}</button><button class="btn sm ghost" id="setStack">${SV.lvStack?'升級：累積（不暫停）':'升級：立刻選'}</button><button class="btn sm ghost" id="setLow">${lowPower()?'省電模式：開':'省電模式：關'}</button></div></div>
-      <div class="box"><strong>操作・顯示</strong><div class="tcp" style="margin-top:6px"><button class="btn sm ghost" id="setLefty">${SV.lefty?'衝刺鍵：左邊（左手模式）':'衝刺鍵：右邊'}</button><button class="btn sm ghost" id="setJoyFix">${SV.joyFix?'搖桿：固定在角落':'搖桿：跟著手指'}</button><button class="btn sm ghost" id="setJoySz">搖桿大小：${['小','中','大'][SV.joySz===undefined?1:SV.joySz]}</button><button class="btn sm ghost" id="setBig">${SV.bigTxt?'字體：大':'字體：標準'}</button><button class="btn sm ghost" id="setFlash">${SV.noFlash?'畫面閃光・震動：關':'畫面閃光・震動：開'}</button><button class="btn sm ghost" id="setVib">${SV.noVib?'手機震動：關':'手機震動：開'}</button></div><p class="note">搖桿固定時，按住畫面任何地方都能控制，搖桿會顯示在${SV.lefty?'右':'左'}下角。眼睛容易不舒服可以關掉閃光和震動。</p></div>
+      <div class="box"><strong>操作・顯示</strong><div class="tcp" style="margin-top:6px"><button class="btn sm ghost" id="setArt">${ART()?'畫風：精緻（新）':'畫風：經典'}</button><button class="btn sm ghost" id="setLefty">${SV.lefty?'衝刺鍵：左邊（左手模式）':'衝刺鍵：右邊'}</button><button class="btn sm ghost" id="setJoyFix">${SV.joyFix?'搖桿：固定在角落':'搖桿：跟著手指'}</button><button class="btn sm ghost" id="setJoySz">搖桿大小：${['小','中','大'][SV.joySz===undefined?1:SV.joySz]}</button><button class="btn sm ghost" id="setBig">${SV.bigTxt?'字體：大':'字體：標準'}</button><button class="btn sm ghost" id="setFlash">${SV.noFlash?'畫面閃光・震動：關':'畫面閃光・震動：開'}</button><button class="btn sm ghost" id="setVib">${SV.noVib?'手機震動：關':'手機震動：開'}</button></div><p class="note">搖桿固定時，按住畫面任何地方都能控制，搖桿會顯示在${SV.lefty?'右':'左'}下角。眼睛容易不舒服可以關掉閃光和震動。</p></div>
       <div class="box"><strong>帳號・雲端存檔</strong><p class="note">登入後存檔會放到雲端，換手機、換電腦都能接著玩。</p><button class="btn sm" id="setAcct">登入／雲端存檔</button></div>
       <div class="box"><strong>其他</strong><div class="tcp" style="margin-top:6px"><button class="btn sm ghost" id="setNews">📰 最新消息</button><button class="btn sm ghost" id="setRank">🏆 排行榜</button></div></div>
       <div class="box"><strong>存檔</strong><p class="note">存檔放在這個瀏覽器。換裝置時，複製存檔碼到新裝置貼上。</p><button class="btn sm" id="expSave">複製存檔碼</button><textarea id="impTxt" placeholder="在這裡貼上存檔碼"></textarea><button class="btn sm ghost" id="impSave">讀取存檔碼</button><button class="btn sm ghost" id="delSave">刪除存檔重新開始</button><p class="note" id="saveMsg"></p></div>`;
@@ -3124,6 +3125,7 @@ function hubClick(e){
   if(b.id==='setDnum'){SV.dnum=((SV.dnum||0)+1)%3;save();renderHub();return}
   if(b.id==='setMini'){SV.minimap=SV.minimap===false;save();renderHub();return}
   if(b.id==='setAuto'){SV.autoPick=!SV.autoPick;save();renderHub();return}
+  if(b.id==='setArt'){SV.art=ART()?'classic':'hd';save();renderHub();return}
   if(b.id==='setLefty'){SV.lefty=!SV.lefty;save();applyUi();renderHub();return}
   if(b.id==='setJoyFix'){SV.joyFix=!SV.joyFix;save();renderHub();return}
   if(b.id==='setJoySz'){SV.joySz=((SV.joySz===undefined?1:SV.joySz)+1)%3;save();renderHub();return}
@@ -3369,8 +3371,43 @@ function drawGem(j,t){const c=ctx,y=j.y+Math.sin(t*4+j.x)*2,pulse=.5+.5*Math.sin
   c.beginPath();c.moveTo(j.x,y-s-1.5);c.lineTo(j.x+s*.75+1.5,y);c.lineTo(j.x,y+s+1.5);c.lineTo(j.x-s*.75-1.5,y);c.closePath();c.fillStyle='#14202a';c.fill();
   c.beginPath();c.moveTo(j.x,y-s);c.lineTo(j.x+s*.75,y);c.lineTo(j.x,y+s);c.lineTo(j.x-s*.75,y);c.closePath();c.fillStyle=col;c.fill();
   tri(c,j.x,y-s,j.x-s*.75,y,j.x,y,'rgba(255,255,255,.55)');if(pulse>.85)circ(c,j.x+s*.3,y-s*.4,1.6,'#fff')}
+/* ---------- 畫風：經典（原本）／精緻（描邊、立體光影、細緻地面、場景光線） ---------- */
+const ART=()=>SV.art!=='classic';
+const ART_TINT=['#ffe9b0','#9fb8ff','#ffb070','#cfeaff','#ffe6f2','#ffd59a','#ffc8ec'];
+let tilesHD=null;
+function makeTilesHD(){return STAGES.map((st,si)=>{const cv2=document.createElement('canvas');cv2.width=cv2.height=256;const c=cv2.getContext('2d');c.drawImage(tiles[si],0,0);let s=101+si*7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  const wrap=(f)=>{for(const ox of [-256,0,256])for(const oy of [-256,0,256]){c.save();c.translate(ox,oy);f();c.restore()}};
+  /* 大片明暗，讓地面有起伏 */
+  for(let i=0;i<9;i++){const x=rnd()*256,y=rnd()*256,r=40+rnd()*70,lt=rnd()<.5;wrap(()=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,(lt?shade(st.g[0],.22):shade(st.g[0],-.12)).replace('rgb(','rgba(').replace(')',lt?',.35)':',.3)'));g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)})}
+  /* 草叢（暗底＋亮尖）、小石頭（亮面＋影子） */
+  const dk=shade(st.g[1],-.18),lt=shade(st.g[2],.3);
+  if(si===2)for(let i=0;i<7;i++){const x=rnd()*256,y=rnd()*256;wrap(()=>{c.lineCap='round';c.strokeStyle='rgba(255,120,40,.35)';c.lineWidth=3;c.beginPath();c.moveTo(x,y);let px=x,py=y;for(let k=0;k<4;k++){px+=(rnd()-.5)*26;py+=6+rnd()*10;c.lineTo(px,py)}c.stroke();c.strokeStyle='rgba(255,210,120,.5)';c.lineWidth=1;c.stroke()})}
+  if(si===3)for(let i=0;i<26;i++){const x=rnd()*256,y=rnd()*256;wrap(()=>{c.fillStyle='rgba(255,255,255,.7)';c.fillRect(x-.6,y-2.4,1.2,4.8);c.fillRect(x-2.4,y-.6,4.8,1.2)})}
+  if(si<=1||si===4)for(let i=0;i<46;i++){const x=rnd()*256,y=rnd()*256,h=5+rnd()*5;wrap(()=>{c.lineCap='round';c.lineWidth=1.6;c.strokeStyle=dk;c.beginPath();for(const dx of [-3,0,3]){c.moveTo(x+dx,y);c.quadraticCurveTo(x+dx*1.2,y-h*.6,x+dx*1.6,y-h)}c.stroke();c.lineWidth=1;c.strokeStyle=lt;c.beginPath();for(const dx of [-3,0,3]){c.moveTo(x+dx*1.2,y-h*.55);c.lineTo(x+dx*1.6,y-h)}c.stroke()})}
+  for(let i=0;i<14;i++){const x=rnd()*256,y=rnd()*256,r=1.6+rnd()*2.4;wrap(()=>{ell(c,x+1,y+1.4,r*1.1,r*.6,0,'rgba(0,0,0,.18)');ell(c,x,y,r,r*.75,0,shade(st.g[0],-.18));ell(c,x-r*.3,y-r*.25,r*.45,r*.3,0,'rgba(255,255,255,.35)')})}
+  /* 細顆粒質感 */
+  const im=c.getImageData(0,0,256,256),d=im.data;for(let i=0;i<d.length;i+=4){const n=(rnd()-.5)*7;d[i]+=n;d[i+1]+=n;d[i+2]+=n}c.putImageData(im,0,0);
+  return cv2})}
+const tileSet=()=>{if(!ART())return tiles;if(!tilesHD)tilesHD=makeTilesHD();return tilesHD};
+/* 給一張透明圖加上深色描邊和由上往下的光影 */
+function artPolish(src,px,dark,re){const w=src.width,h=src.height;let o,t;if(re){o=re.o=re.o||document.createElement('canvas');t=re.t=re.t||document.createElement('canvas')}else{o=document.createElement('canvas');t=document.createElement('canvas')}if(o.width!==w||o.height!==h){o.width=w;o.height=h}if(t.width!==w||t.height!==h){t.width=w;t.height=h}const c=o.getContext('2d');c.globalCompositeOperation='source-over';c.clearRect(0,0,w,h);
+  const tc=t.getContext('2d');tc.globalCompositeOperation='source-over';tc.clearRect(0,0,w,h);tc.drawImage(src,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle=dark||'rgba(34,22,30,.9)';tc.fillRect(0,0,w,h);
+  for(let a=0;a<8;a++)c.drawImage(t,Math.cos(a*Math.PI/4)*px,Math.sin(a*Math.PI/4)*px);
+  c.drawImage(src,0,0);c.globalCompositeOperation='source-atop';const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(.62,'rgba(0,0,30,0)');g.addColorStop(1,'rgba(0,0,40,.28)');c.fillStyle=g;c.fillRect(0,0,w,h);
+  const g2=c.createRadialGradient(w*.36,h*.3,0,w*.36,h*.3,w*.32);g2.addColorStop(0,'rgba(255,255,240,.18)');g2.addColorStop(1,'rgba(255,255,240,0)');c.fillStyle=g2;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over';return o}
+function enemySpriteHD(type,fr,stage){const n=Math.ceil(EC_SZ*2*EC_RES),b=document.createElement('canvas');b.width=b.height=n;const bc=b.getContext('2d');bc.translate(n/2,n/2);bc.scale(EC_RES,EC_RES);drawEnemyBody(bc,{type,ph:0,face:1},fr/EC_FR*TAU/6);
+  const pol=artPolish(b,EC_RES*1.05),cv2=document.createElement('canvas');cv2.width=cv2.height=n;const c2=cv2.getContext('2d');c2.save();c2.translate(n/2,n/2);c2.scale(EC_RES,EC_RES);const g=c2.createRadialGradient(0,10.8,0,0,10.8,11.5);g.addColorStop(0,'rgba(0,0,0,.32)');g.addColorStop(1,'rgba(0,0,0,0)');c2.fillStyle=g;c2.beginPath();c2.ellipse(0,10.8,11.5,4.6,0,0,TAU);c2.fill();c2.restore();c2.drawImage(pol,0,0);return cv2}
+/* 玩家：先畫到暫存畫布再加描邊、光影 */
+const PDOG={c:null,t:null};
+function drawPlayerHD(p){const k=Math.max(1,S*DPR),W0=96,Hh=96,w=Math.ceil(W0*k),h=Math.ceil(Hh*k);if(!PDOG.c){PDOG.c=document.createElement('canvas')}const cv2=PDOG.c;if(cv2.width!==w||cv2.height!==h){cv2.width=w;cv2.height=h}const c=cv2.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.setTransform(k*1.3,0,0,k*1.3,w/2,h*.58);
+  drawDog(c,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);const pol=artPolish(cv2,k*1.1,'rgba(30,18,14,.85)',PDOG);ctx.drawImage(pol,p.x-W0/2,p.y-Hh*.58,W0,Hh)}
+/* 場景光線：上方暖光、四周暗角、依關卡調色 */
+const LGT={w:0,h:0,v:null,top:null};
+function drawLighting(c,si){if(!ART()||QL.lvl>=1)return;if(LGT.w!==W||LGT.h!==H){LGT.w=W;LGT.h=H;const v=c.createRadialGradient(W/2,H*.52,Math.min(W,H)*.32,W/2,H*.52,Math.hypot(W,H)*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,14,30,.18)');LGT.v=v;const tp=c.createLinearGradient(0,0,0,H*.55);tp.addColorStop(0,'rgba(255,240,190,.12)');tp.addColorStop(1,'rgba(255,244,210,0)');LGT.top=tp}
+  c.save();if(![3,4,6].includes(si)){c.fillStyle=LGT.top;c.fillRect(0,0,W,H)}c.fillStyle=LGT.v;c.fillRect(0,0,W,H);c.restore();return;c.fillStyle=LGT.top;c.fillRect(0,0,W,H);c.fillStyle=LGT.v;c.fillRect(0,0,W,H);c.restore()}
+
 function drawPlayer(){const p=G.p;
-  ctx.globalAlpha=p.inv>0&&Math.floor(G.t*24)%2?.45:1;ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore();ctx.globalAlpha=1;
+  ctx.globalAlpha=p.inv>0&&Math.floor(G.t*24)%2?.45:1;if(ART()&&QL.lvl<3){try{drawPlayerHD(p)}catch(e){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}}else{ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}ctx.globalAlpha=1;
   rr(ctx,p.x-18,p.y+26,36,5,2,'rgba(0,0,0,.45)');rr(ctx,p.x-18,p.y+26,36*Math.max(0,p.hp/p.max),5,2,'#ff5a5a')}
 function drawGroundZ(z,t){const c=ctx,k=1-z.life/z.max;
   if(z.k==='pud'){const a=Math.min(1,z.life*2);c.globalAlpha=.32*a;if(z.paint){['#ff9ec4','#8ec5ff','#fff27a','#9be36b'].forEach((col,i)=>ell(c,z.x+Math.cos(i*1.6)*z.R*.35,z.y+Math.sin(i*1.6)*z.R*.2,z.R*.6,z.R*.38,0,col))}else ell(c,z.x,z.y,z.R,z.R*.62,0,z.c);c.globalAlpha=.7*a;for(let i=0;i<4;i++){const bt=(t*1.5+i*.25)%1;circ(c,z.x+Math.cos(i*2.1)*z.R*.5,z.y+Math.sin(i*2.1)*z.R*.3-bt*8,2.5*(1-bt),z.paint?'#fff':z.c)}c.globalAlpha=1}
@@ -3460,7 +3497,7 @@ function render(){
   if(G){cx=G.p.x;cy=G.p.y;if(G.shake>0&&state==='play'){sx=R(-1,1)*G.shake*16;sy=R(-1,1)*G.shake*16}}
   ctx.save();ctx.translate(W/2+sx,H/2+sy);ctx.scale(S,S);ctx.translate(-cx,-cy);
   const vw=W/S/2+260,vh=H/S/2+260;
-  for(let x=Math.floor((cx-vw)/256)*256;x<cx+vw;x+=256)for(let y=Math.floor((cy-vh)/256)*256;y<cy+vh;y+=256)ctx.drawImage(tiles[si],x,y,257,257);
+  for(let x=Math.floor((cx-vw)/256)*256;x<cx+vw;x+=256)for(let y=Math.floor((cy-vh)/256)*256;y<cy+vh;y+=256)ctx.drawImage(tileSet()[si],x,y,257,257);
   if(G){const t=G.t,p=G.p;
     for(const cc of (G.coop?coopAll():[null])){if(cc){if(cc.p.down||cc.p.dead)continue;useCtx(cc)}const p=G.p;
     for(const w of Object.values(G.wep))if(w.s.k==='aura'||w.s.k==='sanct'){const Rr=auraR(w);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.1+.04*Math.sin(t*4);circ(ctx,p.x,p.y,Rr,w.s.c);ctx.globalAlpha=.5;ctx.strokeStyle=w.s.c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,Rr,0,TAU);ctx.stroke();
@@ -3497,6 +3534,7 @@ function render(){
     ctx.globalAlpha=1;
   }
   ctx.restore();
+  if(G)try{drawLighting(ctx,G.xmasRun?3:G.stage)}catch(e){}
   if(flash>0){ctx.fillStyle=`rgba(255,255,255,${Math.min(.5,flash)})`;ctx.fillRect(0,0,W,H)}
   if(G){try{const nw2=performance.now();if(SV.amb!==false)drawAmbient(ctx,Math.min(.1,(nw2-(G.ambLast||nw2))/1000));G.ambLast=nw2}catch(e){}if(G.xmasRun)try{drawSnow(ctx)}catch(e){}hud();try{drawRunHUD(ctx)}catch(e){}try{const nw=performance.now();drawLoot(ctx,Math.min(.1,(nw-(G.lootLast||nw))/1000));G.lootLast=nw}catch(e){}}
 }
@@ -4240,7 +4278,7 @@ function townMapTap(sx,sy){const sm=tmapRect(false);
 function renderTown(){const c=ctx,t=townT;c.setTransform(DPR,0,0,DPR,0,0);const [cx,cy]=camOf();
  if(inHouse){renderHouse(c,t);return}
  c.fillStyle='#6aaa50';c.fillRect(0,0,W,H);c.save();c.translate(W/2,H/2);c.scale(S,S);c.translate(-cx,-cy);
- const vw=W/S/2+260,vh=H/S/2+260;for(let x=Math.floor((cx-vw)/256)*256;x<cx+vw;x+=256)for(let y=Math.floor((cy-vh)/256)*256;y<cy+vh;y+=256)c.drawImage(tiles[0],x,y,257,257);
+ const vw=W/S/2+260,vh=H/S/2+260;for(let x=Math.floor((cx-vw)/256)*256;x<cx+vw;x+=256)for(let y=Math.floor((cy-vh)/256)*256;y<cy+vh;y+=256)c.drawImage(tileSet()[0],x,y,257,257);
  // paths & plaza
  c.fillStyle='#e6d3a6';rr(c,-34,-430,68,880,20,'#e6d3a6');rr(c,-760,-34,1560,68,20,'#e6d3a6');rr(c,-480,-210,960,40,16,'#ead9b0');rr(c,-480,240,960,40,16,'#ead9b0');rr(c,-490,-210,40,500,16,'#ead9b0');rr(c,450,-210,40,500,16,'#ead9b0');
  ell(c,0,0,200,150,0,'#d8c49a');ell(c,0,0,186,138,0,'#e8d8b4');for(let q=0;q<24;q++){const a=q/24*TAU;circ(c,Math.cos(a)*170,Math.sin(a)*126,3,'#c8b48a')}
