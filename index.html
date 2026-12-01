@@ -1293,10 +1293,11 @@ const xmasDouble=()=>{const d=new Date();return d.getMonth()===11&&(d.getDate()=
 const XMAS_COS=[['santa','head','聖誕帽・閃耀版','#d8263a','#ffffff',20],['reindeer','head','馴鹿角・紅鼻子','#8a5a3a','#e0303a',20],['scarf','neck','聖誕條紋圍巾','#d8263a','#2e8a4a',15],['bell','neck','聖誕金鈴鐺','#ffd23a','#d8263a',15],['sack','back','禮物袋','#d8263a','#ffd23a',30],['cape','back','雪花披風','#f4fbff','#7fc8ff',30],['aura','aura','飄雪','#ffffff','#bfe6ff',45,'snow'],['icecrown','head','冰晶王冠','#bfe6ff','#ffffff',40,null,4,'crown'],['aurora','aura','極光','#7fffd4','#c9a2ff',60,'snow',6,'aura']];
 const XCOS_BON={santa:'exp',reindeer:'spd',scarf:'hp',bell:'crit',sack:'zeny',cape:'cd',aura:'area',icecrown:'atk',aurora:'atk'};
 for(const [d,slot,n,a,b,cost,kind,req,sty] of XMAS_COS){const bk=XCOS_BON[d]||'exp',o={id:'xm_'+d,slot,d:sty||d,a,b,kind:kind||null,rar:3,n,lim:1,cost,req:req||0,bon:[bk,Math.round(SBV[bk][3]*.5*10)/10]};COS.push(o);CSM[o.id]=o}
-const XMB={xsanta:{n:'搗蛋聖誕老狗',t:120,hp:.8,bell:3,c:'#d8263a'},xknight:{n:'哈士奇冰騎士',t:Infinity,hp:1.1,bell:5,c:'#7fd6ff'}};
+const XMB={xsanta:{n:'搗蛋聖誕老狗',t:120,mid:1,hp:.4,bell:3,c:'#d8263a'},xknight:{n:'哈士奇冰騎士',t:Infinity,hp:1.1,bell:5,c:'#7fd6ff'}};
 function xmasSpawn(type){const p=G.p,a=R(0,TAU),d=Math.hypot(W,H)/S/2+20;const e=spawnEnemy(type,true,p.x+Math.cos(a)*d,p.y+Math.sin(a)*d);const X=XMB[type];
   e.aff=[];e.shield=0;e.xev=type;e.xt0=G.t;e.r=28;e.hp=e.max=Math.round(4200*balK('bhp',G.stage)*SG().hp*G.mul.hp*X.hp);e.at=2.5;e.st=5;e.kbr=1;e.dmg=Math.round(e.dmg*(type==='xknight'?.4:.7));
-  spdReset();try{if(!G.boss)playMusic('xboss')}catch(_){}banner(type==='xsanta'?'🎅 搗蛋聖誕老狗出現了！打倒牠拿聖誕鈴鐺':'❄️ 哈士奇冰騎士出現了！小心冰霜衝鋒');sfx('bossin');G.shake=Math.max(G.shake,.3);return e}
+  if(X.mid&&!G.boss){e.boss=true;e.mid=1;e.ent=1.6;e.r=34;G.boss=e;G.bossHit=0;duelStart(e);bossRoar()}
+  spdReset();try{playMusic('xboss')}catch(_){}banner(type==='xsanta'?'🎅 中途魔王・搗蛋聖誕老狗出現了！打倒牠拿聖誕鈴鐺':'❄️ 哈士奇冰騎士出現了！小心冰霜衝鋒');sfx('bossin');G.shake=Math.max(G.shake,.3);return e}
 function xmasTick(){if(!G.xmasRun||G.trial||G.coop||G.bossArena)return;for(const k in XMB){const f='xs_'+k;if(!G[f]&&G.t>=XMB[k].t){G[f]=1;xmasSpawn(k)}}}
 function xmasAI(e,dt){const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);e.at-=dt;e.st-=dt;
   if(e.xev==='xsanta'){
@@ -1795,7 +1796,8 @@ function kill(e){
       if(e.guard){add('ore',Math.random()<.5?1:0)}
       else if(e.boss){add('shard',3);if(hiDrop())add('void',Math.random()<.15?1:0);add('ore',2+Math.floor(G.stage/2));add('asc',Math.random()<.25*hb?1:0);add('prot',Math.random()<.08*hb?1:0);if(G.mode!=='tower'&&!G.xmasRun&&UNIQ[G.stage]&&Math.random()<UNIQ_RATE*hb){const u=genUnique(G.stage);G.rw.items.push(u);dropShow(u,e.x,e.y);banner(`🌟 魔王專屬裝備掉落：${u.n}！`);flash=.5;G.shake=Math.max(G.shake,.4)}}
       else{add('shard',Math.random()<.3?1:0);add('ore',Math.random()<.25?1:0);add('asc',Math.random()<.01*hb?1:0)}}
-    if(e.guard){const it=genItem(G.stage,G.floor%10===0?2:G.floor%5===0?1:0);G.rw.items.push(it);dropShow(it,e.x,e.y)}else if(e.boss){const hr=(G.heat||0)>=5||G.mode==='weekly'?3:(G.heat||0)>=3?[2,2,3]:null;G.bossPick=hr===3?[genItem(G.stage,3),genItem(G.stage,3),genItem(G.stage,Math.random()<.3?4:3)]:hr?[genItem(G.stage,2),genItem(G.stage,2),genItem(G.stage,3)]:[genItem(G.stage,2),genItem(G.stage,2),genItem(G.stage,Math.random()<.35?3:2)]}else if(e.elite){const it=genItem(G.stage,0);G.rw.items.push(it);dropShow(it,e.x,e.y)}else if(Math.random()<.004*G.cur.drop){const it=genItem(G.stage,0);G.rw.items.push(it);dropShow(it,e.x,e.y)}}
+    if(e.guard){const it=genItem(G.stage,G.floor%10===0?2:G.floor%5===0?1:0);G.rw.items.push(it);dropShow(it,e.x,e.y)}else if(e.boss&&!e.mid){const hr=(G.heat||0)>=5||G.mode==='weekly'?3:(G.heat||0)>=3?[2,2,3]:null;G.bossPick=hr===3?[genItem(G.stage,3),genItem(G.stage,3),genItem(G.stage,Math.random()<.3?4:3)]:hr?[genItem(G.stage,2),genItem(G.stage,2),genItem(G.stage,3)]:[genItem(G.stage,2),genItem(G.stage,2),genItem(G.stage,Math.random()<.35?3:2)]}else if(e.elite){const it=genItem(G.stage,0);G.rw.items.push(it);dropShow(it,e.x,e.y)}else if(Math.random()<.004*G.cur.drop){const it=genItem(G.stage,0);G.rw.items.push(it);dropShow(it,e.x,e.y)}}
+  if(e.mid){G.boss=null;G.bossArena=null;G.duelOn=0;banner(`🎅 ${EN[e.type]||'中途魔王'}被打倒了！4:00 魔王哈士奇冰騎士要來了`);G.banner.life=3;flash=.5;G.shake=Math.max(G.shake,.5);G.B=[];try{playMusic('s'+G.stage)}catch(_){}return}
   if(e.guard){floorUp();return}
   if(e.boss&&G.coop&&G.coop.mode==='def'){G.boss=null;banner(`${sg.boss}被打倒了！`);flash=.4;return}
   if(e.boss){G.bossArena=null;G.bossDone=true;G.boss=null;G.winT=1.6;banner(G.coop?'灰霧大魔王被打倒了！':`${sg.boss}倒下了！`);flash=.6;if(!G.coop&&!G.trial)lootPhase(e);return}
@@ -1913,8 +1915,8 @@ function duelStart(e){const p=G.p;let n=0;
   const first=!(SV.tut||{}).duel;SV.tut=SV.tut||{};SV.tut.duel=1;
   setTimeout(()=>{if(G&&G.bossArena&&state==='play'){banner(first?'⚔️ 決鬥！打倒魔王前出不去・血條上的金線是 80%，守住就有第三顆星':'⚔️ 決鬥開始！小怪都被魔王的氣勢嚇跑了');G.banner.life=first?4.5:2.4}},900)}
 function duelTick(e,dt){const A=G.bossArena;if(!A||e.ent>0)return;const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);
-  if(!['spiderq','pharaoh','clockking','thunderbird'].includes(e.type)){e.sumT-=dt*(e.enr?1.3:1)}if(e.sumT<=0){e.sumT=12;const P=SG().pool,k=3+Math.floor(Math.random()*4)+(G.stage>=4?1:0);for(let i=0;i<k;i++){const a=R(0,TAU),d=R(40,90);const m=spawnEnemy(P[Math.floor(Math.random()*P.length)],false,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d);m.minion=1}fx({k:'ring',x:e.x,y:e.y,R:110,c:'#c89aff',life:.5,max:.5});txt(e.x,e.y-e.r-30,'召喚小弟！','#e0c0ff',true)}
-  if(!['spiderq','lavagiant','mammoth','pharaoh','xknight','wolfstar'].includes(e.type))e.fanT-=dt*(e.enr?1.3:1);if(e.fanT<=0){e.fanT=8.5;let v=0;const shoot=()=>{if(!G||!G.boss||G.boss!==e||e.dead)return;const a0=Math.atan2(p.y-e.y,p.x-e.x),N=9;for(let i=0;i<N;i++){const a=a0+(i-(N-1)/2)*.17+(v%2?.085:0);G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:8,dmg:12*sd,life:3.2})}v++;sfx('boom',0,.1)};
+  if(!['spiderq','pharaoh','clockking','thunderbird','xsanta'].includes(e.type)){e.sumT-=dt*(e.enr?1.3:1)}if(e.sumT<=0){e.sumT=12;const P=SG().pool,k=3+Math.floor(Math.random()*4)+(G.stage>=4?1:0);for(let i=0;i<k;i++){const a=R(0,TAU),d=R(40,90);const m=spawnEnemy(P[Math.floor(Math.random()*P.length)],false,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d);m.minion=1}fx({k:'ring',x:e.x,y:e.y,R:110,c:'#c89aff',life:.5,max:.5});txt(e.x,e.y-e.r-30,'召喚小弟！','#e0c0ff',true)}
+  if(!['spiderq','lavagiant','mammoth','pharaoh','xknight','wolfstar','xsanta'].includes(e.type))e.fanT-=dt*(e.enr?1.3:1);if(e.fanT<=0){e.fanT=8.5;let v=0;const shoot=()=>{if(!G||!G.boss||G.boss!==e||e.dead)return;const a0=Math.atan2(p.y-e.y,p.x-e.x),N=9;for(let i=0;i<N;i++){const a=a0+(i-(N-1)/2)*.17+(v%2?.085:0);G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:8,dmg:12*sd,life:3.2})}v++;sfx('boom',0,.1)};
     txt(e.x,e.y-e.r-30,'扇形彈幕！','#ffb0a0',true);fx({k:'ring',x:e.x,y:e.y,R:70,c:'#ff6a5a',life:.6,max:.6});
     G.Z.push({k:'later',life:.6,max:.6,fn:shoot},{k:'later',life:1.0,max:1.0,fn:shoot},{k:'later',life:1.4,max:1.4,fn:shoot})}}
 function duelClamp(){const A=G.bossArena;if(!A)return;const p=G.p;let dx=p.x-A.x,dy=p.y-A.y,d=Math.hypot(dx,dy);if(d>A.R){p.x=A.x+dx/d*A.R;p.y=A.y+dy/d*A.R;if(!(G.edgeT>0)){G.edgeT=5;txt(p.x,p.y-40,'出不去！打倒魔王才能離開','#ffe27a',true)}}G.edgeT=(G.edgeT||0)-1/60;
@@ -1927,7 +1929,7 @@ function bossAI(e,dt){if(G.bossArena&&!G.coop)duelTick(e,dt);
     else if(n%4===2){Z(p.x,p.y,135,1.6,.42);banner('💥 魔王要放大招了！快離開紅圈')}
     else{const a=R(0,Math.PI);for(const aa of [a,a+Math.PI/2])for(let k=-6;k<=6;k++)Z(p.x+Math.cos(aa)*k*58,p.y+Math.sin(aa)*k*58,40,1.5,.3);banner('💥 十字斬！往斜角閃')}
     G.banner.life=1.4;sfx('bossin',0,.15)}}
-  if(e.type==='wolfstar')return;
+  if(e.type==='wolfstar'||e.type==='xsanta')return;
   if(e.type==='xknight'){e.irT=(e.irT||5)-dt*(e.enr?1.4:1);if(e.irT<=0&&!(e.dash>0)&&!(e.wind>0)){e.irT=6;const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);for(let i=0;i<5;i++)G.Z.push({k:'bz',x:p.x+R(-120,120),y:p.y+R(-120,120),R:46,life:1.15,max:1.15,dmg:Math.round(14*sd),c:'#9fe0ff'});txt(e.x,e.y-e.r-20,'冰晶雨！','#bfe6ff',true)}return}
   e.at-=dt;e.st-=dt;if(e.enr){e.at-=dt*.5;e.st-=dt*.5}const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);
   if(e.type==='spiderq'){if(e.at<=0){e.at=2.6;const a0=Math.atan2(p.y-e.y,p.x-e.x);for(let i=-1;i<=1;i++){const a=a0+i*.3;G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*210,vy:Math.sin(a)*210,r:9,dmg:10*sd,life:4,web:1})}}if(e.st<=0){e.st=6;for(let i=0;i<5;i++){const a=i*TAU/5;spawnEnemy('spider',false,e.x+Math.cos(a)*60,e.y+Math.sin(a)*60)}}return}
@@ -2004,7 +2006,7 @@ function updWorld(dt){const p=G.p;
   if(G.mode==='tower'){G.ft+=dt;if(!G.boss&&G.ft>=40){const a=R(0,TAU),d=Math.hypot(W,H)/S/2,sg=SG(),hp=4200*sg.hp*G.mul.hp*.16;const e={type:sg.bt,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,r:34,hp,max:hp,spd:46,dmg:Math.round(18*sg.dmg*G.mul.dmg),boss:true,guard:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:5};G.E.push(e);G.boss=e;spdReset();banner(`第 ${G.floor} 層守衛出現了！`);sfx('bossin');playMusic('boss'+G.stage)}}
   G.shT=(G.shT||70)-dt;if(G.shT<=0&&!G.boss){G.shT=75;const a=R(0,TAU);G.Z.push({k:'shrine',x:p.x+Math.cos(a)*260,y:p.y+Math.sin(a)*260,life:35,max:35});banner('附近出現了祭壇！')}
   if(G.mode!=='tower'&&!G.warned&&G.t>=G.bossT-15){G.warned=1;banner(`${SG().boss}即將出現！`);sfx('bossin')}
-  if(G.mode!=='tower'&&G.boss&&!G.bossDone&&G.t>=G.bossT+BOSS_ESC*(G.duelOn?1.4:1)&&!G.winT){G.escaped=1;sfx('lose');end(false);return true}
+  if(G.mode!=='tower'&&G.boss&&!G.boss.mid&&!G.bossDone&&G.t>=G.bossT+BOSS_ESC*(G.duelOn?1.4:1)&&!G.winT){G.escaped=1;sfx('lose');end(false);return true}
   if(G.mode!=='tower'&&!G.boss&&!G.bossDone&&G.t>=G.bossT){const a=R(0,TAU),d=Math.hypot(W,H)/S/2,hp=4200*balK('bhp',G.stage)*SG().hp*G.mul.hp*(G.mode==='weekly'?2.6/1.7:G.heat?1:([.75,.95][G.stage]||1))*(G.mode!=='weekly'&&G.stage<=4?(G.stage>=3?1.3:1.15):1);
     const e={type:SG().bt,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,r:46,hp,max:hp,spd:42,dmg:Math.round(24*SG().dmg*balK('edmg',G.stage)),boss:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:5};if(G.stage===0)e.dmg=Math.round(e.dmg*.75);if(G.xmasRun){e.xev='xknight';e.xt0=G.t;e.at=3.5;e.irT=5;e.dmg=Math.round(e.dmg*.8)}
     e.ent=2.5;G.E.push(e);G.boss=e;spdReset();banner(`${SG().boss}出現了！`);playMusic('boss'+G.stage);sfx('bossin');bossRoar();
@@ -2840,7 +2842,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.63.0';
+const VERSION='0.63.1';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2854,6 +2856,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.63.1',d:'12/02',t:'聖誕老狗變中途魔王',items:[['調整','聖誕雪鎮 2:00 的「搗蛋聖誕老狗」改成真正的中途魔王：會進入決鬥場（小怪退散）、上方有魔王血條，除了禮物炸彈和玩具小兵，也會用魔王的大招；打倒後回到一般戰鬥，4:00 再迎戰哈士奇冰騎士']]},
  {v:'0.63.0',d:'12/02',t:'撿寶時間・難度提高',items:[['新增','打倒魔王後有 9 秒「撿寶時間」：剩下的小怪和攻擊全部消失、不會再受傷；魔王會噴出 1～2 件裝備（地上有光柱），走過去就能撿。最後 3 秒會自動吸過來，也可以按「結算」提前結束'],['調整','難度提高：從幽暗森林開始，所有地圖的怪物和魔王血量 +30%、傷害 +25%（青青草原不變），推薦戰力同步調高'],['修正','前期眼鏡、飾品的爆擊率會顯示 +0%（實際上也沒有效果），現在會保留小數，例如 +0.2%']]},
  {v:'0.62.2',d:'12/02',t:'聖誕時裝加成',items:[['修正','聖誕限定時裝原本的收藏加成是 0，現在跟一般 SSR 時裝一樣有加成（例如聖誕帽經驗 +6%、圍巾生命 +25、冰晶王冠傷害 +2.5%），已經換到的也會自動生效']]},
  {v:'0.62.1',d:'12/02',t:'等級壓制・擊殺音效',items:[['新增','等級壓制：Base Lv 比關卡推薦低 5 級以內不影響；再往下每低 1 級，你的傷害 -2%、受到的傷害 +2%（最多各 50%）。聖誕雪鎮、無限之塔、本週魔王都適用，出戰頁會顯示你會被壓制多少'],['調整','擊殺音效更清楚：小怪被打倒時會「啵」一聲（音高會變化），不會再被打擊聲蓋掉；菁英的聲音更重']]},
@@ -3693,8 +3696,8 @@ function hud(){try{const lb=$('lootb'),on=!!(G&&G.bossDone&&G.lootT0!==undefined
    c.textAlign='center';c.font='800 19px Fredoka, sans-serif';c.fillStyle='#fff';c.fillText(fmt(G.t),PX+PW-rw/2-4,PY+9);
    let yb=PY+PH+4;
    if(G.boss){const bw=Math.min(W-16,PW+50),bxx=8,bh=22,k=G.boss.wboss?Math.max(0,1-G.t/WB_T):Math.max(0,G.boss.hp/G.boss.max);rr(c,bxx,yb,bw,bh,11,'rgba(10,22,16,.7)');rr(c,bxx+3,yb+3,(bw-6)*k,bh-6,8,G.boss.enr?'#ff6b5a':'#b46bff');
-     c.font=f(900,12);c.textAlign='left';c.fillStyle='#fff';c.fillText(G.boss.wboss?`🐺 ${wbName(G.wbVar)}　總傷害 ${Math.round(G.wbDmg||0).toLocaleString()}`:(G.boss.enr?'💢 ':'👑 ')+(G.boss.guard?`第 ${G.floor} 層守衛・${SG().boss}`:SG().boss),bxx+12,yb+4);
-     if(G.boss.wboss){c.textAlign='right';c.fillStyle='#fff';c.fillText(`剩 ${fmt(Math.max(0,WB_T-G.t))}`,bxx+bw-12,yb+4)}else if(!G.boss.guard&&!G.coop){const left=G.bossT+BOSS_ESC*(G.duelOn?1.4:1)-G.t;c.textAlign='right';c.fillStyle=left<30&&Math.floor(G.t*3)%2?'#ffb0a8':'#fff';c.fillText(`${fmt(Math.max(0,left))} 後逃走`,bxx+bw-12,yb+4)}yb+=bh+4}
+     c.font=f(900,12);c.textAlign='left';c.fillStyle='#fff';c.fillText(G.boss.wboss?`🐺 ${wbName(G.wbVar)}　總傷害 ${Math.round(G.wbDmg||0).toLocaleString()}`:G.boss.mid?`🎅 中途魔王・${EN[G.boss.type]||''}`:(G.boss.enr?'💢 ':'👑 ')+(G.boss.guard?`第 ${G.floor} 層守衛・${SG().boss}`:SG().boss),bxx+12,yb+4);
+     if(G.boss.mid){}else if(G.boss.wboss){c.textAlign='right';c.fillStyle='#fff';c.fillText(`剩 ${fmt(Math.max(0,WB_T-G.t))}`,bxx+bw-12,yb+4)}else if(!G.boss.guard&&!G.coop){const left=G.bossT+BOSS_ESC*(G.duelOn?1.4:1)-G.t;c.textAlign='right';c.fillStyle=left<30&&Math.floor(G.t*3)%2?'#ffb0a8':'#fff';c.fillText(`${fmt(Math.max(0,left))} 後逃走`,bxx+bw-12,yb+4)}yb+=bh+4}
    else{let tip='';if(G.mode==='tower')tip=`守衛出現 ${Math.max(0,Math.ceil(40-G.ft))} 秒`;else if(G.bossDone&&G.lootT0!==undefined&&G.winT>0){tip=`撿寶時間 ${Math.ceil(G.winT)} 秒${G.lootMag?'・全部吸過來了':''}`}else if(!G.coop&&!G.bossDone){if(waveOn()){const w=waveInfo();tip=w.rest?`第 ${w.k}/${w.nW} 波結束・${Math.ceil(WAVE_LEN-w.tin)} 秒後${w.k>=w.nW?'魔王登場':'下一波'}`:`第 ${w.k}/${w.nW} 波・剩 ${Math.ceil(WAVE_LEN-WAVE_REST-w.tin)} 秒`}else tip=`魔王 ${fmt(Math.max(0,G.bossT-G.t))} 後出現`}
      if(tip){c.font=f(800,11);const tw=c.measureText(tip).width+22;const cxx=PX+Math.min(W-16,PW+50)/2;rr(c,cxx-tw/2,yb,tw,20,10,'rgba(10,22,16,.55)');c.textAlign='center';c.fillStyle='#fff3c0';c.fillText(tip,cxx,yb+4);yb+=24}}
    G.hudB=yb;G.hudY=yb}
