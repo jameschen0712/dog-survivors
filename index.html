@@ -1272,7 +1272,7 @@ for(const [d,slot,n,a,b,cost,kind] of XMAS_COS){const o={id:'xm_'+d,slot,d,a,b,k
 const XMB={xsanta:{n:'搗蛋聖誕老狗',t:75,hp:.8,bell:3,c:'#d8263a'},xknight:{n:'暴雪騎士',t:170,hp:1.1,bell:5,c:'#7fd6ff'}};
 function xmasSpawn(type){const p=G.p,a=R(0,TAU),d=Math.hypot(W,H)/S/2+20;const e=spawnEnemy(type,true,p.x+Math.cos(a)*d,p.y+Math.sin(a)*d);const X=XMB[type];
   e.aff=[];e.shield=0;e.xev=type;e.xt0=G.t;e.r=28;e.hp=e.max=Math.round(4200*balK('bhp',G.stage)*STAGES[G.stage].hp*G.mul.hp*X.hp);e.at=2.5;e.st=5;e.kbr=1;e.dmg=Math.round(e.dmg*(type==='xknight'?.4:.7));
-  banner(type==='xsanta'?'🎅 搗蛋聖誕老狗出現了！打倒牠拿聖誕鈴鐺':'❄️ 暴雪騎士出現了！小心冰霜衝鋒');sfx('bossin');G.shake=Math.max(G.shake,.3);return e}
+  try{if(!G.boss)playMusic('xboss')}catch(_){}banner(type==='xsanta'?'🎅 搗蛋聖誕老狗出現了！打倒牠拿聖誕鈴鐺':'❄️ 暴雪騎士出現了！小心冰霜衝鋒');sfx('bossin');G.shake=Math.max(G.shake,.3);return e}
 function xmasTick(){if(!G.xmasRun||G.trial||G.coop||G.bossArena)return;for(const k in XMB){const f='xs_'+k;if(!G[f]&&G.t>=XMB[k].t){G[f]=1;xmasSpawn(k)}}}
 function xmasAI(e,dt){const p=G.p,sd=STAGES[G.stage].dmg*(G.mul?G.mul.dmg:1);e.at-=dt;e.st-=dt;
   if(e.xev==='xsanta'){
@@ -1283,7 +1283,7 @@ function xmasAI(e,dt){const p=G.p,sd=STAGES[G.stage].dmg*(G.mul?G.mul.dmg:1);e.a
     if(e.wind>0){e.wind-=dt;if(e.wind<=0){const a=Math.atan2(p.y-e.y,p.x-e.x);e.dvx=Math.cos(a)*540;e.dvy=Math.sin(a)*540;e.dash=.6;sfx('boom')}return true}
     if(e.at<=0){e.at=4.6;e.wind=1.05;txt(e.x,e.y-e.r-20,'冰霜衝鋒！','#bfe6ff',true);const a=Math.atan2(p.y-e.y,p.x-e.x);for(let k=1;k<=6;k++)G.Z.push({k:'bz',x:e.x+Math.cos(a)*k*55,y:e.y+Math.sin(a)*k*55,R:22,life:1.05,max:1.05,dmg:0,c:'#7fd6ff'})}}
   return false}
-function xmasKill(e){const X=XMB[e.xev];if(!X)return;G['xd_'+e.xev]=Math.round(G.t-(e.xt0||G.t));const n=X.bell*(xmasDouble()?2:1);const v=Math.round(n);SV.xbell=(SV.xbell||0)+v;G.rw.xbell=(G.rw.xbell||0)+v;banner(`${X.n}被打倒了！🔔 聖誕鈴鐺 +${v}`);fx({k:'rays',x:e.x,y:e.y,R:160,c:X.c,life:.8,max:.8,a0:0});save()}
+function xmasKill(e){const X=XMB[e.xev];if(!X)return;G['xd_'+e.xev]=Math.round(G.t-(e.xt0||G.t));const n=X.bell*(xmasDouble()?2:1);const v=Math.round(n);SV.xbell=(SV.xbell||0)+v;G.rw.xbell=(G.rw.xbell||0)+v;banner(`${X.n}被打倒了！🔔 聖誕鈴鐺 +${v}`);try{if(!G.boss&&!G.E.some(o=>o.xev&&!o.dead&&o!==e))playMusic('xmas')}catch(_){}fx({k:'rays',x:e.x,y:e.y,R:160,c:X.c,life:.8,max:.8,a0:0});save()}
 function xmasStage(){let s=0;const mx=Math.min(STAGES.length-1,SV.cleared||0);for(let i=0;i<=mx;i++)if(STAGES[i].rec<=SV.blv+4)s=i;return s}
 function xmasStart(){if(!xmasOn())return;const st=xmasStage();newRun(st,null,{heat:0,xmas:1});setTimeout(()=>{if(G&&G.xmasRun&&state==='play'){banner('🎄 聖誕關卡！1:15 搗蛋聖誕老狗、2:50 暴雪騎士');G.banner.life=4}},2600)}
 function drawSnow(c){const t=G.t,n=QL.lvl>0||FXLOW?24:60;c.save();c.fillStyle='rgba(210,235,255,.10)';c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){const sp=18+(i*37%23),x=((i*97.3+Math.sin(t*.7+i)*30+t*8)%(W+20)+W+20)%(W+20)-10,y=((i*53.7+t*sp)%(H+20))-10,r=1+(i%3)*.7;c.globalAlpha=.5+.5*((i%5)/5);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}c.restore()}
@@ -2716,7 +2716,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.58.2';
+const VERSION='0.58.3';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2730,6 +2730,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.58.3',d:'12/01',t:'聖誕音樂',items:[['新增','聖誕關卡有自己的音樂：雪橇鈴鐺、鐘琴、長笛的〈Jingle Bells〉改編'],['新增','搗蛋聖誕老狗、暴雪騎士出現時換成緊張版的〈God Rest Ye Merry Gentlemen〉改編（銅管、定音鼓、合唱）；打倒後換回原本的聖誕音樂']]},
  {v:'0.58.2',d:'12/01',t:'聖誕關卡入口',items:[['新增','「出戰」頁的聖誕活動框多了「🎄 進入聖誕關卡」按鈕：雪地地圖、一直下雪，會依你的等級選適合的難度；1:15 出現搗蛋聖誕老狗、2:50 出現暴雪騎士'],['調整','活動魔王只出現在聖誕關卡，一般關卡不會再出現']]},
  {v:'0.58.1',d:'12/01',t:'聖誕活動調整',items:[['調整','兩隻活動魔王變耐打（原本幾秒就倒），打起來更像魔王；暴雪騎士改成 3:00 出現'],['調整','暴雪騎士衝鋒前，地上會先出現一排藍色預警圈，碰撞和冰晶傷害降低'],['調整','限定時裝的鈴鐺價格降低，全部換齊大約 30 局']]},
  {v:'0.58.0',d:'12/01',t:'🎄 聖誕節限定活動',items:[['活動','12/1～1/5 聖誕節活動！一般關卡打到 1:30 會出現「🎅 搗蛋聖誕老狗」（丟禮物炸彈、派發玩具小兵），3:10 會出現「❄️ 暴雪騎士」（冰霜衝鋒、冰晶爆散）'],['活動','打倒牠們拿 🔔 聖誕鈴鐺，難度越高拿越多，12/24、12/25 鈴鐺加倍'],['活動','在「出戰」頁用鈴鐺換限定時裝：聖誕帽、馴鹿角、條紋圍巾、金鈴鐺、禮物袋、雪花披風、飄雪特效（扭蛋抽不到）']]},
@@ -3831,7 +3832,7 @@ function voice(f,t,d,kind,v){const c=AU.ctx,g=c.createGain(),lp=c.createBiquadFi
 function drum(kind,t,v){const c=AU.ctx;
   if(kind==='k'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.22);o.connect(g);g.connect(AU.mg);o.start(t);o.stop(t+.25)}
   else{const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type=kind==='h'?'highpass':'bandpass';f.frequency.value=kind==='h'?8000:1700;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+(kind==='h'?.04:.14));s.connect(f);f.connect(g);g.connect(kind==='h'?AU.mg:AU.bus);s.start(t,Math.random()*.5);s.stop(t+.2)}}
-const MLEN={"boss0":57.6,"boss1":54.0,"boss2":56.8421,"boss3":60.0,"boss5":56.1039,"boss6":52.0482,"boss":58.3784,"s1":65.4545,"s2":57.6,"s3":65.4545,"s4":65.4545,"s5":67.5,"s6":58.3784,"town":86.4,"s0":61.7143,"boss4":55.3846};
+const MLEN={"xmas":55.6522,"xboss":28.4211,"boss0":57.6,"boss1":54.0,"boss2":56.8421,"boss3":60.0,"boss5":56.1039,"boss6":52.0482,"boss":58.3784,"s1":65.4545,"s2":57.6,"s3":65.4545,"s4":65.4545,"s5":67.5,"s6":58.3784,"town":86.4,"s0":61.7143,"boss4":55.3846};
 /* 真實樂器錄好的音檔（audio/*.mp3）：用到才下載，無縫循環；下載失敗才退回即時合成 */
 AU.buf={};AU.ld={};
 function musLoad(name){if(!AU.ctx||!MLEN[name])return Promise.resolve(null);if(AU.buf[name])return Promise.resolve(AU.buf[name]);if(AU.ld[name])return AU.ld[name];
@@ -3839,7 +3840,7 @@ function musLoad(name){if(!AU.ctx||!MLEN[name])return Promise.resolve(null);if(A
 function musPrefetch(name){AU.pre=name;musLoad(name)}
 function musStopSrc(){const o=AU.src;if(!o)return;AU.src=null;try{const c=AU.ctx,t=c.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(.0001,t+.7);o.s.stop(t+.75)}catch(e){}}
 function musStartBuf(name,buf){musStopSrc();const c=AU.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=buf;s.loop=true;s.loopStart=0;s.loopEnd=Math.min(buf.duration,MLEN[name]||buf.duration);g.gain.setValueAtTime(.0001,c.currentTime);g.gain.linearRampToValueAtTime(.62,c.currentTime+.5);s.connect(g);g.connect(AU.mg);s.start(c.currentTime+.02);AU.src={s,g,name}}
-function playMusic(name,force){AU.want=name;if(!AU.ctx)return;if(AU.cur===name&&!force)return;AU.cur=name;
+function playMusic(name,force){if(typeof G!=='undefined'&&G&&G.xmasRun&&name&&/^s\d/.test(name))name=(G.E||[]).some(e=>e.xev&&!e.dead)?'xboss':'xmas';AU.want=name;if(!AU.ctx)return;if(AU.cur===name&&!force)return;AU.cur=name;
   if(AU.el){AU.el.pause();AU.el=null}AU.T=null;musStopSrc();
   if(name&&name[0]==='s'){const b='boss'+name.slice(1);if(MLEN[b])setTimeout(()=>musPrefetch(b),4000)}
   const go=buf=>{if(AU.cur!==name)return;if(buf){AU.T=null;if(!AU.src||AU.src.name!==name)musStartBuf(name,buf)}else if(!AU.T)synthMusic(name)};
