@@ -1296,7 +1296,7 @@ for(const [d,slot,n,a,b,cost,kind,req,sty] of XMAS_COS){const bk=XCOS_BON[d]||'e
 const XMB={xsanta:{n:'搗蛋聖誕老狗',t:120,mid:1,hp:.4,bell:3,c:'#d8263a'},xknight:{n:'哈士奇冰騎士',t:Infinity,hp:1.1,bell:5,c:'#7fd6ff'}};
 function xmasSpawn(type){const p=G.p,a=R(0,TAU),d=Math.hypot(W,H)/S/2+20;const e=spawnEnemy(type,true,p.x+Math.cos(a)*d,p.y+Math.sin(a)*d);const X=XMB[type];
   e.aff=[];e.shield=0;e.xev=type;e.xt0=G.t;e.r=28;e.hp=e.max=Math.round(4200*balK('bhp',G.stage)*SG().hp*G.mul.hp*X.hp);e.at=2.5;e.st=5;e.kbr=1;e.dmg=Math.round(e.dmg*(type==='xknight'?.4:.7));
-  if(X.mid&&!G.boss){e.boss=true;e.mid=1;e.ent=1.6;e.r=34;G.boss=e;G.bossHit=0;duelStart(e);bossRoar()}
+  if(X.mid&&!G.boss){e.boss=true;e.mid=1;e.ent=1.6;e.r=34;e.hp=e.max=Math.round(4200*balK('bhp',G.stage)*SG().hp*G.mul.hp*([.75,.95][G.stage]||1)*(G.stage<=4?(G.stage>=3?1.3:1.15):1));e.dmg=Math.round(24*SG().dmg*balK('edmg',G.stage)*(G.stage===0?.75:1));G.boss=e;G.bossHit=0;duelStart(e);bossRoar()}
   spdReset();try{playMusic('xboss')}catch(_){}banner(type==='xsanta'?'🎅 中途魔王・搗蛋聖誕老狗出現了！打倒牠拿聖誕鈴鐺':'❄️ 哈士奇冰騎士出現了！小心冰霜衝鋒');sfx('bossin');G.shake=Math.max(G.shake,.3);return e}
 function xmasTick(){if(!G.xmasRun||G.trial||G.coop||G.bossArena)return;for(const k in XMB){const f='xs_'+k;if(!G[f]&&G.t>=XMB[k].t){G[f]=1;xmasSpawn(k)}}}
 function xmasAI(e,dt){const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);e.at-=dt;e.st-=dt;
@@ -2842,7 +2842,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.63.1';
+const VERSION='0.63.2';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2856,6 +2856,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.63.2',d:'12/02',t:'聖誕老狗加強',items:[['調整','中途魔王「搗蛋聖誕老狗」的血量和撞擊傷害改成跟該地圖的最終魔王一樣強']]},
  {v:'0.63.1',d:'12/02',t:'聖誕老狗變中途魔王',items:[['調整','聖誕雪鎮 2:00 的「搗蛋聖誕老狗」改成真正的中途魔王：會進入決鬥場（小怪退散）、上方有魔王血條，除了禮物炸彈和玩具小兵，也會用魔王的大招；打倒後回到一般戰鬥，4:00 再迎戰哈士奇冰騎士']]},
  {v:'0.63.0',d:'12/02',t:'撿寶時間・難度提高',items:[['新增','打倒魔王後有 9 秒「撿寶時間」：剩下的小怪和攻擊全部消失、不會再受傷；魔王會噴出 1～2 件裝備（地上有光柱），走過去就能撿。最後 3 秒會自動吸過來，也可以按「結算」提前結束'],['調整','難度提高：從幽暗森林開始，所有地圖的怪物和魔王血量 +30%、傷害 +25%（青青草原不變），推薦戰力同步調高'],['修正','前期眼鏡、飾品的爆擊率會顯示 +0%（實際上也沒有效果），現在會保留小數，例如 +0.2%']]},
  {v:'0.62.2',d:'12/02',t:'聖誕時裝加成',items:[['修正','聖誕限定時裝原本的收藏加成是 0，現在跟一般 SSR 時裝一樣有加成（例如聖誕帽經驗 +6%、圍巾生命 +25、冰晶王冠傷害 +2.5%），已經換到的也會自動生效']]},
