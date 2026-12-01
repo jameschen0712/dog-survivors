@@ -1267,11 +1267,11 @@ const CSET_BONUS=1;
 /* ---------- 聖誕節限定活動（12/1～1/5）：兩隻原創活動魔王、鈴鐺兌換限定時裝 ---------- */
 const xmasOn=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return m===11||(m===0&&day<=5)};
 const xmasDouble=()=>{const d=new Date();return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)};
-const XMAS_COS=[['santa','head','聖誕帽・閃耀版','#d8263a','#ffffff',30],['reindeer','head','馴鹿角・紅鼻子','#8a5a3a','#e0303a',30],['scarf','neck','聖誕條紋圍巾','#d8263a','#2e8a4a',20],['bell','neck','聖誕金鈴鐺','#ffd23a','#d8263a',20],['sack','back','禮物袋','#d8263a','#ffd23a',40],['cape','back','雪花披風','#f4fbff','#7fc8ff',40],['aura','aura','飄雪','#ffffff','#bfe6ff',60,'snow']];
+const XMAS_COS=[['santa','head','聖誕帽・閃耀版','#d8263a','#ffffff',20],['reindeer','head','馴鹿角・紅鼻子','#8a5a3a','#e0303a',20],['scarf','neck','聖誕條紋圍巾','#d8263a','#2e8a4a',15],['bell','neck','聖誕金鈴鐺','#ffd23a','#d8263a',15],['sack','back','禮物袋','#d8263a','#ffd23a',30],['cape','back','雪花披風','#f4fbff','#7fc8ff',30],['aura','aura','飄雪','#ffffff','#bfe6ff',45,'snow']];
 for(const [d,slot,n,a,b,cost,kind] of XMAS_COS){const o={id:'xm_'+d,slot,d,a,b,kind:kind||null,rar:3,n,lim:1,cost,bon:['exp',0]};COS.push(o);CSM[o.id]=o}
-const XMB={xsanta:{n:'搗蛋聖誕老狗',t:90,hp:.35,bell:3,c:'#d8263a'},xknight:{n:'暴雪騎士',t:190,hp:.5,bell:5,c:'#7fd6ff'}};
+const XMB={xsanta:{n:'搗蛋聖誕老狗',t:90,hp:.8,bell:3,c:'#d8263a'},xknight:{n:'暴雪騎士',t:180,hp:1.1,bell:5,c:'#7fd6ff'}};
 function xmasSpawn(type){const p=G.p,a=R(0,TAU),d=Math.hypot(W,H)/S/2+20;const e=spawnEnemy(type,true,p.x+Math.cos(a)*d,p.y+Math.sin(a)*d);const X=XMB[type];
-  e.aff=[];e.shield=0;e.xev=type;e.r=28;e.hp=e.max=Math.round(4200*balK('bhp',G.stage)*STAGES[G.stage].hp*G.mul.hp*X.hp);e.at=2.5;e.st=5;e.kbr=1;
+  e.aff=[];e.shield=0;e.xev=type;e.xt0=G.t;e.r=28;e.hp=e.max=Math.round(4200*balK('bhp',G.stage)*STAGES[G.stage].hp*G.mul.hp*X.hp);e.at=2.5;e.st=5;e.kbr=1;e.dmg=Math.round(e.dmg*(type==='xknight'?.4:.7));
   banner(type==='xsanta'?'🎅 搗蛋聖誕老狗出現了！打倒牠拿聖誕鈴鐺':'❄️ 暴雪騎士出現了！小心冰霜衝鋒');sfx('bossin');G.shake=Math.max(G.shake,.3);return e}
 function xmasTick(){if(!xmasOn()||G.mode!=='stage'||G.trial||G.coop||G.bossArena)return;for(const k in XMB){const f='xs_'+k;if(!G[f]&&G.t>=XMB[k].t){G[f]=1;xmasSpawn(k)}}}
 function xmasAI(e,dt){const p=G.p,sd=STAGES[G.stage].dmg*(G.mul?G.mul.dmg:1);e.at-=dt;e.st-=dt;
@@ -1279,12 +1279,12 @@ function xmasAI(e,dt){const p=G.p,sd=STAGES[G.stage].dmg*(G.mul?G.mul.dmg:1);e.a
     if(e.at<=0){e.at=3;for(let i=0;i<3;i++)G.Z.push({k:'bz',x:p.x+R(-110,110),y:p.y+R(-110,110),R:48,life:1.1,max:1.1,dmg:Math.round(14*sd),c:'#ff4a5a'});txt(e.x,e.y-e.r-20,'禮物炸彈！','#ffb0b0',true)}
     if(e.st<=0){e.st=8;for(let i=0;i<5;i++){const a=i*TAU/5;spawnEnemy('toybox'in ET?'toybox':'sprout',false,e.x+Math.cos(a)*50,e.y+Math.sin(a)*50)}txt(e.x,e.y-e.r-34,'派發玩具小兵！','#ffd35a',true)}}
   else{
-    if(e.dash>0){e.dash-=dt;e.x+=e.dvx*dt;e.y+=e.dvy*dt;if(e.dash<=0){const n=14;for(let i=0;i<n;i++){const a=i*TAU/n;G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*185,vy:Math.sin(a)*185,r:7,dmg:Math.round(11*sd),life:3,ice:1})}}return true}
+    if(e.dash>0){e.dash-=dt;e.x+=e.dvx*dt;e.y+=e.dvy*dt;if(e.dash<=0){const n=14;for(let i=0;i<n;i++){const a=i*TAU/n;G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*185,vy:Math.sin(a)*185,r:7,dmg:Math.round(8*sd),life:3,ice:1})}}return true}
     if(e.wind>0){e.wind-=dt;if(e.wind<=0){const a=Math.atan2(p.y-e.y,p.x-e.x);e.dvx=Math.cos(a)*540;e.dvy=Math.sin(a)*540;e.dash=.6;sfx('boom')}return true}
-    if(e.at<=0){e.at=4.2;e.wind=.75;txt(e.x,e.y-e.r-20,'冰霜衝鋒！','#bfe6ff',true)}}
+    if(e.at<=0){e.at=4.6;e.wind=1.05;txt(e.x,e.y-e.r-20,'冰霜衝鋒！','#bfe6ff',true);const a=Math.atan2(p.y-e.y,p.x-e.x);for(let k=1;k<=6;k++)G.Z.push({k:'bz',x:e.x+Math.cos(a)*k*55,y:e.y+Math.sin(a)*k*55,R:22,life:1.05,max:1.05,dmg:0,c:'#7fd6ff'})}}
   return false}
-function xmasKill(e){const X=XMB[e.xev];if(!X)return;const n=X.bell*(xmasDouble()?2:1)*(1+Math.min(2,(G.heat||0)*.2));const v=Math.round(n);SV.xbell=(SV.xbell||0)+v;G.rw.xbell=(G.rw.xbell||0)+v;banner(`${X.n}被打倒了！🔔 聖誕鈴鐺 +${v}`);fx({k:'rays',x:e.x,y:e.y,R:160,c:X.c,life:.8,max:.8,a0:0});save()}
-function xmasBox(){if(!xmasOn())return '';const own=SV.cown||[];return `<div class="box xmas"><div><b>🎄 聖誕節限定活動</b>　<span class="note">到 1/5 為止・🔔 鈴鐺 <b>${SV.xbell||0}</b>${xmasDouble()?'・今天鈴鐺 ×2！':''}</span></div><p class="note" style="margin:4px 0 6px">一般關卡打到 <b>1:30</b> 會出現「🎅 搗蛋聖誕老狗」、<b>3:10</b> 會出現「❄️ 暴雪騎士」，打倒牠們拿聖誕鈴鐺（難度越高拿越多，12/24、12/25 加倍），可以換限定聖誕時裝。</p><div class="xmgrid">${XMAS_COS.map(([d,slot,n,a,b,cost])=>{const id='xm_'+d,has=own.includes(id);return `<button class="btn sm ${has?'ghost':''}" data-xbuy="${id}" ${has||(SV.xbell||0)<cost?'disabled':''}>${has?'✔ ':''}${n}${has?'':`・🔔${cost}`}</button>`}).join('')}</div></div>`}
+function xmasKill(e){const X=XMB[e.xev];if(!X)return;G['xd_'+e.xev]=Math.round(G.t-(e.xt0||G.t));const n=X.bell*(xmasDouble()?2:1)*(1+Math.min(2,(G.heat||0)*.2));const v=Math.round(n);SV.xbell=(SV.xbell||0)+v;G.rw.xbell=(G.rw.xbell||0)+v;banner(`${X.n}被打倒了！🔔 聖誕鈴鐺 +${v}`);fx({k:'rays',x:e.x,y:e.y,R:160,c:X.c,life:.8,max:.8,a0:0});save()}
+function xmasBox(){if(!xmasOn())return '';const own=SV.cown||[];return `<div class="box xmas"><div><b>🎄 聖誕節限定活動</b>　<span class="note">到 1/5 為止・🔔 鈴鐺 <b>${SV.xbell||0}</b>${xmasDouble()?'・今天鈴鐺 ×2！':''}</span></div><p class="note" style="margin:4px 0 6px">一般關卡打到 <b>1:30</b> 會出現「🎅 搗蛋聖誕老狗」、<b>3:00</b> 會出現「❄️ 暴雪騎士」，打倒牠們拿聖誕鈴鐺（難度越高拿越多，12/24、12/25 加倍），可以換限定聖誕時裝。</p><div class="xmgrid">${XMAS_COS.map(([d,slot,n,a,b,cost])=>{const id='xm_'+d,has=own.includes(id);return `<button class="btn sm ${has?'ghost':''}" data-xbuy="${id}" ${has||(SV.xbell||0)<cost?'disabled':''}>${has?'✔ ':''}${n}${has?'':`・🔔${cost}`}</button>`}).join('')}</div></div>`}
 function xmasBuy(id){const o=CSM[id];if(!o||!o.lim)return;SV.cown=SV.cown||[];if(SV.cown.includes(id)||(SV.xbell||0)<o.cost)return;SV.xbell-=o.cost;SV.cown.push(id);save();sfx('job');say(`換到「${o.n}」了！到「收藏」→「時裝」穿上它`)}
 
 function cosBonus(id){const o=CSM[id];return [o.bon[0],Math.round(o.bon[1]*starMul((SV.cstar||{})[id])*10)/10]}
@@ -1977,7 +1977,7 @@ function updEnemies(dt){const p=G.p;
     if(e.cv){e.cl-=dt;e.x+=(e.cv[0]*(e.slow>0?.5:1)+e.kx)*dt;e.y+=(e.cv[1]*(e.slow>0?.5:1)+e.ky)*dt;if(e.cl<=0){e.cv=null}}else{e.x+=(dx/d*sp*rm+e.kx)*dt;e.y+=(dy/d*sp*rm+e.ky)*dt}e.kx*=dec;e.ky*=dec;
     if(Math.abs(dx)>2)e.face=dx<0?-1:1;
     if(tp!==p&&d<e.r+tp.r-2&&!(e.ent>0))coopContact(e,tp,dt);
-    else if(d<e.r+p.r-2&&!(e.ent>0)&&!e.under){if(!(p.inv>0))G.lastHit=e.boss?(e.guard?'守衛':STAGES[G.stage].boss)+'的撞擊':(e.elite?'菁英':'')+(EN[e.type]||'怪物');damageP(e.dmg)}
+    else if(d<e.r+p.r-2&&!(e.ent>0)&&!e.under){if(!(p.inv>0))G.lastHit=e.boss?(e.guard?'守衛':STAGES[G.stage].boss)+'的撞擊':(e.elite&&!e.xev?'菁英':'')+(EN[e.type]||'怪物');damageP(e.dmg)}
     if(!e.boss&&!G.crys&&d>far*1.7){const a=Math.atan2(tp.fy||1,tp.fx||0)+R(-1,1);e.x=tp.x+Math.cos(a)*far;e.y=tp.y+Math.sin(a)*far}
     if(e.xev&&!(e.stun>0))xmasAI(e,dt);if(e.boss&&!(e.stun>0)){if(G.coop){const sv=G.p;let ap=tp;if(tp.crys){let bd=1e18;ap=sv;for(const q of coopPlayers()){const d2=(q.x-e.x)**2+(q.y-e.y)**2;if(d2<bd){bd=d2;ap=q}}}G.p=ap;try{bossAI(e,dt)}finally{G.p=sv}}else bossAI(e,dt)}
   }
@@ -2713,7 +2713,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.58.0';
+const VERSION='0.58.1';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2727,6 +2727,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.58.1',d:'12/01',t:'聖誕活動調整',items:[['調整','兩隻活動魔王變耐打（原本幾秒就倒），打起來更像魔王；暴雪騎士改成 3:00 出現'],['調整','暴雪騎士衝鋒前，地上會先出現一排藍色預警圈，碰撞和冰晶傷害降低'],['調整','限定時裝的鈴鐺價格降低，全部換齊大約 30 局']]},
  {v:'0.58.0',d:'12/01',t:'🎄 聖誕節限定活動',items:[['活動','12/1～1/5 聖誕節活動！一般關卡打到 1:30 會出現「🎅 搗蛋聖誕老狗」（丟禮物炸彈、派發玩具小兵），3:10 會出現「❄️ 暴雪騎士」（冰霜衝鋒、冰晶爆散）'],['活動','打倒牠們拿 🔔 聖誕鈴鐺，難度越高拿越多，12/24、12/25 鈴鐺加倍'],['活動','在「出戰」頁用鈴鐺換限定時裝：聖誕帽、馴鹿角、條紋圍巾、金鈴鐺、禮物袋、雪花披風、飄雪特效（扭蛋抽不到）']]},
  {v:'0.57.0',d:'12/01',t:'主城按鈕整理',items:[['新增','主城下方多了「收藏」：卡片、毛色、時裝、寵物、商店都在同一個視窗切換，不用再走去找各個 NPC'],['調整','「回家」移到「前往」清單的第一個']]},
  {v:'0.56.1',d:'12/01',t:'流派併進技能樹',items:[['調整','流派不再是另外的彈出視窗：技能樹最後一頁「🌿 流派」裡可以直接選主流派、屬性、奧義，也看得到共鳴和熟練度'],['調整','每個職業系的攻擊、生命、爆擊被動有自己的名字（例如護衛犬系「劍術修練」、巫犬系「魔力修練」）'],['調整','出戰頁的「流派配置」按鈕會直接打開技能樹的流派頁']]},
