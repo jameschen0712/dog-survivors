@@ -546,3 +546,10 @@
 ## 待使用者處理（每次回覆都要提醒，直到使用者說做完）
 - [ ] Supabase SQL Editor 執行 `supabase/security_v2.sql`（世界魔王伺服器驗證、排行榜守門）
 - [ ] Cloudflare 後台開 Bot Fight Mode（可順便設流量限制）
+
+## V0.65.0 (12/02) 冷卻與卡片平衡
+- 技能等級冷卻 -6%→-3%/級；JP 專注 -2%/級；perk haste -5%；沙漏 -10%；專注祝福 -8%；巔峰 cd 上限 15%
+- 冷卻卡 c_wisp 3 / c_gearbot 4 / c_b3 6 / c_b6 6
+- 插槽：武器 ≤2（rar≥5 ≤3），其他 ≤1；fitSlots 於 fixNames 遷移（跳過 SV.chars[SV.slot]），多餘卡片退回卡冊
+- 精煉：武器 REF_STEP、其他 REF_STEP/2
+- 各關卡小怪血量對照表已量測（Lv/職業對應 bot，t=60/200 秒）
