@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>(function(){var ON=0,ME='zh-TW',M={'zh-TW':'index.html','zh-CN':'zh-cn.html',en:'en.html',ja:'ja.html',ko:'ko.html',es:'es.html',fr:'fr.html',de:'de.html',it:'it.html',pt:'pt.html',ru:'ru.html'};try{if(!ON||/[?&]nolang/.test(location.search))return;var s=localStorage.getItem('wwLang');if(!s&&ME==='zh-TW'&&localStorage.getItem('dog-save-v1')){s='zh-TW';localStorage.setItem('wwLang',s)}if(!s&&ME==='zh-TW'){var L=String((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();s=/^zh-(tw|hk|mo)|hant/.test(L)?'zh-TW':/^zh/.test(L)?'zh-CN':M[L.slice(0,2)]?L.slice(0,2):'en'}if(s&&s!==ME&&M[s]){var f=location.pathname.replace(/[^/]*$/,'')+M[s];location.replace(f+location.search+location.hash)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -750,6 +751,8 @@ const questReady=()=>{const q=questsNow();return [...q.day.list,...q.week.list].
 const achReady=()=>ACH.filter(a=>!(SV.ach||{})[a[0]]&&a[2]());
 
 /* ---------- save ---------- */
+const LANG_ON=false,LANG='zh-TW',SP=/^(zh|ja)/.test(LANG)?'':' ';
+const LANG_LIST=[['zh-TW','繁體中文','index.html'],['zh-CN','简体中文','zh-cn.html'],['en','English','en.html'],['ja','日本語','ja.html'],['ko','한국어','ko.html'],['es','Español','es.html'],['fr','Français','fr.html'],['de','Deutsch','de.html'],['it','Italiano','it.html'],['pt','Português (BR)','pt.html'],['ru','Русский','ru.html']];
 const SAVE_KEY='dog-save-v1';
 function defSave(){return{v:1,cown:[],wear:{},cstar:{},cpity:0,petMode:'auto',autoSell:true,pets:{},pet:null,ach:{},st:{},cardSeen:{},tut:{},seen:0,star:{},cards:{},autoEq:true,breed:null,skin:{},owned:[],bones:10,pieces:0,pity:0,job:'novice',blv:1,bxp:0,jlv:1,jxp:0,tpe:0,tal:{},zeny:0,inv:[],eq:{weapon:null,armor:null,acc:null},stage:0,best:{},runs:0,nid:1}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1){const o=Object.assign(defSave(),s);if(o.breed&&!B[o.breed])o.breed='shiba';for(const it of [...o.inv,...Object.values(o.eq)])if(it)fixItem(it);o.owned=o.owned.filter(id=>SKM[id]);for(const k in o.skin)if(!SKM[o.skin[k]])delete o.skin[k];return o}}catch(e){}return defSave()}
@@ -776,6 +779,8 @@ function loadChar(i){const c=Object.assign(newCharData(),SV.chars[i]);for(const 
 const STOR=300;
 function save(){SV.seen=Date.now();try{syncChar()}catch(e){}try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}if(window.DogCloud)DogCloud.queue(SV)}
 const CLOUD=()=>window.DogCloud&&DogCloud.enabled;
+function itemNameOf(it){if(!it||!it.slot)return null;if(it.uq)return (UNIQ[it.uq-1]||{}).n||null;if(it.set!==undefined)return SETS[it.set]&&SETPC[it.slot]?SETS[it.set].n+SP+SETPC[it.slot]:null;const st=it.stage||0,b=it.slot==='weapon'?WNAME[itemWt(it)]:it.slot==='armor'?ANAME[it.ic]:it.slot==='acc'?CNAME[it.ic]:(XNAME[it.slot]||[])[it.ic];return b&&MAT[st]!==undefined?MAT[st]+SP+b:null}
+function fixNames(){const one=it=>{if(!it)return;if(it.slot==='weapon'&&!it.wt)it.wt=itemWt(it);const n=itemNameOf(it);if(n)it.n=n};for(const it of SV.inv||[])one(it);for(const k in SV.eq||{})one(SV.eq[k]);for(const c of SV.chars||[]){for(const it of c.inv||[])one(it);for(const k in c.eq||{})one(c.eq[k])}}
 function fixItem(it){if(it.slots===undefined)it.slots=Math.min(3,[0,1,1,2,2][it.rar]||0);if(!it.cards)it.cards=[];return it}
 const cleanName=x=>String(x||'').replace(/[\u0000-\u001f\u007f<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,10);
 const dogName=()=>cleanName(SV.name)||SKM[curSkin()].n;
@@ -841,7 +846,7 @@ function shopInfo(s){const pct=v=>(v*100<1?(v*100).toFixed(1):Math.round(v*100))
 function rollRar(stage,minR){const w=[60,26,10,3.4,.6].map((v,i)=>v*(1+stage*.35*i));let r=0;const s=w.reduce((a,b)=>a+b);let x=Math.random()*s;for(let i=0;i<5;i++){x-=w[i];if(x<=0){r=i;break}}return Math.max(r,minR||0)}
 function genItem(stage,minR,o){o=o||{};
   const myLn=JM[SV.job].line,wls=Object.keys(WLINE),wt=o.wt||(FREEW.includes(myLn)?(Math.random()<.5?'nov':wls[Math.floor(Math.random()*wls.length)]):(Math.random()<((typeof G!=='undefined'&&G&&state!=='hub')?.9:.75)?myLn:wls[Math.floor(Math.random()*wls.length)]));
-  const rb=(typeof G!=='undefined'&&G&&G.heat&&state!=='hub')?Math.min(4,G.heat*.6):0;
+  const rb=(typeof G!=='undefined'&&G&&state!=='hub')?(G.heat?Math.min(4,G.heat*.6):G.xmasRun?.25*(G.xtier||0):0):0;
   const slot=o.slot||ITW[Math.floor(Math.random()*ITW.length)],rar=rollRar(stage+rb,minR),RR=RAR[rar];
   const mk=MAINK[slot],main=mk==='atk'?Math.round((10+stage*12)*RR.m):mk==='hp'?Math.round((25+stage*40)*RR.m):Math.round((2+stage*1.5)*RR.m);
   const keys2=Object.keys(AFF).sort(()=>Math.random()-.5).slice(0,RR.a);
@@ -849,9 +854,9 @@ function genItem(stage,minR,o){o=o||{};
   const base=slot==='weapon'?WNAME[wt]:slot==='armor'?ANAME[Math.floor(Math.random()*4)]:slot==='acc'?CNAME[Math.floor(Math.random()*4)]:XNAME[slot][Math.floor(Math.random()*4)];
   const ic=slot==='armor'?ANAME.indexOf(base):slot==='acc'?CNAME.indexOf(base):XNAME[slot]?XNAME[slot].indexOf(base):0;
   const slots=rar===0?(Math.random()<.3?1:0):rar===1?1:rar===2?(Math.random()<.5?2:1):2+(Math.random()<.35?1:0);
-  const it={id:SV.nid++,slot,rar,stage,main,aff,ref:0,n:`${MAT[stage]}${base}`,wt,ic,slots,cards:[]};
+  const it={id:SV.nid++,slot,rar,stage,main,aff,ref:0,n:`${MAT[stage]}${SP}${base}`,wt,ic,slots,cards:[]};
   if(rar>=4){const ln=WLINE[wt]?wt:myLn,ids=[...new Set(Object.values(JM).filter(j=>j.line===ln).flatMap(j=>(j.sk||[]).filter(Boolean).map(x=>x.id)))];if(ids.length)it.skb=[ids[Math.floor(Math.random()*ids.length)],Math.round(R(10,20))]}
-  if(!o.noSet&&typeof G!=='undefined'&&G&&state!=='hub'&&!G.coop&&G.mode!=='tower'&&rar>=2&&SETS[stage]&&Math.random()<.06){it.set=stage;it.n=SETS[stage].n+SETPC[slot]}
+  if(!o.noSet&&typeof G!=='undefined'&&G&&state!=='hub'&&!G.coop&&G.mode!=='tower'&&rar>=2&&SETS[stage]&&Math.random()<.06){it.set=stage;it.n=SETS[stage].n+SP+SETPC[slot]}
   return it;
 }
 const BAG=120;
@@ -1269,8 +1274,8 @@ const CSET_BONUS=1;
 /* ---------- 聖誕節限定活動（12/1～1/5）：兩隻原創活動魔王、鈴鐺兌換限定時裝 ---------- */
 const xmasOn=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return m===11||(m===0&&day<=5)};
 const xmasDouble=()=>{const d=new Date();return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)};
-const XMAS_COS=[['santa','head','聖誕帽・閃耀版','#d8263a','#ffffff',20],['reindeer','head','馴鹿角・紅鼻子','#8a5a3a','#e0303a',20],['scarf','neck','聖誕條紋圍巾','#d8263a','#2e8a4a',15],['bell','neck','聖誕金鈴鐺','#ffd23a','#d8263a',15],['sack','back','禮物袋','#d8263a','#ffd23a',30],['cape','back','雪花披風','#f4fbff','#7fc8ff',30],['aura','aura','飄雪','#ffffff','#bfe6ff',45,'snow']];
-for(const [d,slot,n,a,b,cost,kind] of XMAS_COS){const o={id:'xm_'+d,slot,d,a,b,kind:kind||null,rar:3,n,lim:1,cost,bon:['exp',0]};COS.push(o);CSM[o.id]=o}
+const XMAS_COS=[['santa','head','聖誕帽・閃耀版','#d8263a','#ffffff',20],['reindeer','head','馴鹿角・紅鼻子','#8a5a3a','#e0303a',20],['scarf','neck','聖誕條紋圍巾','#d8263a','#2e8a4a',15],['bell','neck','聖誕金鈴鐺','#ffd23a','#d8263a',15],['sack','back','禮物袋','#d8263a','#ffd23a',30],['cape','back','雪花披風','#f4fbff','#7fc8ff',30],['aura','aura','飄雪','#ffffff','#bfe6ff',45,'snow'],['icecrown','head','冰晶王冠','#bfe6ff','#ffffff',40,null,4,'crown'],['aurora','aura','極光','#7fffd4','#c9a2ff',60,'snow',6,'aura']];
+for(const [d,slot,n,a,b,cost,kind,req,sty] of XMAS_COS){const o={id:'xm_'+d,slot,d:sty||d,a,b,kind:kind||null,rar:3,n,lim:1,cost,req:req||0,bon:['exp',0]};COS.push(o);CSM[o.id]=o}
 const XMB={xsanta:{n:'搗蛋聖誕老狗',t:120,hp:.8,bell:3,c:'#d8263a'},xknight:{n:'哈士奇冰騎士',t:Infinity,hp:1.1,bell:5,c:'#7fd6ff'}};
 function xmasSpawn(type){const p=G.p,a=R(0,TAU),d=Math.hypot(W,H)/S/2+20;const e=spawnEnemy(type,true,p.x+Math.cos(a)*d,p.y+Math.sin(a)*d);const X=XMB[type];
   e.aff=[];e.shield=0;e.xev=type;e.xt0=G.t;e.r=28;e.hp=e.max=Math.round(4200*balK('bhp',G.stage)*SG().hp*G.mul.hp*X.hp);e.at=2.5;e.st=5;e.kbr=1;e.dmg=Math.round(e.dmg*(type==='xknight'?.4:.7));
@@ -1285,12 +1290,13 @@ function xmasAI(e,dt){const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);e.at-=dt;e.st-
     if(e.wind>0){e.wind-=dt;if(e.wind<=0){const a=Math.atan2(p.y-e.y,p.x-e.x);e.dvx=Math.cos(a)*540;e.dvy=Math.sin(a)*540;e.dash=.6;sfx('boom')}return true}
     if(e.at<=0){e.at=4.6;e.wind=1.05;txt(e.x,e.y-e.r-20,'冰霜衝鋒！','#bfe6ff',true);const a=Math.atan2(p.y-e.y,p.x-e.x);for(let k=1;k<=6;k++)G.Z.push({k:'bz',x:e.x+Math.cos(a)*k*55,y:e.y+Math.sin(a)*k*55,R:22,life:1.05,max:1.05,dmg:0,c:'#7fd6ff'})}}
   return false}
-function xmasKill(e){const X=XMB[e.xev];if(!X)return;G['xd_'+e.xev]=Math.round(G.t-(e.xt0||G.t));const n=X.bell*(xmasDouble()?2:1);const v=Math.round(n);SV.xbell=(SV.xbell||0)+v;G.rw.xbell=(G.rw.xbell||0)+v;if(e.boss)txt(e.x,e.y-e.r-30,`🔔 聖誕鈴鐺 +${v}`,'#ffe27a',true);else banner(`${X.n}被打倒了！🔔 聖誕鈴鐺 +${v}`);try{if(!G.boss&&!G.E.some(o=>o.xev&&!o.dead&&o!==e))playMusic('xmas')}catch(_){}fx({k:'rays',x:e.x,y:e.y,R:160,c:X.c,life:.8,max:.8,a0:0});save()}
+function xmasKill(e){const X=XMB[e.xev];if(!X)return;G['xd_'+e.xev]=Math.round(G.t-(e.xt0||G.t));const n=X.bell*xmasBellK(G.xtier||0)*(xmasDouble()?2:1);const v=Math.round(n);if(e.boss)SV.xbest=Math.max(SV.xbest===undefined?-1:SV.xbest,G.xtier||0);SV.xbell=(SV.xbell||0)+v;G.rw.xbell=(G.rw.xbell||0)+v;if(e.boss)txt(e.x,e.y-e.r-30,`🔔 聖誕鈴鐺 +${v}`,'#ffe27a',true);else banner(`${X.n}被打倒了！🔔 聖誕鈴鐺 +${v}`);try{if(!G.boss&&!G.E.some(o=>o.xev&&!o.dead&&o!==e))playMusic('xmas')}catch(_){}fx({k:'rays',x:e.x,y:e.y,R:160,c:X.c,life:.8,max:.8,a0:0});save()}
 function xmasStage(){let s=0;const mx=Math.min(STAGES.length-1,SV.cleared||0);for(let i=0;i<=mx;i++)if(STAGES[i].rec<=SV.blv+4)s=i;return s}
-function xmasStart(){if(!xmasOn())return;const st=xmasStage();newRun(st,null,{heat:0,xmas:1});setTimeout(()=>{if(G&&G.xmasRun&&state==='play'){banner('🎄 聖誕雪鎮！2:00 搗蛋聖誕老狗、4:00 魔王哈士奇冰騎士');G.banner.life=4}},2600)}
+const xmasMaxT=()=>Math.min(STAGES.length-1,SV.cleared||0),xmasTier=()=>Math.max(0,Math.min(xmasMaxT(),SV.xTier===undefined?xmasStage():SV.xTier)),xmasBellK=t=>1+t/8;
+function xmasStart(){if(!xmasOn())return;const st=xmasTier();newRun(st,null,{heat:0,xmas:1});setTimeout(()=>{if(G&&G.xmasRun&&state==='play'){banner('🎄 聖誕雪鎮！2:00 搗蛋聖誕老狗、4:00 魔王哈士奇冰騎士');G.banner.life=4}},2600)}
 function drawSnow(c){const t=G.t,n=QL.lvl>0||FXLOW?24:60;c.save();c.fillStyle='rgba(210,235,255,.10)';c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){const sp=18+(i*37%23),x=((i*97.3+Math.sin(t*.7+i)*30+t*8)%(W+20)+W+20)%(W+20)-10,y=((i*53.7+t*sp)%(H+20))-10,r=1+(i%3)*.7;c.globalAlpha=.5+.5*((i%5)/5);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}c.restore()}
-function xmasBox(){if(!xmasOn())return '';const own=SV.cown||[];return `<div class="box xmas"><div><b>🎄 聖誕節限定活動</b>　<span class="note">到 1/5 為止・🔔 鈴鐺 <b>${SV.xbell||0}</b>${xmasDouble()?'・今天鈴鐺 ×2！':''}</span></div><p class="note" style="margin:4px 0 6px">按下面的按鈕進入<b>聖誕雪鎮</b>，小怪全是聖誕怪：<b>2:00</b> 出現「🎅 搗蛋聖誕老狗」，<b>4:00</b> 魔王「❄️ 哈士奇冰騎士」來決鬥。打倒牠們拿聖誕鈴鐺（12/24、12/25 加倍），可以換限定聖誕時裝。難度會配合你的等級（不算一般關卡的通關和星星）。</p><button class="btn" data-xgo="1" style="margin:0 0 8px">🎄 進入聖誕雪鎮・推薦 Lv ${STAGES[xmasStage()].rec}</button><div class="xmgrid">${XMAS_COS.map(([d,slot,n,a,b,cost])=>{const id='xm_'+d,has=own.includes(id);return `<button class="btn sm ${has?'ghost':''}" data-xbuy="${id}" ${has||(SV.xbell||0)<cost?'disabled':''}>${has?'✔ ':''}${n}${has?'':`・🔔${cost}`}</button>`}).join('')}</div></div>`}
-function xmasBuy(id){const o=CSM[id];if(!o||!o.lim)return;SV.cown=SV.cown||[];if(SV.cown.includes(id)||(SV.xbell||0)<o.cost)return;SV.xbell-=o.cost;SV.cown.push(id);save();sfx('job');say(`換到「${o.n}」了！到「收藏」→「時裝」穿上它`)}
+function xmasBox(){if(!xmasOn())return '';const own=SV.cown||[];return `<div class="box xmas"><div><b>🎄 聖誕節限定活動</b>　<span class="note">到 1/5 為止・🔔 鈴鐺 <b>${SV.xbell||0}</b>${xmasDouble()?'・今天鈴鐺 ×2！':''}</span></div><p class="note" style="margin:4px 0 6px">選一個難度進入<b>聖誕雪鎮</b>（打得到哪張地圖，就開到哪一級）：<b>2:00</b> 出現「🎅 搗蛋聖誕老狗」，<b>4:00</b> 魔王「❄️ 哈士奇冰騎士」來決鬥。打倒牠們拿聖誕鈴鐺（12/24、12/25 加倍），換限定聖誕時裝。越難鈴鐺越多、裝備越好；不算一般關卡的通關和星星。</p><div class="tcp" style="margin:0 0 6px">${STAGES.map((st,i)=>{const ok=i<=xmasMaxT(),on=i===xmasTier();return `<button class="btn sm ${on?'':'ghost'}" data-xtier="${i}" ${ok?'':'disabled'}>${ok?'':'🔒'}${MAT[i]}級</button>`}).join('')}</div><p class="note" style="margin:0 0 6px">${(()=>{const t=xmasTier(),k=xmasBellK(t);return `推薦 Base Lv ${STAGES[t].rec}・魔王鈴鐺 ×${k.toFixed(2).replace(/0$/,'')}${t>=2?'・小怪偶爾掉鈴鐺':''}${t>=1?'・裝備稀有度提高':''}${SV.blv<STAGES[t].rec-5?'・<b style="color:#c0392b">你的等級偏低，會很難</b>':''}`})()}</p><button class="btn" data-xgo="1" style="margin:0 0 8px">🎄 進入聖誕雪鎮・${MAT[xmasTier()]}級</button><div class="xmgrid">${XMAS_COS.map(([d,slot,n,a,b,cost,kind,req])=>{const id='xm_'+d,has=own.includes(id),lk=req&&(SV.xbest===undefined?-1:SV.xbest)<req;return `<button class="btn sm ${has?'ghost':''}" data-xbuy="${id}" ${has||lk||(SV.xbell||0)<cost?'disabled':''}>${has?'✔ ':''}${n}${has?'':lk?`・🔒 ${MAT[req]}級以上打倒冰騎士`:`・🔔${cost}`}</button>`}).join('')}</div></div>`}
+function xmasBuy(id){const o=CSM[id];if(!o||!o.lim)return;SV.cown=SV.cown||[];if(SV.cown.includes(id)||(SV.xbell||0)<o.cost)return;if(o.req&&(SV.xbest===undefined?-1:SV.xbest)<o.req){say(`要先在「${MAT[o.req]}級」以上的聖誕雪鎮打倒哈士奇冰騎士才能換`);return}SV.xbell-=o.cost;SV.cown.push(id);save();sfx('job');say(`換到「${o.n}」了！到「收藏」→「時裝」穿上它`)}
 
 function cosBonus(id){const o=CSM[id];return [o.bon[0],Math.round(o.bon[1]*starMul((SV.cstar||{})[id])*10)/10]}
 const cosOwn=id=>(SV.cown||[]).includes(id);
@@ -1530,7 +1536,7 @@ function newRun(stage,trialJob,o){
     p:{x:0,y:0,r:13,hp:st.hp,max:st.hp,spd:150,fx:1,fy:0,face:1,inv:0,mv:false},
     st:mkRunSt(st),
     pet:SV.pet&&PM[SV.pet]&&!trialJob?{id:SV.pet,x:-30,y:10,cd:1,dmg:(10+SV.blv*1.2)*(1+.2*((SV.pets[SV.pet]||1)-1))}:null,revive:st.revive,wep:{},pas:{},E:[],P:[],B:[],J:[],Z:[],FX:[],TX:[],spawn:1,eliteT:60,boss:null,bossDone:false,winT:0,shake:0,banner:null,ring2:0,ring4:0,
-    rw:{bxp:0,jxp:0,zeny:0,items:[],cards:[],bones:0}};initPicks(G);G.xmasRun=!!(o&&o.xmas&&xmasOn());if(G.xmasRun)G.xsg=Object.assign({},STAGES[G.stage],{n:'聖誕雪鎮',boss:'哈士奇冰騎士',bt:'xknight',pool:['xginger','xsock','xcandy','xsnow','xgift'],g:STAGES[3].g,col:'#2e8a4a'});G.tBeat=jtFlag('beat')&&!trialJob;G.tAfter=jtFlag('after')&&!trialJob;G.tCounter=jtFlag('counter')&&!trialJob;try{$('lvb').classList.add('hide')}catch(_){};
+    rw:{bxp:0,jxp:0,zeny:0,items:[],cards:[],bones:0}};initPicks(G);G.xmasRun=!!(o&&o.xmas&&xmasOn());if(G.xmasRun)G.xtier=G.stage;if(G.xmasRun)G.xsg=Object.assign({},STAGES[G.stage],{n:`聖誕雪鎮・${MAT[G.stage]}級`,boss:'哈士奇冰騎士',bt:'xknight',pool:['xginger','xsock','xcandy','xsnow','xgift'],g:STAGES[3].g,col:'#2e8a4a'});G.tBeat=jtFlag('beat')&&!trialJob;G.tAfter=jtFlag('after')&&!trialJob;G.tCounter=jtFlag('counter')&&!trialJob;try{$('lvb').classList.add('hide')}catch(_){};
   const lv0=1+st.bonusLv;initLoadout(G,job,trialJob?'balance':curBuild(job),lv0);if(!trialJob&&st.skn){const cap=G.wcap||wepCap(job);for(const jid of chain(job).slice().reverse())for(const s2 of (JM[jid].sk||[]).filter(Boolean)){if(jid==='novice'&&job!=='novice')continue;if(Object.keys(G.wep).length>=cap)break;if(st.skn[s2.id]&&!G.wep[s2.id])G.wep[s2.id]={l:lv0,cd:.4,a:0,tick:0,s:s2}}}if(!trialJob&&mode!=='raid'&&mode!=='def')applyStyle(G,curBuild(job));
   if(st.freePick)G.pend=1;
   G.cur.drop*=guildDrop()*(1+.2*(G.heat||0));
@@ -1690,7 +1696,7 @@ function drawLoot(c,dt){const Q=G.lootQ;if(!Q||!Q.length)return;const LIFE=2.4;l
     c.restore();y+=h+6}}
 function dropShow(it,x,y){if(!it)return;const RR=RAR[it.rar]||RAR[0];(G.lootQ=G.lootQ||[]).push({it,t:0});if(G.lootQ.length>3)G.lootQ.shift();if(it.rar>=3){fx({k:'pillar',x,y,c:RR.c,life:1.6,max:1.6});txt(x,y-56,`${RR.n}！${it.n||''}`,RR.c,true);sfx('job');if(it.rar>=4){sfx('legend');banner(`✨ 掉落傳說裝備：${it.n||''}！`);flash=.35;G.hs=.25;G.shake=Math.max(G.shake,.3)}}else{txt(x,y-30,'掉落裝備！','#ffab3d',true);sfx('drop')}}
 function kill(e){
-  e.dead=true;G.kills++;runKill(e);if(e.xev)xmasKill(e);if((e.elite||e.boss)&&!G.coop){if(e.boss||!(G.hsCd>0)){G.hs=Math.max(G.hs||0,e.boss?.18:.05);G.hsCd=1.2}G.shake=Math.max(G.shake,e.boss?.5:.18);fx({k:'ring',x:e.x,y:e.y,R:e.boss?160:70,c:'#fff3b0',life:.35,max:.35})}if(!e.boss){sfx(e.elite?'kill2':'kill',R(.85,1.22),e.elite?.05:.06);if(!e.col&&!G.vis&&G.FX.length<(FXLOW?140:260)){const ang=((G.t*6+e.ph)%TAU+TAU)%TAU,dl=e.elite?.22:.14;G.FX.push({k:'die',t:e.type,x:e.x,y:e.y,s:e.r/12,fl:e.face<0,fr:Math.floor(ang/TAU*EC_FR)%EC_FR,st:G.stage,life:dl,max:dl})}}if(G.sty&&!G.coop)styKill(e);if(e.elite)G.eliteKills=(G.eliteKills||0)+1;if(e.aff){if(e.aff.includes('split'))for(let i=0;i<4;i++){const s2=spawnEnemy(e.type,false,e.x+R(-20,20),e.y+R(-20,20));s2.hp*=2;s2.max=s2.hp}if(e.aff.includes('boom'))G.Z.push({k:'bz',x:e.x,y:e.y,R:90,life:.9,max:.9,dmg:Math.round(e.dmg*1.2),c:'#ff6a2e'})}if(G.st.leech)heal(G.st.leech);if(e.boss)G.bossKills=(G.bossKills||0)+1;const ec=EC[e.type]||'#e8f5c8';if(G.FX.length<220){fx({k:'puff',x:e.x,y:e.y,R:e.r*1.6,c:ec,life:.32,max:.32});for(let i=0;i<(e.elite||e.boss?10:4);i++){const a=R(0,TAU),v=R(120,260);fx({k:'pt',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:R(1.6,2.8),c:ec,life:R(.25,.45),max:.45})}}fx({k:'poof',x:e.x,y:e.y,R:e.r*1.8,c:ec,life:.28,max:.28});for(let i=0;i<(e.boss?30:7);i++){const a=R(0,TAU),v=R(80,240);fx({k:'chunk',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-140,s:R(2,4.5)*(e.r/12),c:ec,life:.5,max:.5,g:700})}
+  e.dead=true;G.kills++;runKill(e);if(e.xev)xmasKill(e);else if(G.xmasRun&&!e.boss&&!e.elite&&(G.xtier||0)>=2&&Math.random()<.0002*G.xtier){const v=xmasDouble()?2:1;SV.xbell=(SV.xbell||0)+v;G.rw.xbell=(G.rw.xbell||0)+v;txt(e.x,e.y-26,`🔔 +${v}`,'#ffe27a',true);fx({k:'ring',x:e.x,y:e.y,R:34,c:'#ffe27a',life:.4,max:.4});sfx('s_ding')}if((e.elite||e.boss)&&!G.coop){if(e.boss||!(G.hsCd>0)){G.hs=Math.max(G.hs||0,e.boss?.18:.05);G.hsCd=1.2}G.shake=Math.max(G.shake,e.boss?.5:.18);fx({k:'ring',x:e.x,y:e.y,R:e.boss?160:70,c:'#fff3b0',life:.35,max:.35})}if(!e.boss){sfx(e.elite?'kill2':'kill',R(.85,1.22),e.elite?.05:.06);if(!e.col&&!G.vis&&G.FX.length<(FXLOW?140:260)){const ang=((G.t*6+e.ph)%TAU+TAU)%TAU,dl=e.elite?.22:.14;G.FX.push({k:'die',t:e.type,x:e.x,y:e.y,s:e.r/12,fl:e.face<0,fr:Math.floor(ang/TAU*EC_FR)%EC_FR,st:G.stage,life:dl,max:dl})}}if(G.sty&&!G.coop)styKill(e);if(e.elite)G.eliteKills=(G.eliteKills||0)+1;if(e.aff){if(e.aff.includes('split'))for(let i=0;i<4;i++){const s2=spawnEnemy(e.type,false,e.x+R(-20,20),e.y+R(-20,20));s2.hp*=2;s2.max=s2.hp}if(e.aff.includes('boom'))G.Z.push({k:'bz',x:e.x,y:e.y,R:90,life:.9,max:.9,dmg:Math.round(e.dmg*1.2),c:'#ff6a2e'})}if(G.st.leech)heal(G.st.leech);if(e.boss)G.bossKills=(G.bossKills||0)+1;const ec=EC[e.type]||'#e8f5c8';if(G.FX.length<220){fx({k:'puff',x:e.x,y:e.y,R:e.r*1.6,c:ec,life:.32,max:.32});for(let i=0;i<(e.elite||e.boss?10:4);i++){const a=R(0,TAU),v=R(120,260);fx({k:'pt',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:R(1.6,2.8),c:ec,life:R(.25,.45),max:.45})}}fx({k:'poof',x:e.x,y:e.y,R:e.r*1.8,c:ec,life:.28,max:.28});for(let i=0;i<(e.boss?30:7);i++){const a=R(0,TAU),v=R(80,240);fx({k:'chunk',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-140,s:R(2,4.5)*(e.r/12),c:ec,life:.5,max:.5,g:700})}
   const sg=SG(),xp=e.boss?(G.duelOn&&!e.guard?900:200):e.elite?20:ET[e.type].xp;
   const xm=2.25*sg.rw*G.st.exp*Math.min(G.mul.rw,1.6)*G.mul.exp;G.rw.bxp+=xp*xm*(e.guard?.4:1);G.rw.jxp+=xp*xm*.6*(e.guard?.4:1);
   {const zv=Math.round((e.boss?(e.guard?150:600):e.elite?60:R(1,4)/.4)*sg.rw*G.st.zeny*G.mul.rw*G.mul.zeny),nc=e.boss?10:e.elite?5:(Math.random()<.4?1:0);for(let i=0;i<nc;i++)G.J.push({x:e.x+R(-18,18),y:e.y+R(-18,18),v:0,coin:Math.max(1,Math.round(zv/nc)),m:false})}
@@ -2739,7 +2745,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.60.0';
+const VERSION='0.60.1';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2753,6 +2759,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.60.1',d:'12/02',t:'聖誕雪鎮難度',items:[['新增','聖誕雪鎮可以自己選難度：草原級～玩具級共 7 級，打得到哪張地圖就開到哪一級，怪物強度和掉落的裝備等級跟那張地圖一樣'],['新增','越難獎勵越好：兩隻活動魔王的鈴鐺最多 ×1.75；熔岩級以上小怪偶爾會掉鈴鐺；裝備比較容易出高稀有度'],['新增','高難度限定時裝：「冰晶王冠」（天空級以上打倒哈士奇冰騎士）、「極光」光環（玩具級打倒哈士奇冰騎士）'],['調整','聖誕雪鎮的名字會顯示難度，例如「聖誕雪鎮・冰霜級」']]},
  {v:'0.60.0',d:'12/02',t:'聖誕雪鎮・打擊感',items:[['新增','聖誕關卡改成專屬地圖「聖誕雪鎮」，小怪全部換成聖誕怪：薑餅人、聖誕襪怪、拐杖糖蝙蝠、小雪人、禮物盒怪；菁英是會遠程攻擊的胡桃鉗士兵'],['調整','2:00 出現中途魔王「搗蛋聖誕老狗」；4:00 最終魔王「哈士奇冰騎士」登場並進入決鬥（冰霜衝鋒、冰晶雨），打倒牠就通關'],['調整','聖誕雪鎮的難度會配合你的等級；通關不算一般關卡的進度和星星；結算畫面會顯示這局拿到的聖誕鈴鐺'],['新增','打擊感：怪物被打倒時會先閃白、膨脹一下再爆開，並加上擊殺音效（音高會隨機變化，菁英的聲音比較重）']]},
  {v:'0.59.2',d:'12/01',t:'名稱整理',items:[['調整','第二隻聖誕活動魔王改名為「哈士奇冰騎士」，頭盔下多了哈士奇的鼻子'],['調整','元素巫犬的冰系大招改名為「冰風狂吠」；功夫犬系的大招跳出的字改成招式本身的名字'],['調整','部分招式改名：超大肉球拳、肉球連打、炸毛甩甩、巨大肉球砲、飛速連丟、購物車大暴衝（效果不變）'],['修正','舊的更新紀錄裡一些職業、招式名稱統一成遊戲內現在的名字']]},
  {v:'0.59.1',d:'12/01',t:'文字修正',items:[['修正','更新紀錄的部分職業名稱統一成遊戲內的名字']]},
@@ -2993,6 +3000,7 @@ function renderHub0(){
   }else if(tab==='set'){
     H.innerHTML=`<h3>⚙️ 設定</h3><div class="box"><strong>聲音</strong><div class="vol" style="margin-top:8px"><span>音樂</span><input type="range" min="0" max="1" step="0.05" data-vol="m" aria-label="音樂音量"><span>音效</span><input type="range" min="0" max="1" step="0.05" data-vol="s" aria-label="音效音量"></div><p class="note">音樂和音效都是原創、用程式即時合成的。</p></div>
       <div class="box"><strong>戰鬥畫面</strong><div class="tcp" style="margin-top:6px"><button class="btn sm ghost" id="setDnum">${dnLab()}</button><button class="btn sm ghost" id="setMini">${SV.minimap!==false?'小地圖：開':'小地圖：關'}</button><button class="btn sm ghost" id="setAuto">${SV.autoPick?'自動選技能：開':'自動選技能：關'}</button><button class="btn sm ghost" id="setStack">${SV.lvStack?'升級：累積（不暫停）':'升級：立刻選'}</button><button class="btn sm ghost" id="setLow">${lowPower()?'省電模式：開':'省電模式：關'}</button></div></div>
+      ${LANG_ON?`<div class="box"><strong>🌐 語言 Language</strong><div class="tcp" style="margin-top:6px">${LANG_LIST.map(([c,n])=>`<button class="btn sm ${c===LANG?'':'ghost'}" data-lang="${c}">${c===LANG?'✔ ':''}${n}</button>`).join('')}</div></div>`:''}
       <div class="box"><strong>操作・顯示</strong><div class="tcp" style="margin-top:6px"><button class="btn sm ghost" id="setArt">${ART()?'畫風：精緻（新）':'畫風：經典'}</button><button class="btn sm ghost" id="setLefty">${SV.lefty?'衝刺鍵：左邊（左手模式）':'衝刺鍵：右邊'}</button><button class="btn sm ghost" id="setJoyFix">${SV.joyFix?'搖桿：固定在角落':'搖桿：跟著手指'}</button><button class="btn sm ghost" id="setJoySz">搖桿大小：${['小','中','大'][SV.joySz===undefined?1:SV.joySz]}</button><button class="btn sm ghost" id="setBig">${SV.bigTxt?'字體：大':'字體：標準'}</button><button class="btn sm ghost" id="setFlash">${SV.noFlash?'畫面閃光・震動：關':'畫面閃光・震動：開'}</button><button class="btn sm ghost" id="setVib">${SV.noVib?'手機震動：關':'手機震動：開'}</button></div><p class="note">搖桿固定時，按住畫面任何地方都能控制，搖桿會顯示在${SV.lefty?'右':'左'}下角。眼睛容易不舒服可以關掉閃光和震動。</p></div>
       <div class="box"><strong>帳號・雲端存檔</strong><p class="note">登入後存檔會放到雲端，換手機、換電腦都能接著玩。</p><button class="btn sm" id="setAcct">登入／雲端存檔</button></div>
       <div class="box"><strong>其他</strong><div class="tcp" style="margin-top:6px"><button class="btn sm ghost" id="setNews">📰 最新消息</button><button class="btn sm ghost" id="setRank">🏆 排行榜</button></div></div>
@@ -3138,6 +3146,7 @@ function hubClick(e){
   if(b.id==='jtAuto'){jstAuto();SV.jstNote=0;save();sfx('lvl');renderHub();return}
   if(b.id==='jtReset'){SV.jst={};save();sfx('ui');renderHub();return}
   if(d.xgo){xmasStart();return}
+  if(d.xtier!==undefined){const i=+d.xtier;if(i<=xmasMaxT()){SV.xTier=i;save();renderHub()}return}
   if(d.xbuy){xmasBuy(d.xbuy);const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.mod){SV.mods=SV.mods||{};SV.mods[d.mod]=!SV.mods[d.mod];save();const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.hsel){const [si,h]=d.hsel.split(':').map(Number);SV.heatSel=SV.heatSel||{};SV.heatSel[si]=h;save();const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
@@ -3151,6 +3160,7 @@ function hubClick(e){
   if(b.id==='setDnum'){SV.dnum=((SV.dnum||0)+1)%3;save();renderHub();return}
   if(b.id==='setMini'){SV.minimap=SV.minimap===false;save();renderHub();return}
   if(b.id==='setAuto'){SV.autoPick=!SV.autoPick;save();renderHub();return}
+  if(b.dataset&&b.dataset.lang){const L=LANG_LIST.find(x=>x[0]===b.dataset.lang);if(L&&L[0]!==LANG){try{localStorage.setItem('wwLang',L[0])}catch(e){}save();location.href=location.pathname.replace(/[^/]*$/,'')+L[2]}return}
   if(b.id==='setArt'){SV.art=ART()?'classic':'hd';save();renderHub();return}
   if(b.id==='setLefty'){SV.lefty=!SV.lefty;save();applyUi();renderHub();return}
   if(b.id==='setJoyFix'){SV.joyFix=!SV.joyFix;save();renderHub();return}
@@ -3352,7 +3362,7 @@ function openJob(mode){jobMode=mode||'promote';
   for(const pc of $('jobs').querySelectorAll('canvas[data-dog]'))portrait(pc,curSkin(),pc.dataset.dog,0,false,{},1);
   renderJobD();show('jobov');
 }
-function renderJobD(){const id=jobView,j=JM[id],L=LINE_INFO[j.line]||LINE_INFO.nov,mx=jobMix(id),recB=Object.keys(REC).filter(b=>REC[b].includes(L[0].replace('系',''))).map(b=>B[b][0]);
+function renderJobD(){const id=jobView,j=JM[id],L=LINE_INFO[j.line]||LINE_INFO.nov,mx=jobMix(id),recB=Object.keys(REC).filter(b=>REC[b].includes((Object.values(JM).find(x=>x.line===j.line&&x.tier===(j.line==='nov'?0:1))||{n:'\u0000'}).n)).map(b=>B[b][0]);
   const anc=chain(id).filter(x=>x!=='novice'&&x!==id),paths=pathsFrom(id),node=(x,cls)=>`<button class="jn ${cls||''}" data-jd="${x}"><canvas width="112" height="92" data-dog="${x}"></canvas><span>${JM[x].n}</span><small>${TIERN[JM[x].tier]}・${JM[x].sk[0].n}</small></button>`;
   const tree=paths.map(p=>`<div class="jrow">${anc.map(x=>node(x,'past')+'<span class="jarr">›</span>').join('')}${p.map((x,i)=>node(x,x===id?'cur':'')).join('<span class="jarr">›</span>')}</div>`).join('');
   const later=[...new Set(paths.flatMap(p=>p.slice(1)))].map(x=>JM[x]).filter(x=>x.tier===4).map(x=>x.sk[0]);
@@ -4588,6 +4598,7 @@ if(SV.breed&&!SV.story){SV.story={};save();setTimeout(()=>showTip('storyNew','�
 if(SV.breed&&!SV.name&&!(SV.tut||{}).nameAsk){SV.tut=SV.tut||{};SV.tut.nameAsk=1;save();setTimeout(()=>openName(),1200)}
 if(MOVED)setTimeout(()=>showTip('moved','🏠 搬家完成！','舊網址的進度已經帶過來了。<br>以後請用 <b>wangwang-survivors.pages.dev</b> 來玩，可以加到主畫面喔！',true),700);
 if(SV.breed){goTown();idleIncome();if(SV.newsSeen!==VERSION){SV.newsSeen=VERSION;save();newsSel=0;openNews()}offerResume()}else{SV.newsSeen=VERSION;playStory('pro',()=>openBreeds('new'))}
+try{fixNames()}catch(e){}
 requestAnimationFrame(loop);
 }
 </script>
