@@ -197,6 +197,19 @@
     if (error) throw new Error(zh(error));
     return (data || []).map(r => Object.assign(r, { wbv: +((r.w || {}).wbv) || 0 })).filter(r => r.wbv > 0).sort((a, b) => b.wbv - a.wbv).slice(0, n || 50);
   };
+  // 世界魔王：開打登記、打完送成績（伺服器檢查時間和上限；還沒套用 security_v2.sql 時會失敗，不影響遊戲）
+  api.wbStart = async function () {
+    if (!enabled || !user) return null;
+    const { data, error } = await sb.rpc('wb_start');
+    if (error) throw new Error(zh(error));
+    return data;
+  };
+  api.wbSubmit = async function (dmg) {
+    if (!enabled || !user) return null;
+    const { data, error } = await sb.rpc('wb_submit', { p_dmg: Math.max(0, Math.round(dmg || 0)) });
+    if (error) throw new Error(zh(error));
+    return data;
+  };
   api.topScores = async function (kind, n) {
     if (!enabled) return [];
     const col = kind === 'tower' ? 'tower' : 'score';

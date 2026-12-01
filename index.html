@@ -307,7 +307,7 @@ kbd{font:700 13px Fredoka,sans-serif;background:#24452d;border-radius:6px;paddin
       <div class="ov hide" id="pause"><div class="card"><h2>暫停中</h2><p class="note" id="pcount" style="margin:-4px 0 6px;text-align:center;font-weight:700"></p><div id="pdmg"></div><div class="plist" id="plist"></div><div class="vol"><span>音樂</span><input type="range" min="0" max="1" step="0.05" data-vol="m" aria-label="音樂音量"><span>音效</span><input type="range" min="0" max="1" step="0.05" data-vol="s" aria-label="音效音量"></div><button class="btn ghost" id="autoPickBtn"></button><button class="btn ghost" id="miniBtn"></button><button class="btn ghost" id="dnumBtn">傷害數字：全部</button><p class="note" style="margin:2px 0 6px;font-size:12px">小地圖：<b style="color:#ffb43a">■</b> 寶箱　<b style="color:#e84a5f">∩</b> 磁鐵　<b style="color:#5fe38a">✚</b> 大骨頭（回血）　<b style="color:#fff6b0">★</b> 祭壇　<b style="color:#ffa53a">●</b> 菁英　<b style="color:#c45aff">●</b> 魔王</p><button class="btn ghost" id="lowPowBtn"></button><br><button class="btn" id="resume">繼續</button><button class="btn ghost" id="quit">撤退回城鎮</button></div></div>
       <div class="ov hide" id="moveov" style="z-index:40"><div class="card" style="max-width:440px"><h2>🏠 汪汪倖存者搬家了！</h2><p>新網址：<br><b style="font-size:1.05em;white-space:nowrap;user-select:all">wangwang-survivors.pages.dev</b></p><p style="font-size:.92em;opacity:.85">按下面的按鈕，會把這台裝置上的進度一起帶過去。<br>有登入雲端存檔的話，到新網址登入同一個帳號也可以。</p><p><button class="btn" id="moveGo">帶著存檔搬過去</button></p><p><button class="btn ghost" id="moveStay" style="font-size:.85em">先留在舊網址</button></p></div></div>
       <div class="ov hide" id="newsov" style="z-index:25"><div class="card wide" style="text-align:left"><h2 style="text-align:center">最新消息</h2><div class="news"><div class="nlist" id="newsList"></div><div class="nbody" id="newsBody"></div></div><p style="text-align:center"><button class="btn" id="newsClose">關閉</button></p></div></div>
-      <div class="ov hide" id="acctov" style="z-index:26"><div class="card"><h2 id="acctT">帳號與雲端存檔</h2><div id="acctB" style="text-align:left"></div><p class="note" id="acctMsg" role="status" aria-live="polite" style="min-height:1.4em;text-align:center"></p><button class="btn ghost" id="acctClose">關閉</button></div></div>
+      <div class="ov hide" id="acctov" style="z-index:26"><div class="card"><h2 id="acctT">帳號與雲端存檔</h2><div id="acctB" style="text-align:left"></div><p class="note" id="acctMsg" role="status" aria-live="polite" style="min-height:1.4em;text-align:center"></p><p class="note" style="text-align:center;margin:0 0 8px">登入或註冊即表示同意<a href="privacy.html" target="_blank" rel="noopener">隱私權政策與使用條款</a></p><button class="btn ghost" id="acctClose">關閉</button></div></div>
       <div class="ov hide" id="resumeov" style="z-index:30"><div class="card"><h2>繼續上一局？</h2><div id="resumeB"></div><button class="btn" id="resumeYes">繼續關卡</button><button class="btn ghost" id="resumeNo">放棄（本局獎勵不會拿到）</button></div></div>
       <div class="ov hide" id="pullov" style="z-index:25"><div class="card pullcard"><h2 id="pullT">抽卡結果</h2><div id="pullB" class="pulls"></div><div><button class="btn" id="pullAgain"></button><button class="btn ghost" id="pullClose">關閉，去換上</button></div></div></div>
       <div class="ov hide" id="chestov" style="z-index:22"><div class="card"><h2 id="chestT">寶箱！</h2><div id="chestB"></div><button class="btn" id="chestOk">太好了！</button></div></div>
@@ -1329,7 +1329,7 @@ const WB_RANK=[[80,6,4],[60,5,3],[50,4,3],[30,2,1],[30,2,1],[30,2,1],[30,2,1],[3
 const wbRwTxt=o=>[o.bones?`🦴${o.bones}`:'',o.asc?`💎${o.asc}`:'',o.void?`🔮${o.void}`:''].filter(Boolean).join(' ');
 const wbBest=()=>SV.wb&&SV.wb.wk===twWeek()?SV.wb.best:0;
 const wbTitle=()=>SV.wbTitle&&SV.wbTitle.wk===twWeek()?`天狼討伐第 ${SV.wbTitle.r} 名`:'';
-function wbStart(){if(SV.blv<WB_LV){say(`Base Lv ${WB_LV} 才能挑戰世界魔王`);return}if(SV.wbDay===twDay()){say('今天已經挑戰過了，明天再來！');return}SV.wbDay=twDay();save();newRun(xmasStage(),null,{mode:'wboss'})}
+function wbStart(){if(SV.blv<WB_LV){say(`Base Lv ${WB_LV} 才能挑戰世界魔王`);return}if(SV.wbDay===twDay()){say('今天已經挑戰過了，明天再來！');return}SV.wbDay=twDay();save();try{if(DogCloud.wbStart&&DogCloud.status().loggedIn)DogCloud.wbStart().catch(()=>{})}catch(e){}newRun(xmasStage(),null,{mode:'wboss'})}
 function wbSetup(){const v=G.wbVar=wbVar();G.wbDmg=0;G.eliteT=1e9;G.shT=1e9;
   if(v.fav==='crit')G.st.critD+=.3;else G.st[v.fav]=(G.st[v.fav]||1)*1.25;
   for(let k=0;k<14;k++){G.lvl++;G.need=xpNeed(G.lvl);const cs=rollChoices().filter(o=>o.t!=='h');if(!cs.length)break;applyChoice(cs.sort((a,b)=>choiceScore(b)-choiceScore(a))[0])}
@@ -1349,6 +1349,7 @@ function wbAI(e,dt){const p=G.p,ph=G.t>=120?2:G.t>=60?1:0,sp=1+.25*ph,sd=SG().dm
 function wbEnd(){const dmg=Math.round(G.wbDmg||0),wk=twWeek();SV.wb=SV.wb&&SV.wb.wk===wk?SV.wb:{wk,best:0};const nb=dmg>SV.wb.best;if(nb)SV.wb.best=dmg;
   const day=twDay();SV.wbGot=SV.wbGot&&SV.wbGot.d===day?SV.wbGot:{d:day,n:0};const got=[];const M=m2();
   WB_TIER.forEach(([th,n,o],i)=>{if(dmg>=th&&SV.wbGot.n<=i){SV.bones+=o.bones||0;M.asc+=o.asc||0;M.void=(M.void||0)+(o.void||0);got.push(`${n}（${wbRwTxt(o)}）`);SV.wbGot.n=i+1}});
+  try{if(DogCloud.wbSubmit&&DogCloud.status().loggedIn)DogCloud.wbSubmit(dmg).then(()=>{RANK.t=0}).catch(()=>{})}catch(e){}
   return {dmg,nb,got}}
 async function wbReward(){try{if(!DogCloud.topWB||!DogCloud.status().loggedIn)return;const lw=twWeek(1);if(SV.wbRw===lw)return;const L=await DogCloud.topWB(lw,10),me=DogCloud_me();SV.wbRw=lw;const i=L.findIndex(r=>r.user_id===me);if(i>=0){const [b,a,v]=WB_RANK[i],M=m2();SV.bones+=b;M.asc+=a;M.void=(M.void||0)+v;if(i<3)SV.wbTitle={wk:twWeek(),r:i+1};save();say(`🐺 上週世界魔王，你是第 ${i+1} 名！\n獲得 🦴${b} 💎${a} 🔮${v}${i<3?`\n本週稱號「天狼討伐第 ${i+1} 名」`:''}`)}else save()}catch(e){}}
 function wbBox(){if(!SV.breed)return '';const v=wbVar(),done=SV.wbDay===twDay(),ms=twWeekLeft(),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),lock=SV.blv<WB_LV,gotN=SV.wbGot&&SV.wbGot.d===twDay()?SV.wbGot.n:0;
@@ -2842,7 +2843,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.63.2';
+const VERSION='0.64.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2856,6 +2857,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.64.0',d:'12/02',t:'隱私權政策・防作弊',items:[['新增','隱私權政策與使用條款：說明遊戲收集哪些資料、怎麼申請刪除帳號，以及遊戲規則（設定頁、登入畫面都有連結）'],['新增','世界魔王成績改由伺服器檢查：開打和結束時間、傷害上限都會核對，造假的成績不會上排行榜'],['新增','排行榜加上防灌資料和無限之塔層數合理性檢查']]},
  {v:'0.63.2',d:'12/02',t:'聖誕老狗加強',items:[['調整','中途魔王「搗蛋聖誕老狗」的血量和撞擊傷害改成跟該地圖的最終魔王一樣強']]},
  {v:'0.63.1',d:'12/02',t:'聖誕老狗變中途魔王',items:[['調整','聖誕雪鎮 2:00 的「搗蛋聖誕老狗」改成真正的中途魔王：會進入決鬥場（小怪退散）、上方有魔王血條，除了禮物炸彈和玩具小兵，也會用魔王的大招；打倒後回到一般戰鬥，4:00 再迎戰哈士奇冰騎士']]},
  {v:'0.63.0',d:'12/02',t:'撿寶時間・難度提高',items:[['新增','打倒魔王後有 9 秒「撿寶時間」：剩下的小怪和攻擊全部消失、不會再受傷；魔王會噴出 1～2 件裝備（地上有光柱），走過去就能撿。最後 3 秒會自動吸過來，也可以按「結算」提前結束'],['調整','難度提高：從幽暗森林開始，所有地圖的怪物和魔王血量 +30%、傷害 +25%（青青草原不變），推薦戰力同步調高'],['修正','前期眼鏡、飾品的爆擊率會顯示 +0%（實際上也沒有效果），現在會保留小數，例如 +0.2%']]},
@@ -3105,6 +3107,7 @@ function renderHub0(){
   }else if(tab==='set'){
     H.innerHTML=`<h3>⚙️ 設定</h3><div class="box"><strong>聲音</strong><div class="vol" style="margin-top:8px"><span>音樂</span><input type="range" min="0" max="1" step="0.05" data-vol="m" aria-label="音樂音量"><span>音效</span><input type="range" min="0" max="1" step="0.05" data-vol="s" aria-label="音效音量"></div><p class="note">音樂和音效都是原創、用程式即時合成的。</p></div>
       <div class="box"><strong>戰鬥畫面</strong><div class="tcp" style="margin-top:6px"><button class="btn sm ghost" id="setDnum">${dnLab()}</button><button class="btn sm ghost" id="setMini">${SV.minimap!==false?'小地圖：開':'小地圖：關'}</button><button class="btn sm ghost" id="setAuto">${SV.autoPick?'自動選技能：開':'自動選技能：關'}</button><button class="btn sm ghost" id="setStack">${SV.lvStack?'升級：累積（不暫停）':'升級：立刻選'}</button><button class="btn sm ghost" id="setLow">${lowPower()?'省電模式：開':'省電模式：關'}</button></div></div>
+      <div class="box"><strong>📄 隱私權與條款</strong><p class="note" style="margin:4px 0 0">我們收集哪些資料、怎麼刪除帳號，以及遊戲規則：<a href="privacy.html" target="_blank" rel="noopener">隱私權政策與使用條款</a></p></div>
       ${LANG_ON?`<div class="box"><strong>🌐 語言 Language</strong><div class="tcp" style="margin-top:6px">${LANG_LIST.map(([c,n])=>`<button class="btn sm ${c===LANG?'':'ghost'}" data-lang="${c}">${c===LANG?'✔ ':''}${n}</button>`).join('')}</div></div>`:''}
       <div class="box"><strong>操作・顯示</strong><div class="tcp" style="margin-top:6px"><button class="btn sm ghost" id="setArt">${ART()?'畫風：精緻（新）':'畫風：經典'}</button><button class="btn sm ghost" id="setLefty">${SV.lefty?'衝刺鍵：左邊（左手模式）':'衝刺鍵：右邊'}</button><button class="btn sm ghost" id="setJoyFix">${SV.joyFix?'搖桿：固定在角落':'搖桿：跟著手指'}</button><button class="btn sm ghost" id="setJoySz">搖桿大小：${['小','中','大'][SV.joySz===undefined?1:SV.joySz]}</button><button class="btn sm ghost" id="setBig">${SV.bigTxt?'字體：大':'字體：標準'}</button><button class="btn sm ghost" id="setFlash">${SV.noFlash?'畫面閃光・震動：關':'畫面閃光・震動：開'}</button><button class="btn sm ghost" id="setVib">${SV.noVib?'手機震動：關':'手機震動：開'}</button></div><p class="note">搖桿固定時，按住畫面任何地方都能控制，搖桿會顯示在${SV.lefty?'右':'左'}下角。眼睛容易不舒服可以關掉閃光和震動。</p></div>
       <div class="box"><strong>帳號・雲端存檔</strong><p class="note">登入後存檔會放到雲端，換手機、換電腦都能接著玩。</p><button class="btn sm" id="setAcct">登入／雲端存檔</button></div>
