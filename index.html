@@ -1269,11 +1269,11 @@ const xmasOn=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return m===1
 const xmasDouble=()=>{const d=new Date();return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)};
 const XMAS_COS=[['santa','head','聖誕帽・閃耀版','#d8263a','#ffffff',20],['reindeer','head','馴鹿角・紅鼻子','#8a5a3a','#e0303a',20],['scarf','neck','聖誕條紋圍巾','#d8263a','#2e8a4a',15],['bell','neck','聖誕金鈴鐺','#ffd23a','#d8263a',15],['sack','back','禮物袋','#d8263a','#ffd23a',30],['cape','back','雪花披風','#f4fbff','#7fc8ff',30],['aura','aura','飄雪','#ffffff','#bfe6ff',45,'snow']];
 for(const [d,slot,n,a,b,cost,kind] of XMAS_COS){const o={id:'xm_'+d,slot,d,a,b,kind:kind||null,rar:3,n,lim:1,cost,bon:['exp',0]};COS.push(o);CSM[o.id]=o}
-const XMB={xsanta:{n:'搗蛋聖誕老狗',t:90,hp:.8,bell:3,c:'#d8263a'},xknight:{n:'暴雪騎士',t:180,hp:1.1,bell:5,c:'#7fd6ff'}};
+const XMB={xsanta:{n:'搗蛋聖誕老狗',t:75,hp:.8,bell:3,c:'#d8263a'},xknight:{n:'暴雪騎士',t:170,hp:1.1,bell:5,c:'#7fd6ff'}};
 function xmasSpawn(type){const p=G.p,a=R(0,TAU),d=Math.hypot(W,H)/S/2+20;const e=spawnEnemy(type,true,p.x+Math.cos(a)*d,p.y+Math.sin(a)*d);const X=XMB[type];
   e.aff=[];e.shield=0;e.xev=type;e.xt0=G.t;e.r=28;e.hp=e.max=Math.round(4200*balK('bhp',G.stage)*STAGES[G.stage].hp*G.mul.hp*X.hp);e.at=2.5;e.st=5;e.kbr=1;e.dmg=Math.round(e.dmg*(type==='xknight'?.4:.7));
   banner(type==='xsanta'?'🎅 搗蛋聖誕老狗出現了！打倒牠拿聖誕鈴鐺':'❄️ 暴雪騎士出現了！小心冰霜衝鋒');sfx('bossin');G.shake=Math.max(G.shake,.3);return e}
-function xmasTick(){if(!xmasOn()||G.mode!=='stage'||G.trial||G.coop||G.bossArena)return;for(const k in XMB){const f='xs_'+k;if(!G[f]&&G.t>=XMB[k].t){G[f]=1;xmasSpawn(k)}}}
+function xmasTick(){if(!G.xmasRun||G.trial||G.coop||G.bossArena)return;for(const k in XMB){const f='xs_'+k;if(!G[f]&&G.t>=XMB[k].t){G[f]=1;xmasSpawn(k)}}}
 function xmasAI(e,dt){const p=G.p,sd=STAGES[G.stage].dmg*(G.mul?G.mul.dmg:1);e.at-=dt;e.st-=dt;
   if(e.xev==='xsanta'){
     if(e.at<=0){e.at=3;for(let i=0;i<3;i++)G.Z.push({k:'bz',x:p.x+R(-110,110),y:p.y+R(-110,110),R:48,life:1.1,max:1.1,dmg:Math.round(14*sd),c:'#ff4a5a'});txt(e.x,e.y-e.r-20,'禮物炸彈！','#ffb0b0',true)}
@@ -1283,8 +1283,11 @@ function xmasAI(e,dt){const p=G.p,sd=STAGES[G.stage].dmg*(G.mul?G.mul.dmg:1);e.a
     if(e.wind>0){e.wind-=dt;if(e.wind<=0){const a=Math.atan2(p.y-e.y,p.x-e.x);e.dvx=Math.cos(a)*540;e.dvy=Math.sin(a)*540;e.dash=.6;sfx('boom')}return true}
     if(e.at<=0){e.at=4.6;e.wind=1.05;txt(e.x,e.y-e.r-20,'冰霜衝鋒！','#bfe6ff',true);const a=Math.atan2(p.y-e.y,p.x-e.x);for(let k=1;k<=6;k++)G.Z.push({k:'bz',x:e.x+Math.cos(a)*k*55,y:e.y+Math.sin(a)*k*55,R:22,life:1.05,max:1.05,dmg:0,c:'#7fd6ff'})}}
   return false}
-function xmasKill(e){const X=XMB[e.xev];if(!X)return;G['xd_'+e.xev]=Math.round(G.t-(e.xt0||G.t));const n=X.bell*(xmasDouble()?2:1)*(1+Math.min(2,(G.heat||0)*.2));const v=Math.round(n);SV.xbell=(SV.xbell||0)+v;G.rw.xbell=(G.rw.xbell||0)+v;banner(`${X.n}被打倒了！🔔 聖誕鈴鐺 +${v}`);fx({k:'rays',x:e.x,y:e.y,R:160,c:X.c,life:.8,max:.8,a0:0});save()}
-function xmasBox(){if(!xmasOn())return '';const own=SV.cown||[];return `<div class="box xmas"><div><b>🎄 聖誕節限定活動</b>　<span class="note">到 1/5 為止・🔔 鈴鐺 <b>${SV.xbell||0}</b>${xmasDouble()?'・今天鈴鐺 ×2！':''}</span></div><p class="note" style="margin:4px 0 6px">一般關卡打到 <b>1:30</b> 會出現「🎅 搗蛋聖誕老狗」、<b>3:00</b> 會出現「❄️ 暴雪騎士」，打倒牠們拿聖誕鈴鐺（難度越高拿越多，12/24、12/25 加倍），可以換限定聖誕時裝。</p><div class="xmgrid">${XMAS_COS.map(([d,slot,n,a,b,cost])=>{const id='xm_'+d,has=own.includes(id);return `<button class="btn sm ${has?'ghost':''}" data-xbuy="${id}" ${has||(SV.xbell||0)<cost?'disabled':''}>${has?'✔ ':''}${n}${has?'':`・🔔${cost}`}</button>`}).join('')}</div></div>`}
+function xmasKill(e){const X=XMB[e.xev];if(!X)return;G['xd_'+e.xev]=Math.round(G.t-(e.xt0||G.t));const n=X.bell*(xmasDouble()?2:1);const v=Math.round(n);SV.xbell=(SV.xbell||0)+v;G.rw.xbell=(G.rw.xbell||0)+v;banner(`${X.n}被打倒了！🔔 聖誕鈴鐺 +${v}`);fx({k:'rays',x:e.x,y:e.y,R:160,c:X.c,life:.8,max:.8,a0:0});save()}
+function xmasStage(){let s=0;const mx=Math.min(STAGES.length-1,SV.cleared||0);for(let i=0;i<=mx;i++)if(STAGES[i].rec<=SV.blv+4)s=i;return s}
+function xmasStart(){if(!xmasOn())return;const st=xmasStage();newRun(st,null,{heat:0,xmas:1});setTimeout(()=>{if(G&&G.xmasRun&&state==='play'){banner('🎄 聖誕關卡！1:15 搗蛋聖誕老狗、2:50 暴雪騎士');G.banner.life=4}},2600)}
+function drawSnow(c){const t=G.t,n=QL.lvl>0||FXLOW?24:60;c.save();c.fillStyle='rgba(210,235,255,.10)';c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<n;i++){const sp=18+(i*37%23),x=((i*97.3+Math.sin(t*.7+i)*30+t*8)%(W+20)+W+20)%(W+20)-10,y=((i*53.7+t*sp)%(H+20))-10,r=1+(i%3)*.7;c.globalAlpha=.5+.5*((i%5)/5);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}c.restore()}
+function xmasBox(){if(!xmasOn())return '';const own=SV.cown||[];return `<div class="box xmas"><div><b>🎄 聖誕節限定活動</b>　<span class="note">到 1/5 為止・🔔 鈴鐺 <b>${SV.xbell||0}</b>${xmasDouble()?'・今天鈴鐺 ×2！':''}</span></div><p class="note" style="margin:4px 0 6px">按下面的按鈕進入<b>聖誕關卡</b>（會依你的等級選適合的地圖、下著雪）：<b>1:15</b> 出現「🎅 搗蛋聖誕老狗」、<b>2:50</b> 出現「❄️ 暴雪騎士」，打倒牠們拿聖誕鈴鐺（12/24、12/25 加倍），可以換限定聖誕時裝。</p><button class="btn" data-xgo="1" style="margin:0 0 8px">🎄 進入聖誕關卡・${STAGES[xmasStage()].n}</button><div class="xmgrid">${XMAS_COS.map(([d,slot,n,a,b,cost])=>{const id='xm_'+d,has=own.includes(id);return `<button class="btn sm ${has?'ghost':''}" data-xbuy="${id}" ${has||(SV.xbell||0)<cost?'disabled':''}>${has?'✔ ':''}${n}${has?'':`・🔔${cost}`}</button>`}).join('')}</div></div>`}
 function xmasBuy(id){const o=CSM[id];if(!o||!o.lim)return;SV.cown=SV.cown||[];if(SV.cown.includes(id)||(SV.xbell||0)<o.cost)return;SV.xbell-=o.cost;SV.cown.push(id);save();sfx('job');say(`換到「${o.n}」了！到「收藏」→「時裝」穿上它`)}
 
 function cosBonus(id){const o=CSM[id];return [o.bon[0],Math.round(o.bon[1]*starMul((SV.cstar||{})[id])*10)/10]}
@@ -1507,7 +1510,7 @@ function newRun(stage,trialJob,o){
     p:{x:0,y:0,r:13,hp:st.hp,max:st.hp,spd:150,fx:1,fy:0,face:1,inv:0,mv:false},
     st:mkRunSt(st),
     pet:SV.pet&&PM[SV.pet]&&!trialJob?{id:SV.pet,x:-30,y:10,cd:1,dmg:(10+SV.blv*1.2)*(1+.2*((SV.pets[SV.pet]||1)-1))}:null,revive:st.revive,wep:{},pas:{},E:[],P:[],B:[],J:[],Z:[],FX:[],TX:[],spawn:1,eliteT:60,boss:null,bossDone:false,winT:0,shake:0,banner:null,ring2:0,ring4:0,
-    rw:{bxp:0,jxp:0,zeny:0,items:[],cards:[],bones:0}};initPicks(G);G.tBeat=jtFlag('beat')&&!trialJob;G.tAfter=jtFlag('after')&&!trialJob;G.tCounter=jtFlag('counter')&&!trialJob;try{$('lvb').classList.add('hide')}catch(_){};
+    rw:{bxp:0,jxp:0,zeny:0,items:[],cards:[],bones:0}};initPicks(G);G.xmasRun=!!(o&&o.xmas&&xmasOn());G.tBeat=jtFlag('beat')&&!trialJob;G.tAfter=jtFlag('after')&&!trialJob;G.tCounter=jtFlag('counter')&&!trialJob;try{$('lvb').classList.add('hide')}catch(_){};
   const lv0=1+st.bonusLv;initLoadout(G,job,trialJob?'balance':curBuild(job),lv0);if(!trialJob&&st.skn){const cap=G.wcap||wepCap(job);for(const jid of chain(job).slice().reverse())for(const s2 of (JM[jid].sk||[]).filter(Boolean)){if(jid==='novice'&&job!=='novice')continue;if(Object.keys(G.wep).length>=cap)break;if(st.skn[s2.id]&&!G.wep[s2.id])G.wep[s2.id]={l:lv0,cd:.4,a:0,tick:0,s:s2}}}if(!trialJob&&mode!=='raid'&&mode!=='def')applyStyle(G,curBuild(job));
   if(st.freePick)G.pend=1;
   G.cur.drop*=guildDrop()*(1+.2*(G.heat||0));
@@ -2713,7 +2716,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.58.1';
+const VERSION='0.58.2';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2727,6 +2730,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.58.2',d:'12/01',t:'聖誕關卡入口',items:[['新增','「出戰」頁的聖誕活動框多了「🎄 進入聖誕關卡」按鈕：雪地地圖、一直下雪，會依你的等級選適合的難度；1:15 出現搗蛋聖誕老狗、2:50 出現暴雪騎士'],['調整','活動魔王只出現在聖誕關卡，一般關卡不會再出現']]},
  {v:'0.58.1',d:'12/01',t:'聖誕活動調整',items:[['調整','兩隻活動魔王變耐打（原本幾秒就倒），打起來更像魔王；暴雪騎士改成 3:00 出現'],['調整','暴雪騎士衝鋒前，地上會先出現一排藍色預警圈，碰撞和冰晶傷害降低'],['調整','限定時裝的鈴鐺價格降低，全部換齊大約 30 局']]},
  {v:'0.58.0',d:'12/01',t:'🎄 聖誕節限定活動',items:[['活動','12/1～1/5 聖誕節活動！一般關卡打到 1:30 會出現「🎅 搗蛋聖誕老狗」（丟禮物炸彈、派發玩具小兵），3:10 會出現「❄️ 暴雪騎士」（冰霜衝鋒、冰晶爆散）'],['活動','打倒牠們拿 🔔 聖誕鈴鐺，難度越高拿越多，12/24、12/25 鈴鐺加倍'],['活動','在「出戰」頁用鈴鐺換限定時裝：聖誕帽、馴鹿角、條紋圍巾、金鈴鐺、禮物袋、雪花披風、飄雪特效（扭蛋抽不到）']]},
  {v:'0.57.0',d:'12/01',t:'主城按鈕整理',items:[['新增','主城下方多了「收藏」：卡片、毛色、時裝、寵物、商店都在同一個視窗切換，不用再走去找各個 NPC'],['調整','「回家」移到「前往」清單的第一個']]},
@@ -3105,6 +3109,7 @@ function hubClick(e){
   if(d.jtadd||d.jtsub){const ok=jstAdd(d.jtadd||d.jtsub,d.jtadd?1:-1);if(ok){SV.jstNote=0;save();sfx(d.jtadd?'lvl':'ui')}const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(b.id==='jtAuto'){jstAuto();SV.jstNote=0;save();sfx('lvl');renderHub();return}
   if(b.id==='jtReset'){SV.jst={};save();sfx('ui');renderHub();return}
+  if(d.xgo){xmasStart();return}
   if(d.xbuy){xmasBuy(d.xbuy);const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.mod){SV.mods=SV.mods||{};SV.mods[d.mod]=!SV.mods[d.mod];save();const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.hsel){const [si,h]=d.hsel.split(':').map(Number);SV.heatSel=SV.heatSel||{};SV.heatSel[si]=h;save();const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
@@ -3450,7 +3455,7 @@ function drawProj(b){const c=ctx;
 }
 function render(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const si=G?G.stage:0;let cx=menuT*30,cy=menuT*12,sx=0,sy=0;
+  const si=G?(G.xmasRun?3:G.stage):0;let cx=menuT*30,cy=menuT*12,sx=0,sy=0;
   if(G){cx=G.p.x;cy=G.p.y;if(G.shake>0&&state==='play'){sx=R(-1,1)*G.shake*16;sy=R(-1,1)*G.shake*16}}
   ctx.save();ctx.translate(W/2+sx,H/2+sy);ctx.scale(S,S);ctx.translate(-cx,-cy);
   const vw=W/S/2+260,vh=H/S/2+260;
@@ -3492,7 +3497,7 @@ function render(){
   }
   ctx.restore();
   if(flash>0){ctx.fillStyle=`rgba(255,255,255,${Math.min(.5,flash)})`;ctx.fillRect(0,0,W,H)}
-  if(G){try{const nw2=performance.now();if(SV.amb!==false)drawAmbient(ctx,Math.min(.1,(nw2-(G.ambLast||nw2))/1000));G.ambLast=nw2}catch(e){}hud();try{drawRunHUD(ctx)}catch(e){}try{const nw=performance.now();drawLoot(ctx,Math.min(.1,(nw-(G.lootLast||nw))/1000));G.lootLast=nw}catch(e){}}
+  if(G){try{const nw2=performance.now();if(SV.amb!==false)drawAmbient(ctx,Math.min(.1,(nw2-(G.ambLast||nw2))/1000));G.ambLast=nw2}catch(e){}if(G.xmasRun)try{drawSnow(ctx)}catch(e){}hud();try{drawRunHUD(ctx)}catch(e){}try{const nw=performance.now();drawLoot(ctx,Math.min(.1,(nw-(G.lootLast||nw))/1000));G.lootLast=nw}catch(e){}}
 }
 function hud(){
   const c=ctx,j=JM[G.job];
