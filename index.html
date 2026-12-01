@@ -1288,7 +1288,8 @@ const CSET_BONUS=1;
 const xmasOn=()=>{const d=new Date(),m=d.getMonth(),day=d.getDate();return m===11||(m===0&&day<=5)};
 const xmasDouble=()=>{const d=new Date();return d.getMonth()===11&&(d.getDate()===24||d.getDate()===25)};
 const XMAS_COS=[['santa','head','聖誕帽・閃耀版','#d8263a','#ffffff',20],['reindeer','head','馴鹿角・紅鼻子','#8a5a3a','#e0303a',20],['scarf','neck','聖誕條紋圍巾','#d8263a','#2e8a4a',15],['bell','neck','聖誕金鈴鐺','#ffd23a','#d8263a',15],['sack','back','禮物袋','#d8263a','#ffd23a',30],['cape','back','雪花披風','#f4fbff','#7fc8ff',30],['aura','aura','飄雪','#ffffff','#bfe6ff',45,'snow'],['icecrown','head','冰晶王冠','#bfe6ff','#ffffff',40,null,4,'crown'],['aurora','aura','極光','#7fffd4','#c9a2ff',60,'snow',6,'aura']];
-for(const [d,slot,n,a,b,cost,kind,req,sty] of XMAS_COS){const o={id:'xm_'+d,slot,d:sty||d,a,b,kind:kind||null,rar:3,n,lim:1,cost,req:req||0,bon:['exp',0]};COS.push(o);CSM[o.id]=o}
+const XCOS_BON={santa:'exp',reindeer:'spd',scarf:'hp',bell:'crit',sack:'zeny',cape:'cd',aura:'area',icecrown:'atk',aurora:'atk'};
+for(const [d,slot,n,a,b,cost,kind,req,sty] of XMAS_COS){const bk=XCOS_BON[d]||'exp',o={id:'xm_'+d,slot,d:sty||d,a,b,kind:kind||null,rar:3,n,lim:1,cost,req:req||0,bon:[bk,Math.round(SBV[bk][3]*.5*10)/10]};COS.push(o);CSM[o.id]=o}
 const XMB={xsanta:{n:'搗蛋聖誕老狗',t:120,hp:.8,bell:3,c:'#d8263a'},xknight:{n:'哈士奇冰騎士',t:Infinity,hp:1.1,bell:5,c:'#7fd6ff'}};
 function xmasSpawn(type){const p=G.p,a=R(0,TAU),d=Math.hypot(W,H)/S/2+20;const e=spawnEnemy(type,true,p.x+Math.cos(a)*d,p.y+Math.sin(a)*d);const X=XMB[type];
   e.aff=[];e.shield=0;e.xev=type;e.xt0=G.t;e.r=28;e.hp=e.max=Math.round(4200*balK('bhp',G.stage)*SG().hp*G.mul.hp*X.hp);e.at=2.5;e.st=5;e.kbr=1;e.dmg=Math.round(e.dmg*(type==='xknight'?.4:.7));
@@ -1354,7 +1355,7 @@ function wbBox(){if(!SV.breed)return '';const v=wbVar(),done=SV.wbDay===twDay(),
   ${top.length?`<p class="note" style="margin:0 0 4px">本週排行：${top.map((r,i)=>`${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(r.name||r.username||'狗狗')} ${(+r.wbv||0).toLocaleString()}`).join('　')}</p>`:''}
   <button class="btn" data-wbgo="1" ${done||lock?'disabled':''} style="margin:0 0 4px">${lock?`🔒 Base Lv ${WB_LV} 開放`:done?'今天已挑戰（明天再來）':'⚔️ 挑戰世界魔王（今天剩 1 次）'}</button></div>`}
 const CSLOTN={head:'頭飾',neck:'脖子',back:'背後',aura:'光環'};
-function cosReveal(id){const o=CSM[id],ov=$('cosrevov');if(!o||!ov)return;$('crN').textContent=o.n;$('crD').textContent=`聖誕節限定時裝・${CSLOTN[o.slot]||''}・到「收藏」→「時裝」也能換`;const pc=document.createElement('canvas');pc.width=pc.height=300;try{portrait(pc,curSkin(),SV.job,1.2,false,{...(SV.wear||{}),[o.slot]:id})}catch(e){}
+function cosReveal(id){const o=CSM[id],ov=$('cosrevov');if(!o||!ov)return;$('crN').textContent=o.n;$('crD').textContent=`聖誕節限定時裝・${CSLOTN[o.slot]||''}・收藏加成 ${modTxt([cosBonus(id)])}（不用穿也有效）`;const pc=document.createElement('canvas');pc.width=pc.height=300;try{portrait(pc,curSkin(),SV.job,1.2,false,{...(SV.wear||{}),[o.slot]:id})}catch(e){}
   ov.classList.remove('hide');sfx('legend');setTimeout(()=>sfx('s_gift'),380);try{renderHub()}catch(e){}
   $('crWear').onclick=()=>{SV.wear=SV.wear||{};SV.wear[o.slot]=id;save();ov.classList.add('hide');sfx('s_ding');try{renderHub()}catch(e){}};$('crOk').onclick=()=>ov.classList.add('hide');
   const cv=$('crCv'),c=cv.getContext('2d'),t0=performance.now(),cols=['rgba(255,210,58,.38)','rgba(216,38,58,.26)','rgba(46,154,74,.26)'];
@@ -2830,7 +2831,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.62.1';
+const VERSION='0.62.2';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2844,6 +2845,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.62.2',d:'12/02',t:'聖誕時裝加成',items:[['修正','聖誕限定時裝原本的收藏加成是 0，現在跟一般 SSR 時裝一樣有加成（例如聖誕帽經驗 +6%、圍巾生命 +25、冰晶王冠傷害 +2.5%），已經換到的也會自動生效']]},
  {v:'0.62.1',d:'12/02',t:'等級壓制・擊殺音效',items:[['新增','等級壓制：Base Lv 比關卡推薦低 5 級以內不影響；再往下每低 1 級，你的傷害 -2%、受到的傷害 +2%（最多各 50%）。聖誕雪鎮、無限之塔、本週魔王都適用，出戰頁會顯示你會被壓制多少'],['調整','擊殺音效更清楚：小怪被打倒時會「啵」一聲（音高會變化），不會再被打擊聲蓋掉；菁英的聲音更重']]},
  {v:'0.62.0',d:'12/02',t:'世界魔王・強化調整',items:[['新增','世界魔王「天狼」（Base Lv 20 開放）：每天挑戰 1 次，3 分鐘內比總傷害；天狼打不死，每 60 秒更狂暴，倒下也照打出的傷害算分。入口在「出戰」頁'],['新增','天狼每週換一種形態（炎／冰／雷／影），招式不同，弱點也不同（魔法、物理、遠程招式或爆擊傷害 +25%），每種職業輪流吃香'],['新增','每日傷害獎勵：參加、15 萬、50 萬、150 萬、400 萬，可以拿 🦴、💎、🔮；每週一 0 點（台灣時間）結算排行，前 10 名有獎勵，前三名得到一週稱號。排行榜多了「世界魔王」分頁（要登入雲端存檔）'],['調整','裝備強化效果調低：精煉每級主屬性 +10% → +4%（+10 是 +40%），升星每顆 +12% → +5%（★5 是 +25%），已經強化過的裝備也會一起調整。原本把低階裝備強化滿，就能跨很多等級打怪']]},
  {v:'0.61.0',d:'12/02',t:'新稀有度・聖誕修正',items:[['新增','傳說之上多了三種稀有度：🔴神話（主屬性 ×3.4）、⚫深淵（×3.8，多一條有代價的「深淵詞條」）、🌈虹光（×4.2，深淵詞條更強）；都是 5 條詞條、3 個卡片孔'],['新增','取得方式：難5 以上、無限之塔 50 層以上、聖誕雪鎮玩具級、本週魔王掉落的傳說有機率直接變成更高稀有度；也可以用新素材「🔮 深淵結晶」把傳說一路升階上去（高難度魔王有機率掉）'],['新增','兌換聖誕時裝時會跳出展示畫面，可以馬上穿上'],['修正','聖誕雪鎮的小怪強度改成跟那張地圖的怪物一樣（原本只有大約一半，所以太好打）'],['修正','打完聖誕雪鎮不會再跳出一般關卡的劇情；結算的「再挑戰一次」會回到聖誕雪鎮'],['修正','角色、收藏頁上方的分頁列往下捲時，不會再跟內容疊在一起']]},
