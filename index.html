@@ -1279,7 +1279,7 @@ for(const [d,slot,n,a,b,cost,kind,req,sty] of XMAS_COS){const o={id:'xm_'+d,slot
 const XMB={xsanta:{n:'搗蛋聖誕老狗',t:120,hp:.8,bell:3,c:'#d8263a'},xknight:{n:'哈士奇冰騎士',t:Infinity,hp:1.1,bell:5,c:'#7fd6ff'}};
 function xmasSpawn(type){const p=G.p,a=R(0,TAU),d=Math.hypot(W,H)/S/2+20;const e=spawnEnemy(type,true,p.x+Math.cos(a)*d,p.y+Math.sin(a)*d);const X=XMB[type];
   e.aff=[];e.shield=0;e.xev=type;e.xt0=G.t;e.r=28;e.hp=e.max=Math.round(4200*balK('bhp',G.stage)*SG().hp*G.mul.hp*X.hp);e.at=2.5;e.st=5;e.kbr=1;e.dmg=Math.round(e.dmg*(type==='xknight'?.4:.7));
-  try{if(!G.boss)playMusic('xboss')}catch(_){}banner(type==='xsanta'?'🎅 搗蛋聖誕老狗出現了！打倒牠拿聖誕鈴鐺':'❄️ 哈士奇冰騎士出現了！小心冰霜衝鋒');sfx('bossin');G.shake=Math.max(G.shake,.3);return e}
+  spdReset();try{if(!G.boss)playMusic('xboss')}catch(_){}banner(type==='xsanta'?'🎅 搗蛋聖誕老狗出現了！打倒牠拿聖誕鈴鐺':'❄️ 哈士奇冰騎士出現了！小心冰霜衝鋒');sfx('bossin');G.shake=Math.max(G.shake,.3);return e}
 function xmasTick(){if(!G.xmasRun||G.trial||G.coop||G.bossArena)return;for(const k in XMB){const f='xs_'+k;if(!G[f]&&G.t>=XMB[k].t){G[f]=1;xmasSpawn(k)}}}
 function xmasAI(e,dt){const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);e.at-=dt;e.st-=dt;
   if(e.xev==='xsanta'){
@@ -1569,6 +1569,7 @@ function pause(){if(G&&G.coop&&!G.coop.ended){if(state==='play'||state==='level'
   show('pause')}
 function resume(){state='play';show(null);last=performance.now();try{lvBtn()}catch(e){}try{frame.focus({preventScroll:true})}catch(e){}}
 function banner(s){G.banner={s,life:3}}
+function spdReset(){if(!G||!(G.speed>1))return;G.speed=1;try{$('spdb').textContent='×1'}catch(e){}setTimeout(()=>{if(G&&state==='play')txt(G.p.x,G.p.y-70,'魔王出現，速度回到 ×1','#ffe27a',true)},400)}
 function txt(x,y,s,c,big){if(G.TX.length>(QL.lvl>0||G.E.length>250?30:60)){if(!big)return;G.TX.shift()}const l=big?.9:.7;G.TX.push({x,y,s:typeof s==='number'?String(Math.round(s)):String(s).replace(/(\d+\.\d)\d+/g,'$1'),c,life:l,max:l,big})}
 function fx(o){const cap=QL.lvl>0||G.E.length>250?160:300;if(G.FX.length>cap){if(o.k==='pt'||o.k==='spark')return o;G.FX.shift()}G.FX.push(o);return o}
 function sparks(x,y,n,c,sp,life,g){sp=sp||160;life=life||.45;for(let i=0;i<n;i++){const a=R(0,TAU),v=R(sp*.3,sp);fx({k:'pt',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:R(1.5,3.5),c,life:life*R(.6,1),max:life,g:g||0})}}
@@ -1908,13 +1909,13 @@ function updWorld(dt){const p=G.p;
   if(G.spawn<=0&&!(WV&&WV.rest&&!G.boss)&&!G.bossArena){G.spawn=Math.max(.16,.9-TT/330)*(G.boss&&!G.boss.guard?2.2:G.boss?1.6:1)*(WV?1.6:1);const nf=(1.4+TT/55)*G.cur.spawn*(WV?[1,1.1,1.2,1.3,1.4,1.5,1.6][G.stage]||1.5:1),n=Math.floor(nf)+(Math.random()<nf%1?1:0);for(let i=0;i<n&&G.E.length<(IS_TOUCH?360:520);i++)spawnEnemy(pickType(TT))}
   if(G.t>=G.eliteT){G.eliteT+=G.eliteGap;if(!G.bossArena)spawnEnemy(pickType(TT),true)}
   if(G.mode!=='tower'&&!WV){const P=SG().pool;if(!G.ringW&&G.t>=105){G.ringW=1;banner('小心！怪物要從四面八方包圍過來了')}if(!G.ring2&&G.t>=110){G.ring2=1;ring(P[1],G.stage===0&&!G.heat?18:28)}if(!G.ring4&&G.t>=220){G.ring4=1;ring(P[2],32)}}
-  if(G.mode==='tower'){G.ft+=dt;if(!G.boss&&G.ft>=40){const a=R(0,TAU),d=Math.hypot(W,H)/S/2,sg=SG(),hp=4200*sg.hp*G.mul.hp*.16;const e={type:sg.bt,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,r:34,hp,max:hp,spd:46,dmg:Math.round(18*sg.dmg*G.mul.dmg),boss:true,guard:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:5};G.E.push(e);G.boss=e;banner(`第 ${G.floor} 層守衛出現了！`);sfx('bossin');playMusic('boss'+G.stage)}}
+  if(G.mode==='tower'){G.ft+=dt;if(!G.boss&&G.ft>=40){const a=R(0,TAU),d=Math.hypot(W,H)/S/2,sg=SG(),hp=4200*sg.hp*G.mul.hp*.16;const e={type:sg.bt,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,r:34,hp,max:hp,spd:46,dmg:Math.round(18*sg.dmg*G.mul.dmg),boss:true,guard:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:5};G.E.push(e);G.boss=e;spdReset();banner(`第 ${G.floor} 層守衛出現了！`);sfx('bossin');playMusic('boss'+G.stage)}}
   G.shT=(G.shT||70)-dt;if(G.shT<=0&&!G.boss){G.shT=75;const a=R(0,TAU);G.Z.push({k:'shrine',x:p.x+Math.cos(a)*260,y:p.y+Math.sin(a)*260,life:35,max:35});banner('附近出現了祭壇！')}
   if(G.mode!=='tower'&&!G.warned&&G.t>=G.bossT-15){G.warned=1;banner(`${SG().boss}即將出現！`);sfx('bossin')}
   if(G.mode!=='tower'&&G.boss&&!G.bossDone&&G.t>=G.bossT+BOSS_ESC*(G.duelOn?1.4:1)&&!G.winT){G.escaped=1;sfx('lose');end(false);return true}
   if(G.mode!=='tower'&&!G.boss&&!G.bossDone&&G.t>=G.bossT){const a=R(0,TAU),d=Math.hypot(W,H)/S/2,hp=4200*balK('bhp',G.stage)*SG().hp*G.mul.hp*(G.mode==='weekly'?2.6/1.7:G.heat?1:([.75,.95][G.stage]||1))*(G.mode!=='weekly'&&G.stage<=4?(G.stage>=3?1.3:1.15):1);
     const e={type:SG().bt,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,r:46,hp,max:hp,spd:42,dmg:Math.round(24*SG().dmg*balK('edmg',G.stage)),boss:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:5};if(G.stage===0)e.dmg=Math.round(e.dmg*.75);if(G.xmasRun){e.xev='xknight';e.xt0=G.t;e.at=3.5;e.irT=5;e.dmg=Math.round(e.dmg*.8)}
-    e.ent=2.5;G.E.push(e);G.boss=e;banner(`${SG().boss}出現了！`);playMusic('boss'+G.stage);sfx('bossin');bossRoar();
+    e.ent=2.5;G.E.push(e);G.boss=e;spdReset();banner(`${SG().boss}出現了！`);playMusic('boss'+G.stage);sfx('bossin');bossRoar();
     if(!G.coop){duelStart(e)}}
   if(G.winT>0){G.winT-=dt;if(G.winT<=0){end(true);return true}}
 
@@ -2745,7 +2746,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.60.1';
+const VERSION='0.60.2';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2759,6 +2760,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.60.2',d:'12/02',t:'加速自動恢復',items:[['調整','開了 ×2、×3 加速時，魔王（包括聖誕老狗、無限之塔守衛）出現會自動回到 ×1，避免來不及反應']]},
  {v:'0.60.1',d:'12/02',t:'聖誕雪鎮難度',items:[['新增','聖誕雪鎮可以自己選難度：草原級～玩具級共 7 級，打得到哪張地圖就開到哪一級，怪物強度和掉落的裝備等級跟那張地圖一樣'],['新增','越難獎勵越好：兩隻活動魔王的鈴鐺最多 ×1.75；熔岩級以上小怪偶爾會掉鈴鐺；裝備比較容易出高稀有度'],['新增','高難度限定時裝：「冰晶王冠」（天空級以上打倒哈士奇冰騎士）、「極光」光環（玩具級打倒哈士奇冰騎士）'],['調整','聖誕雪鎮的名字會顯示難度，例如「聖誕雪鎮・冰霜級」']]},
  {v:'0.60.0',d:'12/02',t:'聖誕雪鎮・打擊感',items:[['新增','聖誕關卡改成專屬地圖「聖誕雪鎮」，小怪全部換成聖誕怪：薑餅人、聖誕襪怪、拐杖糖蝙蝠、小雪人、禮物盒怪；菁英是會遠程攻擊的胡桃鉗士兵'],['調整','2:00 出現中途魔王「搗蛋聖誕老狗」；4:00 最終魔王「哈士奇冰騎士」登場並進入決鬥（冰霜衝鋒、冰晶雨），打倒牠就通關'],['調整','聖誕雪鎮的難度會配合你的等級；通關不算一般關卡的進度和星星；結算畫面會顯示這局拿到的聖誕鈴鐺'],['新增','打擊感：怪物被打倒時會先閃白、膨脹一下再爆開，並加上擊殺音效（音高會隨機變化，菁英的聲音比較重）']]},
  {v:'0.59.2',d:'12/01',t:'名稱整理',items:[['調整','第二隻聖誕活動魔王改名為「哈士奇冰騎士」，頭盔下多了哈士奇的鼻子'],['調整','元素巫犬的冰系大招改名為「冰風狂吠」；功夫犬系的大招跳出的字改成招式本身的名字'],['調整','部分招式改名：超大肉球拳、肉球連打、炸毛甩甩、巨大肉球砲、飛速連丟、購物車大暴衝（效果不變）'],['修正','舊的更新紀錄裡一些職業、招式名稱統一成遊戲內現在的名字']]},
