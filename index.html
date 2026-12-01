@@ -283,7 +283,8 @@ kbd{font:700 13px Fredoka,sans-serif;background:#24452d;border-radius:6px;paddin
       <button id="pbtn" class="pbtn hide" aria-label="暫停">II</button><button id="lvb" class="lvb hide" aria-label="選擇升級">升級</button>
       <button id="sbtn" class="sbtn" aria-label="關閉聲音">♪</button>
       <button id="dashb" class="dashb hide" aria-label="衝刺">衝</button>
-      <button id="spdb" class="pbtn hide" style="top:auto;bottom:12px;right:60px;z-index:6" aria-label="切換速度">×1</button>
+      <button id="lootb" class="pbtn hide" style="top:92px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:auto;height:42px;padding:0 20px;font-size:16px;font-weight:900;z-index:6;background:#f5c542;color:#3a2a10;box-shadow:0 4px 0 #b8861a">結算 ▶</button>
+<button id="spdb" class="pbtn hide" style="top:auto;bottom:12px;right:60px;z-index:6" aria-label="切換速度">×1</button>
       <div id="townui" class="townui hide"><div id="npcpop" class="npcpop hide"></div><div class="tinfo" id="tinfo" style="cursor:pointer" title="查看角色屬性"></div><div class="tinfo t2 hide" id="tinfo2"></div><button id="talkb" class="btn talkb hide"></button><div id="editbar" class="editbar hide"></div><div id="netchip" class="netchip hide"></div><div id="emoteb" class="emoteb hide"></div><div id="peerm" class="peerm hide"></div><div id="invpop" class="invpop hide"></div><div class="tbtns" id="tbtns"></div><button class="setb" id="setb" aria-label="設定">⚙️</button></div>
       <div class="reffx hide" id="reffx"><div class="rfcard" id="rfcard"></div></div><div class="hub hide" id="hub">
         <div class="htop"><button class="btn sm ghost" id="hubBack" style="margin:0">← 回城鎮</button><canvas id="hubDog" width="168" height="128"></canvas><div class="hinfo" id="hinfo"></div><div class="zeny" id="hzeny"></div><div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="newsBtn" style="margin:0">📰 最新消息</button><button class="btn sm" id="rankBtn" style="margin:0">🏆 排行榜</button><button class="btn sm" id="acctBtn" style="margin:0">登入／註冊</button></div></div>
@@ -655,6 +656,8 @@ const STAGES=[
  {n:'天空之城',rec:60,hp:20,dmg:6,rw:15,boss:'雷鳥',bt:'thunderbird',pool:['cloud','gargoyle','imp','owl','knight'],g:['#a8c8e8','#88a8d0','#d8e8f8'],col:'#5a6ab8'},
  {n:'黃沙金字塔',rec:75,hp:42,dmg:10,rw:24,boss:'法老貓王',bt:'pharaoh',pool:['scarab','cactus','mummy','sandworm','gargoyle'],g:['#e2c68c','#c9a86a','#f2deb0'],col:'#b8863a'},
  {n:'玩具時計塔',rec:90,hp:78,dmg:15,rw:38,boss:'時計魔王',bt:'clockking',pool:['balloon','gearbot','tinsoldier','toybox','cloud'],g:['#dcc4ea','#bc9ccc','#f2e2fa'],col:'#8a5ab8'}];
+/* V0.63 難度加強：真人比機器人會走位，第二張地圖起怪物血量 +30%、傷害 +25%（魔王一起） */
+for(let i=1;i<STAGES.length;i++){STAGES[i].hp*=1.3;STAGES[i].dmg*=1.25}
 
 const SG=()=>(G&&G.xsg)||STAGES[G.stage];
 /* ---------- monsters & cards ---------- */
@@ -871,7 +874,7 @@ function genItem(stage,minR,o){o=o||{};
   return it;
 }
 const BAG=120;
-const mainVal=it=>{const F=SV.fair&&calcFair;return Math.round(it.main*(it.slot==='weapon'?.7:1)*(MAINW[it.slot]||1)*(1+REF_STEP*(F?0:it.ref))*(1+STAR_STEP*(F?0:(it.star||0))))};let calcFair=false;
+const mainVal=it=>{const F=SV.fair&&calcFair,v=it.main*(it.slot==='weapon'?.7:1)*(MAINW[it.slot]||1)*(1+REF_STEP*(F?0:it.ref))*(1+STAR_STEP*(F?0:(it.star||0)));return MAINK[it.slot]==='crit'?Math.max(.1,Math.round(v*10)/10):Math.round(v)};let calcFair=false;
 const itemReq=it=>Math.max(1,(STAGES[it.stage||0]||STAGES[0]).rec-6*(SV.reb||0));const lvOK=it=>!it||SV.blv>=itemReq(it);
 const mainTxt=it=>MAINK[it.slot]==='atk'?`傷害 +${mainVal(it)}%`:MAINK[it.slot]==='hp'?`生命 +${mainVal(it)}`:`爆擊率 +${mainVal(it)}%`;
 const skbTxt=it=>{if(!it||!it.skb)return '';let n=it.skb[0];for(const j in JM){const f=(JM[j].sk||[]).find(x=>x&&x.id===it.skb[0]);if(f){n=f.n;break}}return `「${n}」傷害 +${it.skb[1]}%`};
@@ -950,7 +953,7 @@ function powerOf(st){st=st||calcStats0();const dt=jobDT(SV.job),sm=dt==='mag'?st
 const MODS={crowd:['👥 怪物大軍','怪物數量 +40%',.25],swift:['💨 迅捷','怪物移動速度 +15%',.2],elite:['💀 菁英橫行','菁英出現得更頻繁（間隔 -40%）',.25],glass:['💔 玻璃心','受到傷害 +30%',.3]};
 const modLoot=()=>1+Object.keys(MODS).reduce((a,k)=>a+((SV.mods||{})[k]?MODS[k][2]:0),0);
 function modsBox(){const M=SV.mods||{},on=Object.keys(MODS).filter(k=>M[k]).length;return `<div class="box mods"><div><b>⭐ 關卡星星 ${starTot()}/${STAR_MAXT()}</b>　<span class="note">★通關　★全程生命沒低於 50%　★魔王戰生命沒低於 80%（集滿有稱號、限定毛色）</span></div><div style="margin-top:6px"><b>你的戰力 ${gearScore()}</b>　<span class="note">（看攻擊、爆擊、冷卻、生命、減傷算出來的；關卡下面有推薦戰力）</span></div><div style="margin-top:6px"><b>挑戰詞綴</b>　<span class="note">打開越多，裝備和卡片掉率、金幣越多（目前掉寶 ×${modLoot().toFixed(2)}）・只影響一般關卡</span></div><div class="heat" style="margin-top:4px">${Object.keys(MODS).map(k=>`<button class="btn sm ${M[k]?'':'ghost'}" data-mod="${k}" title="${MODS[k][1]}">${MODS[k][0]}${M[k]?' ✓':''}</button>`).join('')}</div>${on?`<p class="note" style="margin:4px 0 0">${Object.keys(MODS).filter(k=>M[k]).map(k=>MODS[k][1]+`（掉寶 +${Math.round(MODS[k][2]*100)}%）`).join('、')}</p>`:''}</div>`}
-const REC_GS=[60,120,250,520,850,1400,2300,3200];
+const REC_GS=[60,120,250,520,850,1400,2300,3200].map((v,i)=>i>=1&&i<7?Math.round(v*1.15/10)*10:v);
 const gearScore=()=>{try{return Math.round(powerOf().p*10)}catch(e){return 0}};
 function tryWear(sl,it){const o=SV.eq[sl];SV.eq[sl]=it;const r=powerOf();SV.eq[sl]=o;return r}
 function autoEquip(){let n=0;for(let pass=0;pass<2;pass++)for(const sl of EQK){let best=-1,bp=SV.eq[sl]?powerOf().p:0;SV.inv.forEach((it,i)=>{if(it.slot===eqType(sl)&&canWear(it)&&lvOK(it)){const r=tryWear(sl,it).p;if(r>bp*1.0001){bp=r;best=i}}});if(best>=0){const it=SV.inv.splice(best,1)[0];if(SV.eq[sl])SV.inv.push(SV.eq[sl]);SV.eq[sl]=it;n++}}return n}
@@ -1776,6 +1779,12 @@ function drawLoot(c,dt){const Q=G.lootQ;if(!Q||!Q.length)return;const LIFE=2.4;l
     c.font='700 11px "Noto Sans TC",sans-serif';c.fillStyle='rgba(255,255,255,.85)';let sub=`${SLOTN[it.slot]||''}　${typeof mainTxt==='function'?mainTxt(it):''}`;if(sub.length>18)sub=sub.slice(0,18)+'…';c.fillText(sub,x+58,y+30);
     c.restore();y+=h+6}}
 function dropShow(it,x,y){if(!it)return;const RR=RAR[it.rar]||RAR[0];(G.lootQ=G.lootQ||[]).push({it,t:0});if(G.lootQ.length>3)G.lootQ.shift();if(it.rar>=3){fx({k:'pillar',x,y,c:rarFx(it.rar),life:it.rar>=5?2.4:1.6,max:it.rar>=5?2.4:1.6});txt(x,y-56,`${RR.n}！${it.n||''}`,rarFx(it.rar),true);sfx('job');if(it.rar>=4){sfx('legend');banner(`${it.rar>=5?'🌈':'✨'} 掉落${RR.n}裝備：${it.n||''}！`);flash=it.rar>=5?.55:.35;G.hs=.25;G.shake=Math.max(G.shake,it.rar>=5?.5:.3);if(it.rar>=5)fx({k:'rays',x,y,R:220,c:rarFx(it.rar),life:1.2,max:1.2,a0:0})}}else{txt(x,y-30,'掉落裝備！','#ffab3d',true);sfx('drop')}}
+const LOOT_T=9;
+function lootPhase(e){G.winT=LOOT_T;G.lootT0=G.t;G.p.inv=Math.max(G.p.inv||0,LOOT_T+1);G.B=[];G.Z=G.Z.filter(z=>z.k!=='bz'&&z.k!=='calt');
+  for(const o of G.E){if(o.dead||o===e)continue;o.dead=true;if(G.FX.length<220)fx({k:'poof',x:o.x,y:o.y,R:o.r*1.6,c:EC[o.type]||'#e8f5c8',life:.35,max:.35})}
+  for(const j of G.J)if(j.coin&&!j.got){const a=R(0,TAU),d=R(40,120);j.x=e.x+Math.cos(a)*d;j.y=e.y+Math.sin(a)*d}
+  const n=1+(Math.random()<.5?1:0);for(let i=0;i<n;i++){const a=i*TAU/n+R(-.4,.4),d=R(70,120),it=genItem(G.stage,1);G.J.push({x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d,v:0,item:it,m:false})}
+  setTimeout(()=>{if(G&&G.bossDone&&state==='play'){banner(`撿寶時間！${LOOT_T} 秒內把掉落物撿起來，或按「結算」`);G.banner.life=2.6}},1300)}
 function kill(e){
   e.dead=true;G.kills++;runKill(e);if(e.xev)xmasKill(e);else if(G.xmasRun&&!e.boss&&!e.elite&&(G.xtier||0)>=2&&Math.random()<.0002*G.xtier){const v=xmasDouble()?2:1;SV.xbell=(SV.xbell||0)+v;G.rw.xbell=(G.rw.xbell||0)+v;txt(e.x,e.y-26,`🔔 +${v}`,'#ffe27a',true);fx({k:'ring',x:e.x,y:e.y,R:34,c:'#ffe27a',life:.4,max:.4});sfx('s_ding')}if((e.elite||e.boss)&&!G.coop){if(e.boss||!(G.hsCd>0)){G.hs=Math.max(G.hs||0,e.boss?.18:.05);G.hsCd=1.2}G.shake=Math.max(G.shake,e.boss?.5:.18);fx({k:'ring',x:e.x,y:e.y,R:e.boss?160:70,c:'#fff3b0',life:.35,max:.35})}if(!e.boss){sfx(e.elite?'kill2':'kill',R(.85,1.22),e.elite?.05:.06);if(!e.col&&!G.vis&&G.FX.length<(FXLOW?140:260)){const ang=((G.t*6+e.ph)%TAU+TAU)%TAU,dl=e.elite?.22:.14;G.FX.push({k:'die',t:e.type,x:e.x,y:e.y,s:e.r/12,fl:e.face<0,fr:Math.floor(ang/TAU*EC_FR)%EC_FR,st:G.stage,life:dl,max:dl})}}if(G.sty&&!G.coop)styKill(e);if(e.elite)G.eliteKills=(G.eliteKills||0)+1;if(e.aff){if(e.aff.includes('split'))for(let i=0;i<4;i++){const s2=spawnEnemy(e.type,false,e.x+R(-20,20),e.y+R(-20,20));s2.hp*=2;s2.max=s2.hp}if(e.aff.includes('boom'))G.Z.push({k:'bz',x:e.x,y:e.y,R:90,life:.9,max:.9,dmg:Math.round(e.dmg*1.2),c:'#ff6a2e'})}if(G.st.leech)heal(G.st.leech);if(e.boss)G.bossKills=(G.bossKills||0)+1;const ec=EC[e.type]||'#e8f5c8';if(G.FX.length<220){fx({k:'puff',x:e.x,y:e.y,R:e.r*1.6,c:ec,life:.32,max:.32});for(let i=0;i<(e.elite||e.boss?10:4);i++){const a=R(0,TAU),v=R(120,260);fx({k:'pt',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:R(1.6,2.8),c:ec,life:R(.25,.45),max:.45})}}fx({k:'poof',x:e.x,y:e.y,R:e.r*1.8,c:ec,life:.28,max:.28});for(let i=0;i<(e.boss?30:7);i++){const a=R(0,TAU),v=R(80,240);fx({k:'chunk',x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-140,s:R(2,4.5)*(e.r/12),c:ec,life:.5,max:.5,g:700})}
   const sg=SG(),xp=e.boss?(G.duelOn&&!e.guard?900:200):e.elite?20:(e.xpv||ET[e.type].xp);
@@ -1789,7 +1798,7 @@ function kill(e){
     if(e.guard){const it=genItem(G.stage,G.floor%10===0?2:G.floor%5===0?1:0);G.rw.items.push(it);dropShow(it,e.x,e.y)}else if(e.boss){const hr=(G.heat||0)>=5||G.mode==='weekly'?3:(G.heat||0)>=3?[2,2,3]:null;G.bossPick=hr===3?[genItem(G.stage,3),genItem(G.stage,3),genItem(G.stage,Math.random()<.3?4:3)]:hr?[genItem(G.stage,2),genItem(G.stage,2),genItem(G.stage,3)]:[genItem(G.stage,2),genItem(G.stage,2),genItem(G.stage,Math.random()<.35?3:2)]}else if(e.elite){const it=genItem(G.stage,0);G.rw.items.push(it);dropShow(it,e.x,e.y)}else if(Math.random()<.004*G.cur.drop){const it=genItem(G.stage,0);G.rw.items.push(it);dropShow(it,e.x,e.y)}}
   if(e.guard){floorUp();return}
   if(e.boss&&G.coop&&G.coop.mode==='def'){G.boss=null;banner(`${sg.boss}被打倒了！`);flash=.4;return}
-  if(e.boss){G.bossArena=null;G.bossDone=true;G.boss=null;G.winT=1.6;banner(G.coop?'灰霧大魔王被打倒了！':`${sg.boss}倒下了！`);flash=.6;return}
+  if(e.boss){G.bossArena=null;G.bossDone=true;G.boss=null;G.winT=1.6;banner(G.coop?'灰霧大魔王被打倒了！':`${sg.boss}倒下了！`);flash=.6;if(!G.coop&&!G.trial)lootPhase(e);return}
   G.J.push({x:e.x,y:e.y,v:(e.elite?12:(e.xpv||ET[e.type].xp))*(G.coop?1:Math.pow(balK('ehp',G.stage),.7)),m:false});
   if(e.elite||Math.random()<.012)G.J.push({x:e.x+10,y:e.y,v:0,heal:30,m:false});
   if(e.elite)G.J.push({x:e.x,y:e.y+14,v:0,chest:1,m:false});
@@ -1989,8 +1998,8 @@ function updWorld(dt){const p=G.p;
   G.spawn-=dt;
   const TT=tE();
   const WV=waveOn()?waveTick(dt):null;try{xmasTick()}catch(e){}
-  if(G.spawn<=0&&!(WV&&WV.rest&&!G.boss)&&!G.bossArena){G.spawn=Math.max(.16,.9-TT/330)*(G.boss&&!G.boss.guard?2.2:G.boss?1.6:1)*(WV?1.6:1);const nf=(1.4+TT/55)*G.cur.spawn*(WV?[1,1.1,1.2,1.3,1.4,1.5,1.6][G.stage]||1.5:1),n=Math.floor(nf)+(Math.random()<nf%1?1:0);for(let i=0;i<n&&G.E.length<(IS_TOUCH?360:520);i++)spawnEnemy(pickType(TT))}
-  if(G.t>=G.eliteT){G.eliteT+=G.eliteGap;if(!G.bossArena)spawnEnemy(pickType(TT),true)}
+  if(G.spawn<=0&&!(WV&&WV.rest&&!G.boss)&&!G.bossArena&&!G.bossDone){G.spawn=Math.max(.16,.9-TT/330)*(G.boss&&!G.boss.guard?2.2:G.boss?1.6:1)*(WV?1.6:1);const nf=(1.4+TT/55)*G.cur.spawn*(WV?[1,1.1,1.2,1.3,1.4,1.5,1.6][G.stage]||1.5:1),n=Math.floor(nf)+(Math.random()<nf%1?1:0);for(let i=0;i<n&&G.E.length<(IS_TOUCH?360:520);i++)spawnEnemy(pickType(TT))}
+  if(G.t>=G.eliteT){G.eliteT+=G.eliteGap;if(!G.bossArena&&!G.bossDone)spawnEnemy(pickType(TT),true)}
   if(G.mode!=='tower'&&!WV){const P=SG().pool;if(!G.ringW&&G.t>=105){G.ringW=1;banner('小心！怪物要從四面八方包圍過來了')}if(!G.ring2&&G.t>=110){G.ring2=1;ring(P[1],G.stage===0&&!G.heat?18:28)}if(!G.ring4&&G.t>=220){G.ring4=1;ring(P[2],32)}}
   if(G.mode==='tower'){G.ft+=dt;if(!G.boss&&G.ft>=40){const a=R(0,TAU),d=Math.hypot(W,H)/S/2,sg=SG(),hp=4200*sg.hp*G.mul.hp*.16;const e={type:sg.bt,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,r:34,hp,max:hp,spd:46,dmg:Math.round(18*sg.dmg*G.mul.dmg),boss:true,guard:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:5};G.E.push(e);G.boss=e;spdReset();banner(`第 ${G.floor} 層守衛出現了！`);sfx('bossin');playMusic('boss'+G.stage)}}
   G.shT=(G.shT||70)-dt;if(G.shT<=0&&!G.boss){G.shT=75;const a=R(0,TAU);G.Z.push({k:'shrine',x:p.x+Math.cos(a)*260,y:p.y+Math.sin(a)*260,life:35,max:35});banner('附近出現了祭壇！')}
@@ -2000,7 +2009,7 @@ function updWorld(dt){const p=G.p;
     const e={type:SG().bt,x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,r:46,hp,max:hp,spd:42,dmg:Math.round(24*SG().dmg*balK('edmg',G.stage)),boss:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:5};if(G.stage===0)e.dmg=Math.round(e.dmg*.75);if(G.xmasRun){e.xev='xknight';e.xt0=G.t;e.at=3.5;e.irT=5;e.dmg=Math.round(e.dmg*.8)}
     e.ent=2.5;G.E.push(e);G.boss=e;spdReset();banner(`${SG().boss}出現了！`);playMusic('boss'+G.stage);sfx('bossin');bossRoar();
     if(!G.coop){duelStart(e)}}
-  if(G.winT>0){G.winT-=dt;if(G.winT<=0){end(true);return true}}
+  if(G.winT>0){G.winT-=dt;if(G.lootT0!==undefined){if(G.winT<3.2&&!G.lootMag){G.lootMag=1;for(const j of G.J)if(!j.got)j.m=true}if(G.winT>1.2&&G.t-G.lootT0>2.5&&!G.J.some(j=>!j.got&&(j.item||j.coin||j.chest)))G.winT=1.2}if(G.winT<=0){end(true);return true}}
 
 }
 let _tP=0,_tZ=0;function tagMark(){_tP=G.P.length;_tZ=G.Z.length}
@@ -2107,12 +2116,12 @@ function updBullets(dt){const p=G.p;
 }
 function updGems(dt){const p=G.p;
   if(!G.coop&&!p.dead&&p.hp<p.max*.35&&G.t-(G.lastHealT||0)>45&&!G.J.some(j=>j.heal&&!j.got)){G.lastHealT=G.t;const a=R(0,TAU);G.J.push({x:p.x+Math.cos(a)*170,y:p.y+Math.sin(a)*170,v:0,heal:30,m:false});txt(p.x,p.y-50,'附近掉了一根大骨頭！','#7fe3a0',true)}
-  G.mergeT=(G.mergeT||0)-dt;if(G.mergeT<=0&&G.J.length>140){G.mergeT=1;const cells=new Map();for(const j of G.J){if(j.got||j.m||j.heal||j.chest||j.mag||j.coin)continue;const k=Math.floor(j.x/90)*100003+Math.floor(j.y/90);const h=cells.get(k);if(h){h.v+=j.v;j.got=true}else cells.set(k,j)}G.J=G.J.filter(j=>!j.got)}
+  G.mergeT=(G.mergeT||0)-dt;if(G.mergeT<=0&&G.J.length>140){G.mergeT=1;const cells=new Map();for(const j of G.J){if(j.got||j.m||j.heal||j.chest||j.mag||j.coin||j.item)continue;const k=Math.floor(j.x/90)*100003+Math.floor(j.y/90);const h=cells.get(k);if(h){h.v+=j.v;j.got=true}else cells.set(k,j)}G.J=G.J.filter(j=>!j.got)}
   const PL=G.coop?coopPlayers():null;if(PL&&!PL.length)return;
   for(const j of G.J){let tp=p;if(PL){let bd=1e18;for(const q of PL){const d2=(q.x-j.x)**2+(q.y-j.y)**2;if(d2<bd){bd=d2;tp=q}}}const dx=tp.x-j.x,dy=tp.y-j.y,d=Math.hypot(dx,dy)||1;
-    if(!j.m&&d<(tp===G.p?G.st.mag:tp.mag||G.st.mag)*(j.mag||j.chest?.5:1))j.m=true;
+    if(!j.m&&d<(tp===G.p?G.st.mag:tp.mag||G.st.mag)*(j.mag||j.chest||j.item?.5:1))j.m=true;
     if(j.m){const sp=Math.max(260,520-d,d*2.2);j.x+=dx/d*sp*dt;j.y+=dy/d*sp*dt}
-    if(d<tp.r+8){j.got=true;if(j.chest&&G.coop){G.pend++;txt(tp.x,tp.y-36,'寶箱！全隊多一次升級','#ffd35a',true);sfx('drop')}else if(j.heal&&tp!==G.p){tp.hp=Math.min(tp.max,tp.hp+j.heal);txt(tp.x,tp.y-30,'+'+Math.round(j.heal),'#7fe3a0')}else if(j.chest){openChest()}else if(j.mag){let n=0;for(const o of G.J)if(!o.mag&&!o.got){o.m=true;n++}txt(p.x,p.y-36,'磁鐵！全部吸過來','#ff6b8a',true);sfx('drop');fx({k:'ring',x:p.x,y:p.y,R:Math.max(W,H)/S*.6,c:'#ff6b8a',life:.5,max:.5})}else if(j.coin){G.rw.zeny+=j.coin;sfx('coin',0,.06)}else if(j.heal){const hv=G.coop?j.heal:Math.max(j.heal,p.max*.15);heal(hv);G.lastHealT=G.t;txt(p.x,p.y-30,'+'+Math.round(hv),'#7fe3a0')}else{G.xp+=j.v;AU.gc=G.t-AU.gt<.4?Math.min(12,AU.gc+1):0;AU.gt=G.t;sfx('gem',AU.gc,.02)}}
+    if(d<tp.r+8){j.got=true;if(j.chest&&G.coop){G.pend++;txt(tp.x,tp.y-36,'寶箱！全隊多一次升級','#ffd35a',true);sfx('drop')}else if(j.heal&&tp!==G.p){tp.hp=Math.min(tp.max,tp.hp+j.heal);txt(tp.x,tp.y-30,'+'+Math.round(j.heal),'#7fe3a0')}else if(j.chest){openChest()}else if(j.item){G.rw.items.push(j.item);dropShow(j.item,tp.x,tp.y)}else if(j.mag){let n=0;for(const o of G.J)if(!o.mag&&!o.got){o.m=true;n++}txt(p.x,p.y-36,'磁鐵！全部吸過來','#ff6b8a',true);sfx('drop');fx({k:'ring',x:p.x,y:p.y,R:Math.max(W,H)/S*.6,c:'#ff6b8a',life:.5,max:.5})}else if(j.coin){G.rw.zeny+=j.coin;sfx('coin',0,.06)}else if(j.heal){const hv=G.coop?j.heal:Math.max(j.heal,p.max*.15);heal(hv);G.lastHealT=G.t;txt(p.x,p.y-30,'+'+Math.round(hv),'#7fe3a0')}else{if(!G.bossDone)G.xp+=j.v;AU.gc=G.t-AU.gt<.4?Math.min(12,AU.gc+1):0;AU.gt=G.t;sfx('gem',AU.gc,.02)}}
     else if(d>2600)j.got=true}
   G.J=G.J.filter(j=>!j.got);
 }
@@ -2195,7 +2204,7 @@ function deathRecap(died){const out=[];const tips=[];
   if(G.mode==='stage'){const gs=gearScore(),rg=REC_GS[G.stage]||0;if(gs<rg)tips.push(`你的戰力 ${gs}，這關推薦 ${rg}：去精煉、換裝備或點技能樹再來`);else if(SV.blv<SG().rec)tips.push(`Base Lv ${SV.blv} 比推薦的 ${SG().rec} 低，先回前一關練等級會比較輕鬆`)}
   return out.join('<br>')+tips.map(t=>`<br>💡 ${t}`).join('')}
 function end(win){
-  if(state==='over')return;state='over';try{$('lvb').classList.add('hide')}catch(e){}clearRun();const t=Math.floor(G.t),sg=SG(),rw=G.rw;if(win)for(const j of G.J)if(j.coin&&!j.got)rw.zeny+=j.coin;stopMusic();sfx(win?'win':'lose');
+  if(state==='over')return;state='over';try{$('lvb').classList.add('hide');const lb=$('lootb');lb.classList.add('hide');lb._on=false}catch(e){}clearRun();const t=Math.floor(G.t),sg=SG(),rw=G.rw;if(win)for(const j of G.J){if(j.coin&&!j.got)rw.zeny+=j.coin;if(j.item&&!j.got){j.got=true;rw.items.push(j.item)}}stopMusic();sfx(win?'win':'lose');
   const WBR=G.mode==='wboss'&&!G.trial?wbEnd():null;
   $('ovT').textContent=WBR?`🐺 世界魔王・總傷害 ${WBR.dmg.toLocaleString()}`:G.mode==='weekly'?(win?`擊破本週魔王・強化版${sg.boss}！`:G.escaped?`本週魔王逃走了`:'你倒下了'):G.coop?(win?`${RAIDM[G.coop.mode].n}成功！`:`${RAIDM[G.coop.mode].n}失敗`):G.mode==='tower'?`無限之塔：到達第 ${G.floor} 層`:win?`通關！${sg.boss}倒下了`:G.escaped?`時間到，${sg.boss}逃走了`:G.retreat?'撤退回城鎮':'你倒下了';
   {let cause=$('ovCause');if(!cause){cause=document.createElement('p');cause.id='ovCause';cause.className='note recap';cause.style.margin='-4px 0 6px';$('ovT').after(cause)}const died=!win&&!G.retreat&&!G.escaped&&G.p.hp<=0;if(G.coop)cause.textContent=G.coop.why||'';else if(died||G.escaped)cause.innerHTML=deathRecap(died);else cause.textContent='';cause.classList.toggle('hide',!cause.textContent)}
@@ -2540,7 +2549,7 @@ function raidWorld(dt){const r=G.raid,C=G.coop,TT=tE(),n=C.n;r.t+=dt;teamEvTick(
   const sg=SG();
   if(C.mode==='boss'){
     G.spawn-=dt;if(G.spawn<=0){G.spawn=Math.max(.22,.95-TT/420)*(G.boss?2:1);const nf=(1+TT/90)*G.cur.spawn;const nn=Math.floor(nf)+(Math.random()<nf%1?1:0);for(let i=0;i<nn&&G.E.length<(IS_TOUCH?220:320);i++)spawnEnemy(pickType(TT))}
-    if(G.t>=G.eliteT){G.eliteT+=G.eliteGap;if(!G.bossArena)spawnEnemy(pickType(TT),true)}
+    if(G.t>=G.eliteT){G.eliteT+=G.eliteGap;if(!G.bossArena&&!G.bossDone)spawnEnemy(pickType(TT),true)}
     if(!r.bossSp&&r.t>=[80,120,150][C.tier|0]){r.bossSp=1;const hp=4200*sg.hp*[1.2,1.4,1.5][C.tier|0]*(1+.7*(n-1));const e=raidBoss(sg.bt,0,-380);Object.assign(e,{r:62,boss:true,elite:false,aff:null,shield:0,hp,max:hp,spd:36,dmg:Math.round(26*sg.dmg*(1+.1*(n-1))),at:3,st:5,gray:1,ent:2.5});G.boss=e;banner('灰霧大魔王出現了！');playMusic('boss'+G.stage);sfx('bossin');bossRoar()}
     const b=G.boss;
     if(b&&!b.dead){
@@ -2831,7 +2840,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.62.2';
+const VERSION='0.63.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2845,6 +2854,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.63.0',d:'12/02',t:'撿寶時間・難度提高',items:[['新增','打倒魔王後有 9 秒「撿寶時間」：剩下的小怪和攻擊全部消失、不會再受傷；魔王會噴出 1～2 件裝備（地上有光柱），走過去就能撿。最後 3 秒會自動吸過來，也可以按「結算」提前結束'],['調整','難度提高：從幽暗森林開始，所有地圖的怪物和魔王血量 +30%、傷害 +25%（青青草原不變），推薦戰力同步調高'],['修正','前期眼鏡、飾品的爆擊率會顯示 +0%（實際上也沒有效果），現在會保留小數，例如 +0.2%']]},
  {v:'0.62.2',d:'12/02',t:'聖誕時裝加成',items:[['修正','聖誕限定時裝原本的收藏加成是 0，現在跟一般 SSR 時裝一樣有加成（例如聖誕帽經驗 +6%、圍巾生命 +25、冰晶王冠傷害 +2.5%），已經換到的也會自動生效']]},
  {v:'0.62.1',d:'12/02',t:'等級壓制・擊殺音效',items:[['新增','等級壓制：Base Lv 比關卡推薦低 5 級以內不影響；再往下每低 1 級，你的傷害 -2%、受到的傷害 +2%（最多各 50%）。聖誕雪鎮、無限之塔、本週魔王都適用，出戰頁會顯示你會被壓制多少'],['調整','擊殺音效更清楚：小怪被打倒時會「啵」一聲（音高會變化），不會再被打擊聲蓋掉；菁英的聲音更重']]},
  {v:'0.62.0',d:'12/02',t:'世界魔王・強化調整',items:[['新增','世界魔王「天狼」（Base Lv 20 開放）：每天挑戰 1 次，3 分鐘內比總傷害；天狼打不死，每 60 秒更狂暴，倒下也照打出的傷害算分。入口在「出戰」頁'],['新增','天狼每週換一種形態（炎／冰／雷／影），招式不同，弱點也不同（魔法、物理、遠程招式或爆擊傷害 +25%），每種職業輪流吃香'],['新增','每日傷害獎勵：參加、15 萬、50 萬、150 萬、400 萬，可以拿 🦴、💎、🔮；每週一 0 點（台灣時間）結算排行，前 10 名有獎勵，前三名得到一週稱號。排行榜多了「世界魔王」分頁（要登入雲端存檔）'],['調整','裝備強化效果調低：精煉每級主屬性 +10% → +4%（+10 是 +40%），升星每顆 +12% → +5%（★5 是 +25%），已經強化過的裝備也會一起調整。原本把低階裝備強化滿，就能跨很多等級打怪']]},
@@ -3488,6 +3498,7 @@ const GCACHE={};
 function gemSprite(tier){if(GCACHE[tier])return GCACHE[tier];const s=[6,7.5,9][tier],col=['#3fd0ff','#c27bff','#ff6a3a'][tier],R2=3,n=Math.ceil(44*R2),cv2=document.createElement('canvas');cv2.width=cv2.height=n;const c=cv2.getContext('2d');c.translate(n/2,n/2);c.scale(R2,R2);
   ell(c,0,8,6,2.2,0,'rgba(0,0,0,.22)');c.globalAlpha=.38;circ(c,0,0,s*2,col);c.globalAlpha=1;c.beginPath();c.moveTo(0,-s-1.5);c.lineTo(s*.75+1.5,0);c.lineTo(0,s+1.5);c.lineTo(-s*.75-1.5,0);c.closePath();c.fillStyle='#14202a';c.fill();c.beginPath();c.moveTo(0,-s);c.lineTo(s*.75,0);c.lineTo(0,s);c.lineTo(-s*.75,0);c.closePath();c.fillStyle=col;c.fill();tri(c,0,-s,-s*.75,0,0,0,'rgba(255,255,255,.55)');return GCACHE[tier]=cv2}
 function drawGem(j,t){const c=ctx,y=j.y+Math.sin(t*4+j.x)*2,pulse=.5+.5*Math.sin(t*6+j.x);
+  if(j.item){const RC=rarFx(j.item.rar),by=y-6-Math.abs(Math.sin(t*3+j.x))*6;c.save();const gb=c.createLinearGradient(0,by-170,0,by);gb.addColorStop(0,'rgba(255,255,255,0)');gb.addColorStop(1,RC);c.globalAlpha=.55+.2*pulse;c.fillStyle=gb;c.fillRect(j.x-7,by-170,14,170);c.globalAlpha=.4+.3*pulse;circ(c,j.x,y+4,26,RC);c.globalAlpha=1;rr(c,j.x-20,by-20,40,40,9,'rgba(18,22,30,.9)');c.drawImage(lootIcon(j.item),j.x-17,by-17,34,34);c.strokeStyle=RC;c.lineWidth=3;c.strokeRect(j.x-20,by-20,40,40);c.restore();return}
   if(!j.heal&&!j.chest&&!j.mag&&!j.coin){c.drawImage(gemSprite(j.v>=5?2:j.v>=2?1:0),j.x-22,y-22,44,44);return}
   shadow(c,j.x,j.y+8,6,2.2);
   if(j.heal){c.save();c.translate(j.x,y);c.rotate(-.5);c.globalAlpha=.35+.25*pulse;circ(c,0,0,13,'#ffffff');c.globalAlpha=1;for(const sx of [-6,6])for(const sy of [-2.5,2.5])circ(c,sx,sy,3.6,'#3a2a1c');rr(c,-7,-3,14,6,3,'#3a2a1c');rr(c,-6,-2,12,4,2,'#fbf2dc');for(const sx of [-6,6])for(const sy of [-2.5,2.5])circ(c,sx,sy,2.6,'#fbf2dc');c.restore();return}
@@ -3667,7 +3678,7 @@ function render(){
   if(flash>0){ctx.fillStyle=`rgba(255,255,255,${Math.min(.5,flash)})`;ctx.fillRect(0,0,W,H)}
   if(G){try{const nw2=performance.now();if(SV.amb!==false)drawAmbient(ctx,Math.min(.1,(nw2-(G.ambLast||nw2))/1000));G.ambLast=nw2}catch(e){}if(G.xmasRun)try{drawSnow(ctx)}catch(e){}hud();try{drawRunHUD(ctx)}catch(e){}try{const nw=performance.now();drawLoot(ctx,Math.min(.1,(nw-(G.lootLast||nw))/1000));G.lootLast=nw}catch(e){}}
 }
-function hud(){
+function hud(){try{const lb=$('lootb'),on=!!(G&&G.bossDone&&G.lootT0!==undefined&&G.winT>.7&&state==='play');if(lb&&lb._on!==on){lb._on=on;lb.classList.toggle('hide',!on)}}catch(e){}
   const c=ctx,j=JM[G.job];
   rr(c,0,0,W,5,0,'rgba(0,0,0,.45)');rr(c,0,0,W*Math.min(1,G.xp/G.need),5,0,'#f5c542');
   c.textBaseline='top';
@@ -3684,7 +3695,7 @@ function hud(){
    if(G.boss){const bw=Math.min(W-16,PW+50),bxx=8,bh=22,k=G.boss.wboss?Math.max(0,1-G.t/WB_T):Math.max(0,G.boss.hp/G.boss.max);rr(c,bxx,yb,bw,bh,11,'rgba(10,22,16,.7)');rr(c,bxx+3,yb+3,(bw-6)*k,bh-6,8,G.boss.enr?'#ff6b5a':'#b46bff');
      c.font=f(900,12);c.textAlign='left';c.fillStyle='#fff';c.fillText(G.boss.wboss?`🐺 ${wbName(G.wbVar)}　總傷害 ${Math.round(G.wbDmg||0).toLocaleString()}`:(G.boss.enr?'💢 ':'👑 ')+(G.boss.guard?`第 ${G.floor} 層守衛・${SG().boss}`:SG().boss),bxx+12,yb+4);
      if(G.boss.wboss){c.textAlign='right';c.fillStyle='#fff';c.fillText(`剩 ${fmt(Math.max(0,WB_T-G.t))}`,bxx+bw-12,yb+4)}else if(!G.boss.guard&&!G.coop){const left=G.bossT+BOSS_ESC*(G.duelOn?1.4:1)-G.t;c.textAlign='right';c.fillStyle=left<30&&Math.floor(G.t*3)%2?'#ffb0a8':'#fff';c.fillText(`${fmt(Math.max(0,left))} 後逃走`,bxx+bw-12,yb+4)}yb+=bh+4}
-   else{let tip='';if(G.mode==='tower')tip=`守衛出現 ${Math.max(0,Math.ceil(40-G.ft))} 秒`;else if(!G.coop&&!G.bossDone){if(waveOn()){const w=waveInfo();tip=w.rest?`第 ${w.k}/${w.nW} 波結束・${Math.ceil(WAVE_LEN-w.tin)} 秒後${w.k>=w.nW?'魔王登場':'下一波'}`:`第 ${w.k}/${w.nW} 波・剩 ${Math.ceil(WAVE_LEN-WAVE_REST-w.tin)} 秒`}else tip=`魔王 ${fmt(Math.max(0,G.bossT-G.t))} 後出現`}
+   else{let tip='';if(G.mode==='tower')tip=`守衛出現 ${Math.max(0,Math.ceil(40-G.ft))} 秒`;else if(G.bossDone&&G.lootT0!==undefined&&G.winT>0){tip=`撿寶時間 ${Math.ceil(G.winT)} 秒${G.lootMag?'・全部吸過來了':''}`}else if(!G.coop&&!G.bossDone){if(waveOn()){const w=waveInfo();tip=w.rest?`第 ${w.k}/${w.nW} 波結束・${Math.ceil(WAVE_LEN-w.tin)} 秒後${w.k>=w.nW?'魔王登場':'下一波'}`:`第 ${w.k}/${w.nW} 波・剩 ${Math.ceil(WAVE_LEN-WAVE_REST-w.tin)} 秒`}else tip=`魔王 ${fmt(Math.max(0,G.bossT-G.t))} 後出現`}
      if(tip){c.font=f(800,11);const tw=c.measureText(tip).width+22;const cxx=PX+Math.min(W-16,PW+50)/2;rr(c,cxx-tw/2,yb,tw,20,10,'rgba(10,22,16,.55)');c.textAlign='center';c.fillStyle='#fff3c0';c.fillText(tip,cxx,yb+4);yb+=24}}
    G.hudB=yb;G.hudY=yb}
   if(G.coop)coopHud(c);
@@ -4062,6 +4073,7 @@ $('choices').addEventListener('click',e=>{const x=e.target.closest('[data-ban],[
 $('lvCtl').addEventListener('click',e=>{if(e.target.closest('#lvRr')&&state==='level'&&G&&G.rr>0){G.rr--;sfx('ui');showChoices(rollChoices())}});
 $('pbtn').addEventListener('click',pause);
 $('dashb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dash()});
+$('lootb').addEventListener('click',()=>{if(G&&G.bossDone&&G.winT>0){for(const j of G.J)if(!j.got)j.m=true;G.winT=Math.min(G.winT,.6)}});
 $('spdb').addEventListener('click',()=>{if(!G||G.coop)return;G.speed=G.speed>=3?1:(G.speed||1)+1;$('spdb').textContent='×'+G.speed});
 $('resume').addEventListener('click',resume);
 $('dnumBtn').addEventListener('click',()=>{SV.dnum=((SV.dnum||0)+1)%3;save();$('dnumBtn').textContent=dnLab()});
