@@ -2679,7 +2679,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.56.1';
+const VERSION='0.57.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2693,6 +2693,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.57.0',d:'12/01',t:'主城按鈕整理',items:[['新增','主城下方多了「收藏」：卡片、毛色、時裝、寵物、商店都在同一個視窗切換，不用再走去找各個 NPC'],['調整','「回家」移到「前往」清單的第一個']]},
  {v:'0.56.1',d:'12/01',t:'流派併進技能樹',items:[['調整','流派不再是另外的彈出視窗：技能樹最後一頁「🌿 流派」裡可以直接選主流派、屬性、奧義，也看得到共鳴和熟練度'],['調整','每個職業系的攻擊、生命、爆擊被動有自己的名字（例如護衛犬系「劍術修練」、巫犬系「魔力修練」）'],['調整','出戰頁的「流派配置」按鈕會直接打開技能樹的流派頁']]},
  {v:'0.56.0',d:'12/01',t:'技能樹',items:[['大改','「天賦」改成每個職業自己的「技能樹」：見習、一轉、二轉……每一轉一頁。最上面一排是這個職業的招式，點了之後每局一開場就會這招，每點傷害 +8%，點滿冷卻 -15%；下面是這一轉的被動能力，越後面的要在這一頁投夠點數才會打開'],['調整','原本的天賦點數全部退還成技能點，可以重新點或按「自動幫我點」；重置免費'],['調整','「角色」視窗的「天賦」和「招式・流派」合併成「技能樹・職業」，流派配置、轉職、目前會的招式都在同一頁'],['說明','點一下圖示看說明，再點一下同一個圖示就加 1 點']]},
  {v:'0.55.0',d:'12/01',t:'自動選技能不打斷移動・技能等級數字',items:[['修正','開著「自動選技能」時，升級會讓正在走路的狗狗突然停下來，要重新按方向鍵；現在升級不會打斷移動'],['調整','開著「自動選技能」時，撿到寶箱也不會跳出視窗，直接在畫面上顯示拿到什麼'],['調整','左下角的招式、被動改用數字顯示等級；滿級顯示「MAX」，進化後顯示「進化」'],['平衡','護衛犬、騎士、十字軍、跑腿犬、鐵匠、療癒犬、牧師打魔王的傷害提高（這幾條線魔王戰拖太久，比較難拿第三顆星）；生命也小幅提高']]},
@@ -2889,7 +2890,8 @@ let insFor=null;
 const CHAR_TABS=[['stat','屬性'],['eq','裝備'],['tal','技能樹・職業'],['dogs','狗狗們']];
 function charDot(k){try{if(k==='stat')return statLeft()>0;if(k==='tal')return SV.tpe-tSpent()>0||canJob()}catch(e){}return false}
 const charAnyDot=()=>['stat','tal'].some(charDot);
-function renderHub(){renderHub0();try{for(const el of $('hbody').querySelectorAll('[data-vol]'))el.value=AU.vol[el.dataset.vol]}catch(e){}if(tab==='dogs')try{paintRoster()}catch(e){}if(CHAR_TABS.some(t=>t[0]===tab)&&!(tab==='eq'&&smithMode)){$('hbody').insertAdjacentHTML('afterbegin',`<div class="ctabs">${CHAR_TABS.map(([k,n])=>`<button class="btn sm ${tab===k?'':'ghost'}" data-ctab="${k}">${n}${charDot(k)?'<i class="cdot"></i>':''}</button>`).join('')}</div>`)}}
+const COL_TABS=[['card','卡片'],['skin','毛色'],['cos','時裝'],['pet','寵物'],['shop','商店']];let colLast='card';
+function renderHub(){renderHub0();try{for(const el of $('hbody').querySelectorAll('[data-vol]'))el.value=AU.vol[el.dataset.vol]}catch(e){}if(tab==='dogs')try{paintRoster()}catch(e){}if(COL_TABS.some(t=>t[0]===tab)){colLast=tab;$('hbody').insertAdjacentHTML('afterbegin',`<div class="ctabs">${COL_TABS.map(([k,n])=>`<button class="btn sm ${tab===k?'':'ghost'}" data-ctab="${k}">${n}</button>`).join('')}</div>`)}if(CHAR_TABS.some(t=>t[0]===tab)&&!(tab==='eq'&&smithMode)){$('hbody').insertAdjacentHTML('afterbegin',`<div class="ctabs">${CHAR_TABS.map(([k,n])=>`<button class="btn sm ${tab===k?'':'ghost'}" data-ctab="${k}">${n}${charDot(k)?'<i class="cdot"></i>':''}</button>`).join('')}</div>`)}}
 function renderHub0(){
   const j=JM[SV.job],tier=j.tier,cap=JCAP[tier],pts=SV.tpe-tSpent();
   $('hinfo').innerHTML=`<strong class="${starTot()>=STAR_MAXT()?'goldname':''}">${esc(dogName())}</strong><small>${TIERN[tier]} · ${j.n}</small>
@@ -4035,7 +4037,7 @@ function renderTownUI(){const tu=$('townui');if(!tu||!SV.breed)return;const h=ho
   $('tinfo').innerHTML=`<b>${esc(dogName())}${SV.reb?`<span class="rebb">${SV.reb} 轉</span>`:''}</b><small>${JM[SV.job].n} · Base Lv ${SV.blv}</small><small>${SV.zeny.toLocaleString()} 金幣　🦴 ${SV.bones}</small>`;
   homeSync();
   $('tbtns').innerHTML=VISIT?`<button class="btn sm" data-tw="foot">留下腳印</button><button class="btn sm ghost" data-tw="out">回主城</button>`:inHouse?`<button class="btn sm" data-tw="edit">${houseEdit?'完成擺放':'擺放家具'}</button><button class="btn sm ghost" data-tw="shop">家具店</button><button class="btn sm ghost" data-tw="vis">訪客${MYVIS&&MYVIS.length?`（${MYVIS.length}）`:''}</button><button class="btn sm ghost" data-tw="out">出門</button>`
-    :`<button class="btn sm" data-tw="go">出戰</button><button class="btn sm ghost" data-tw="char">角色${charAnyDot()?'<i class="cdot"></i>':''}</button><button class="btn sm ghost" data-tw="ach">任務${(()=>{try{return achReady().length||questReady()}catch(e){return false}})()?'<i class="cdot"></i>':''}</button><button class="btn sm ghost" data-tw="emote">社交</button><button class="btn sm ghost" data-tw="npcs">前往</button><button class="btn sm ghost" data-tw="home">回家</button>`;
+    :`<button class="btn sm" data-tw="go">出戰</button><button class="btn sm ghost" data-tw="char">角色${charAnyDot()?'<i class="cdot"></i>':''}</button><button class="btn sm ghost" data-tw="ach">任務${(()=>{try{return achReady().length||questReady()}catch(e){return false}})()?'<i class="cdot"></i>':''}</button><button class="btn sm ghost" data-tw="col">收藏</button><button class="btn sm ghost" data-tw="emote">社交</button><button class="btn sm ghost" data-tw="npcs">前往</button>`;
   $('tinfo2').innerHTML=VISIT?`<b>${esc(VISIT.n)}的家</b><small>${HOUSE_LV[VISIT.h.lv].n}・家具 ${VISIT.h.items.length} 件</small>`:inHouse?`<b>${esc(dogName())}的家・${HOUSE_LV[h.lv].n}</b><small>舒適度 ${homeComfort()}　出戰經驗 +${comfortExp().toFixed(1)}%　離線收入 +${Math.round(comfortIdle()*100)}%</small>`:'';
   $('tinfo2').classList.toggle('hide',!inHouse);
   const eb=$('editbar');eb.classList.toggle('hide',!(inHouse&&houseEdit));
@@ -4264,10 +4266,10 @@ function townMove(e){if(state!=='town'&&state!=='house')return;const r=cv.getBou
 function townUp(e){if(!townPtr||townPtr.id!==e.pointerId)return;if(townPtr.mode==='wait'&&townPtr.wx!==undefined){TP.go=null;TP.tgt=[townPtr.wx,townPtr.wy]}if(townPtr.mode==='joy'){joy.on=false;joy.x=joy.y=0;$('joy').classList.add('hide')}townPtr=null}
 function townBtn(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.tw==='emote'){openEmoteBar('emote');return}if(d.tw==='foot'){openEmoteBar('foot');return}if(d.tw==='vis'){openEmoteBar('vis');return}closeEmoteBar();
- if(d.tw==='npcs'){const pp=$('npcpop');if(!pp.classList.contains('hide')){pp.classList.add('hide');return}pp.innerHTML=`<div class="npch">要去哪裡？<button class="btn sm ghost" data-tw="npcx">✕</button></div>`+NPCS.filter(n=>n.id!=='didi').map(n=>`<button class="btn sm ghost" data-tw="npc:${n.id}"><span>${TMAP_SHORT[n.id]||n.r}${npcBang(n)?'<b style="color:#ff4a5a"> !</b>':''}</span><small>${n.n}</small></button>`).join('');pp.classList.remove('hide');return}
+ if(d.tw==='npcs'){const pp=$('npcpop');if(!pp.classList.contains('hide')){pp.classList.add('hide');return}pp.innerHTML=`<div class="npch">要去哪裡？<button class="btn sm ghost" data-tw="npcx">✕</button></div><button class="btn sm" data-tw="home"><span>🏠 回家</span><small>我的狗屋</small></button>`+NPCS.filter(n=>n.id!=='didi').map(n=>`<button class="btn sm ghost" data-tw="npc:${n.id}"><span>${TMAP_SHORT[n.id]||n.r}${npcBang(n)?'<b style="color:#ff4a5a"> !</b>':''}</span><small>${n.n}</small></button>`).join('');pp.classList.remove('hide');return}
  if(d.tw==='npcx'){$('npcpop').classList.add('hide');return}
  if(d.tw&&d.tw.startsWith('npc:')){$('npcpop').classList.add('hide');const n=NPCS.find(x=>x.id===d.tw.slice(4));const a=n&&townTargets().find(o=>o.n===n);if(a){TP.go=a;TP.tgt=null;sfx('ui')}return}
- if(d.tw==='go')openPanel('go');else if(d.tw==='char')openPanel(statLeft()>0||!(SV.tpe-tSpent()>0)?'stat':'tal');else if(d.tw==='ach')openPanel('ach');else if(d.tw==='set')openPanel('set');else if(d.tw==='menu')openPanel(tab==='go'&&(SV.cleared||0)>0?'char':tab);else if(d.tw==='home'){TP.go={n:NPCS.find(n=>n.id==='home'),x:ENTERX,y:-10,r:ENTERY+10};TP.tgt=null}
+ if(d.tw==='go')openPanel('go');else if(d.tw==='col'){openPanel(colLast);return}if(d.tw==='char')openPanel(statLeft()>0||!(SV.tpe-tSpent()>0)?'stat':'tal');else if(d.tw==='ach')openPanel('ach');else if(d.tw==='set')openPanel('set');else if(d.tw==='menu')openPanel(tab==='go'&&(SV.cleared||0)>0?'char':tab);else if(d.tw==='home'){TP.go={n:NPCS.find(n=>n.id==='home'),x:ENTERX,y:-10,r:ENTERY+10};TP.tgt=null}
  else if(d.tw==='edit'){houseEdit=!houseEdit;houseSel=null;renderTownUI()}else if(d.tw==='shop')openPanel('home');else if(d.tw==='out')leaveHouse();
  else if(d.fsel){houseSel=houseSel===d.fsel?null:d.fsel;renderTownUI()}}
 
