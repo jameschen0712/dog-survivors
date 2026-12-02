@@ -918,12 +918,12 @@ const BASEL={atk:['⚔️','攻擊力'],hp:['❤️','生命'],crit:['💥','爆
 const mainTxt=it=>{const k=MAINK[it.slot];return `${BASEL[k][0]} ${BASEL[k][1]} ${baseNum(it)}`};
 function baseParts(it){const r=it.ref,st=it.star;let b0,b1;const c=JSON.parse(JSON.stringify(it));c.ref=0;c.star=0;b0=baseNum(c);c.ref=r;b1=baseNum(c);const all=baseNum(it);return [b0,b1-b0,all-b1]}
 function baseHTML(it){const k=MAINK[it.slot],[b0,br,bs]=baseParts(it);return `<div class="ibase"><span>${BASEL[k][0]}</span><b>${BASEL[k][1]}</b><em>${baseNum(it)}</em>${br||bs?`<small>基本 ${b0}${br?`＋精煉 ${br}`:''}${bs?`＋升星 ${bs}`:''}</small>`:''}${k==='crit'?`<small>＝爆擊率 +${mainVal(it)}%</small>`:k==='atk'?`<small>＝傷害 +${mainVal(it)}%</small>`:''}</div>`}
-/* 詞條品質（普通～神話）：數值在 70%～125% 之間，每 11% 一階 */
-const AT_N=6,AT_W=.55/AT_N,AT_P=[35,27,18,11,6,3],AT_C=RAR.slice(0,AT_N).map(r=>r.c);
+/* 詞條品質（普通～虹光）：每階寬 9.2%；普通～神話 = 70%～125%，深淵 125%～134%，虹光 134%～143% */
+const AT_N=8,AT_W=.55/6,AT_MAX=.7+AT_W*AT_N,AT_P=[34,27,18,11,6,3,.7,.3],AT_C=RAR.slice(0,AT_N).map(r=>r.c);AT_C[6]='linear-gradient(135deg,#2a1e3a,#8a4ad8)';AT_C[7]='linear-gradient(90deg,#ff4f7a,#ffb24f,#4fc46a,#4fa8ff,#b06aff)';
 /* 抽詞條強度：掉落、升階新詞條、洗鍊共用同一套機率 */
 function affRollF(){let r=Math.random()*100,t=0;while(t<AT_N-1&&r>=AT_P[t]){r-=AT_P[t];t++}return Math.round((.7+AT_W*t+Math.random()*AT_W*.98+AT_W*.01)*1000)/1000}
 const affBase=(it,k)=>AFF[k][2]*(1+(it.stage||0)*.6)*RAR[it.rar].m;
-const affF=(it,k,v)=>Math.max(.7,Math.min(1.25,v/affBase(it,k)));
+const affF=(it,k,v)=>Math.max(.7,Math.min(AT_MAX,v/affBase(it,k)));
 const affT=(it,k,v,f)=>Math.max(1,Math.min(AT_N,1+Math.floor(((typeof f==='number'?f:affF(it,k,v))-.7)/AT_W+1e-6)));
 const atB=t=>`<i class="atb" style="background:${AT_C[t-1]}">${RAR[t-1].n}</i>`;
 const affRoll=(it,k,f)=>{let v=affBase(it,k)*f;return k==='regen'?Math.round(v*10)/10:Math.max(1,Math.round(v))};
@@ -2980,7 +2980,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.85.2';
+const VERSION='0.85.3';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2994,6 +2994,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.85.3',d:'12/02',t:'詞條品質加上深淵、虹光',items:[['新增','詞條品質跟裝備一樣有 8 級：神話上面再加 深淵、虹光，數值更高（神話最高 ×1.25 → 深淵最高 ×1.34 → 虹光最高 ×1.43）'],['調整','詞條品質機率（掉落、升階、洗鍊都一樣）：普通 34%、精良 27%、稀有 18%、史詩 11%、傳說 6%、神話 3%、深淵 0.7%、虹光 0.3%'],['說明','已經拿到的詞條數值和品質都不變']]},
  {v:'0.85.2',d:'12/02',t:'詞條品質調整',items:[['調整','詞條強度改用品質顯示（普通／精良／稀有／史詩／傳說／神話），不再寫幾階'],['調整','詞條品質機率改成：神話 3%、傳說 6%、史詩 11%、稀有 18%、精良 27%、普通 35%，打怪掉落和洗鍊一樣；已經拿到的裝備不受影響']]},
  {v:'0.85.0',d:'12/02',t:'詞條品質・洗鍊',items:[['新增','每條詞條後面標品質：普通、精良、稀有、史詩、傳說、神話（顏色跟裝備一樣），一眼看出這條抽得好不好；同一種詞條在同等級、同稀有度下，神話最強'],['新增','洗鍊：工坊強化畫面新增「洗鍊」頁，選一條詞條重抽強度（種類不變），固定價格不會越洗越貴；洗完可以選「留新的」或「留原本」，不會洗壞'],['新增','詞條品質機率（打怪掉落、升階新詞條、洗鍊都一樣）：普通 35%、精良 27%、稀有 18%、史詩 11%、傳說 6%、神話 3%']]},
  {v:'0.84.0',d:'12/02',t:'裝備資訊改版',items:[['調整','裝備最上面改成一個大數字的基本數值：武器「⚔️ 攻擊力」、防具「❤️ 生命」、飾品「💥 爆擊」，下面寫基本＋精煉＋升星各加多少（數值本身沒有變：1 點攻擊力＝傷害 +1%、10 點爆擊＝爆擊率 +1%）'],['調整','詞條改成一條一行；招式加成、深淵詞條、魔王專屬、套裝效果另外分開列'],['調整','打開「出戰」頁一律從最上面開始，不會自動跳到推薦關卡']]},
@@ -3271,7 +3272,7 @@ function enhHTML(s){const it=SV.eq[s];if(!it)return '';const M=m2(),T=enhTab,tab
     body=`<p class="note">選一條詞條重抽強度（種類不變）｜每次 ${z.toLocaleString()} 金幣｜洗完可選留新的或原本的</p>
      <div class="rrp">${AT_P.map((p,i)=>`<span>${atB(i+1)} ${p}%</span>`).join('')}</div>
      ${P?`<div class="rrres"><div><small>原本</small><b>${vt(P.k,P.ov)}</b>${atB(affT(it,P.k,P.ov,P.of))}</div><b>→</b><div><small>洗出</small><b>${vt(P.k,P.nv)}</b>${atB(affT(it,P.k,P.nv,P.nf))}</div></div><div class="enbt"><button class="btn" data-rrk="new">留新的</button><button class="btn ghost" data-rrk="old">留原本</button></div>`
-     :`<ul class="rrl">${it.aff.map(([k,v,f],i)=>{const lo=affV(it,affRoll(it,k,.7),k),hi=affV(it,affRoll(it,k,1.25),k);return `<li><span>${vt(k,v)} ${atB(affT(it,k,v,f))}<small>範圍 ${lo}～${hi}${AFF[k][1]}</small></span><button class="btn sm" data-rr="${i}" ${SV.zeny<z?'disabled':''}>洗這條</button></li>`}).join('')}</ul>${enhNeed(SV.zeny>=z,`金幣 ${z.toLocaleString()}（有 ${SV.zeny.toLocaleString()}）`)}`}`}
+     :`<ul class="rrl">${it.aff.map(([k,v,f],i)=>{const lo=affV(it,affRoll(it,k,.7),k),hi=affV(it,affRoll(it,k,AT_MAX),k);return `<li><span>${vt(k,v)} ${atB(affT(it,k,v,f))}<small>範圍 ${lo}～${hi}${AFF[k][1]}</small></span><button class="btn sm" data-rr="${i}" ${SV.zeny<z?'disabled':''}>洗這條</button></li>`}).join('')}</ul>${enhNeed(SV.zeny>=z,`金幣 ${z.toLocaleString()}（有 ${SV.zeny.toLocaleString()}）`)}`}`}
   return `<div class="box enh"><div class="enhd"><button class="btn sm ghost" data-enhx="1">← 返回</button><b>強化 ${SLOTN[s]}</b></div>${itemHTML(it,'')}
     <div class="secs">${tabs.map(([k,n])=>`<button class="btn sm ${T===k?'':'ghost'}" data-enht="${k}">${n}</button>`).join('')}</div>${T==='card'?'':`<div class="enbody">${body}</div>`}</div>`}
 /* ---------- 背包：全部貨幣與素材 ---------- */
