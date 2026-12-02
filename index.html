@@ -2921,7 +2921,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.76.1';
+const VERSION='0.76.2';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2935,6 +2935,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.76.2',d:'12/02',t:'音樂修正',items:[['修正','切出瀏覽器再回來後沒有音樂：回來後點一下畫面就會恢復']]},
  {v:'0.76.1',d:'12/02',t:'新配樂・音量',items:[['改動','音樂音量調大（原本太小聲）'],['新增','7 張地圖和主城換上新的原創配樂，每張地圖有自己的風格：草原用長笛、森林用雙簧管和豎琴、熔岩用銅管和大鼓、冰原用音樂盒、天空之城用弦樂、金字塔用嗩吶和手鼓、時計塔用音樂盒和木琴、主城是手風琴華爾滋']]},
  {v:'0.76.0',d:'12/02',t:'卡片專屬部位・介面整理',items:[['改動','每張卡片只能插在一個部位（卡片上有寫）：武器、身體、頭飾、眼鏡、嘴巴、披風、鞋子、飾品各有自己的卡'],['新增','9 張新卡片：寶箱怪卡，以及 8 張聖誕怪物卡（聖誕活動才會掉）'],['改動','插錯部位的舊卡片會免費退回收藏'],['改動','關卡掉落資訊改成圖示，點圖示看詳細'],['改動','撿到裝備的提示變小，移到左上角'],['修正','戰鬥結束後「自動」按鈕還留在畫面上'],['修正','切換狗狗後一直跳出「存檔已修正」']]},
  {v:'0.75.0',d:'12/02',t:'日文版・西班牙文版',items:[['新增','日文版（日本語）和西班牙文版（Español）上線：第一次打開時依瀏覽器語言自動選擇，也可以在 ⚙️ 設定 →「🌐 語言 Language」切換'],['修正','無限之塔說明裡的加速改成 ×1／×2']]},
@@ -4297,12 +4298,18 @@ function sched(){if(!AU.ctx||!AU.T||AU.ctx.state!=='running')return;if(AU.T.orch
     if(T.drums){if(i===0||i===4||(T.drums>1&&i===6))drum('k',t,T.drums>1?.35:.28);if(i===2||i===6)drum('s',t,T.drums>1?.09:.06);drum('h',t,i%2?.02:.035)}
     AU.step++;AU.seqT+=e8}}
 /* 音檔改成用到才下載（見 musLoad） */
-addEventListener('pointerdown',auInit,true);addEventListener('keydown',auInit,true);addEventListener('touchend',auInit,true);
+addEventListener('pointerdown',auGesture,true);addEventListener('keydown',auGesture,true);addEventListener('touchend',auGesture,true);
 /* tab switching: silence while hidden, and make sure sound comes back afterwards (iOS can leave the context 'interrupted') */
-function auWake(){const c=AU.ctx;if(!c||document.hidden)return;const now=performance.now();
-  if(c.state!=='running'){if(now-(AU.wakeAt||-1e9)<2500)return;AU.wakeAt=now;c.resume().catch(()=>{});clearTimeout(AU.wakeT);AU.wakeT=setTimeout(()=>{if(AU.ctx===c&&c.state!=='running'&&!document.hidden&&now-(AU.rebAt||-1e9)>15000&&(AU.rebN=(AU.rebN||0)+1)<=3){AU.rebAt=now;auRebuild()}},600)}
-  if(AU.el&&AU.el.paused&&AU.vol&&AU.vol.on&&now-(AU.elAt||-1e9)>3000){AU.elAt=now;AU.el.play().catch(()=>{})}}
-function auRebuild(){const old=AU.ctx,want=AU.want||AU.cur;AU.src=null;try{old&&old.close()}catch(e){}AU.ctx=null;AU.bus=null;AU.cur=null;AU.want=want;auInit()}
+function auKick(){const c=AU.ctx;if(!c||c.state!=='running')return;const n=AU.want||AU.cur;if(n&&!AU.src&&!AU.T&&!AU.el)playMusic(n,true)}
+function auWake(){const c=AU.ctx;if(!c||document.hidden)return;if(c.state!=='running')c.resume().then(auKick,()=>{});else auKick()}
+/* 使用者點畫面：在「手勢」裡恢復聲音（iOS 只允許在手勢裡 resume／建立新的 AudioContext） */
+function auGesture(){if(document.hidden)return;if(!AU.ctx){auInit();return}const c=AU.ctx;
+  if(c.state==='closed'){auRebuild();return}
+  if(c.state!=='running'){try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
+    c.resume().then(()=>{AU.gFail=0;auKick()},()=>{});if((AU.gFail=(AU.gFail||0)+1)>=2){AU.gFail=0;auRebuild()}}
+  else{AU.gFail=0;auKick()}
+  if(AU.el&&AU.el.paused&&AU.vol&&AU.vol.on)AU.el.play().catch(()=>{})}
+function auRebuild(){const old=AU.ctx,want=AU.want||AU.cur;AU.src=null;try{if(old&&old.state!=='closed')old.close().catch(()=>{})}catch(e){}AU.ctx=null;AU.bus=null;AU.cur=null;AU.buf={};AU.ld={};AU.want=want;auInit()}
 function auHide(){if(AU.el)AU.el.pause();if(AU.ctx&&AU.ctx.state==='running')AU.ctx.suspend().catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)auHide();else auWake()});
 addEventListener('pagehide',auHide);addEventListener('pageshow',()=>auWake());

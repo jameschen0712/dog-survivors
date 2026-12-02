@@ -666,3 +666,8 @@
   - s0 草原 F 大調 132：長笛、鋼弦吉他反拍、鈴鼓　s1 森林 D 小調 3/4：雙簧管、豎琴、鋼片琴　s2 熔岩 C 小調 140：銅管、弦樂頑固音型、定音鼓　s3 冰原 E 小調 3/4：長笛＋音樂盒、鋼片琴、三角鐵　s4 天空 D 大調 118：弦樂＋長笛、豎琴十六分音符、法國號　s5 金字塔 D 弗里吉亞屬：嗩吶、西塔琴、手鼓　s6 時計塔 C 大調進行曲：音樂盒＋木琴、低音管、木魚滴答　town G 大調華爾滋：手風琴、低音號
   - 響度一律 -15 LUFS。音檔網址版本 `?v=5`（換音檔要加 1，不然瀏覽器會用舊的）。
 - 魔王曲（boss0～6）還沒重做。
+
+## 2026-12-02 14:40　V0.76.2 切出瀏覽器再回來沒音樂
+- 原因：iOS 回到頁面時 AudioContext 是 suspended／interrupted，只能在「點擊手勢」裡 resume。舊的 auWake 有 2.5 秒節流（剛回來馬上點會被擋掉），而且 600ms 後在手勢外重建 AudioContext，新的 context 在 iOS 一樣起不來。
+- 改法：pointerdown／touchend／keydown 改呼叫 `auGesture()`：不節流，在手勢裡播一個靜音 buffer＋resume；連續兩次還起不來就在手勢裡重建（重建時清掉已解碼的音檔重新解碼）。`auKick()` 確保 context 跑起來後有音樂在播。visibility 回來只嘗試 resume，不再自動重建。
+- 測試：Playwright 模擬 suspend、close 後點畫面，音樂都會恢復。
