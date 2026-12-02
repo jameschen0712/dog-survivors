@@ -775,3 +775,13 @@
 - artPickHTML/artPreviews（portrait 畫狗；像素預覽縮 1/4 nearest 放大）/artSet/openArtPick；主城右下 #artb「🎨 畫風」（⚙️ 上方）；面板標題列也有 #artBtn
 - 第一次回主城（runs≥1、SV.tut.artpk 未設）跳選擇視窗
 - i18n：設定大模板 key 改了，overrides/{en,ja,es} 重建；en missing 0、ja/es 只剩單字圖示
+
+## V0.83.0 (12/02) 背包格子＋批量賣出
+- 使用者：裝備欄無法一覽、要點了才看詳細、要能批量賣。選：格子＋點開詳細、多選模式、一鍵選稀有度、上鎖
+- icell 格子（稀有度外框色、+精煉、★、▲ 比身上好 isUp()、🔒、插卡紅點）；invBarHTML 部位篩選 invF／排序 invSort（rar/lv/new）
+- invDetail → openTipRaw 詳細卡（cmpTxt＋裝備／放倉庫／上鎖／賣）；invAct 用隱藏按鈕在 #hbody 觸發原本 data-eq/sto/sell/wd 處理
+- 批量：invSel(Set)，data-iq 0/1/2/dn 快速勾選（isProt：上鎖、插卡、升星、專屬不勾），data-isell 賣出
+- it.lock：sellLow、自動賣、升階材料 ascFod、升星材料 fodd 都排除
+- 「可以換上的 X」改格子；倉庫也改格子
+- 角色頁貨幣分頁「背包」改名「素材」（避免跟裝備背包混淆）
+- i18n overrides en/ja/es 補齊（en missing 0）

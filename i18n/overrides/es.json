@@ -78,5 +78,22 @@
  "🎨 選擇畫風": "🎨 Elige el estilo",
  "<p class=\"note\" style=\"margin-top:0\">之後隨時可以按主城右下角「🎨 畫風」或設定換</p>": "<p class=\"note\" style=\"margin-top:0\">Cámbialo cuando quieras con \"🎨 Arte\" abajo a la derecha del pueblo, o en Ajustes</p>",
  "畫風": "Arte",
- "🎨 畫風": "🎨 Arte"
+ "🎨 畫風": "🎨 Arte",
+ "{0}{1}<h3>身上的裝備　<button class=\"btn sm\" id=\"autoEq\">一鍵換上最好的</button></h3><label class=\"note\" style=\"display:block;margin:-4px 0 4px\"><input type=\"checkbox\" id=\"autoEqChk\" {2}> 每局結束自動換上撿到的更好裝備</label><label class=\"note\" style=\"display:block;margin:0 0 10px\"><input type=\"checkbox\" id=\"autoSellChk\" {3}> 每局結束自動賣掉比身上差的普通、精良裝備（有插卡或升過星的不會賣）</label><div class=\"eqwin\"><div class=\"eqcol\">{4}</div><div class=\"eqmid\"><canvas id=\"eqDog\" width=\"220\" height=\"260\"></canvas><small>點裝備格看詳細</small></div><div class=\"eqcol\">{5}</div></div>\n      {6}\n      {7}\n      <h3 data-anchor=\"bag\">背包（{8}/{9}）　<span class=\"note\">點格子看詳細・▲ 比身上好</span></h3>{10}{11}{12}\n      <h3 data-anchor=\"stor\">倉庫（{13}/{14}）　<span class=\"note\">所有狗狗共用：把裝備放進來，換另一隻狗就能拿出來用</span></h3>{15}{16}": "{0}{1}<h3>Equipado　<button class=\"btn sm\" id=\"autoEq\">Equipar lo mejor</button></h3><label class=\"note\" style=\"display:block;margin:-4px 0 4px\"><input type=\"checkbox\" id=\"autoEqChk\" {2}> Equipar automáticamente mejor equipo tras cada partida</label><label class=\"note\" style=\"display:block;margin:0 0 10px\"><input type=\"checkbox\" id=\"autoSellChk\" {3}> Vender automáticamente equipo común/bueno peor que el tuyo tras cada partida (no se venden objetos con cartas o estrellas)</label><div class=\"eqwin\"><div class=\"eqcol\">{4}</div><div class=\"eqmid\"><canvas id=\"eqDog\" width=\"220\" height=\"260\"></canvas><small>Toca un hueco para ver detalles</small></div><div class=\"eqcol\">{5}</div></div>\n      {6}\n      {7}\n      <h3 data-anchor=\"bag\">Mochila ({8}/{9})　<span class=\"note\">Toca una casilla para ver detalles · ▲ mejor que lo equipado</span></h3>{10}{11}{12}\n      <h3 data-anchor=\"stor\">Almacén  ({13}/{14})　<span class=\"note\">Compartido por todos los perros: guarda equipo aquí y sácalo con otro perro</span></h3>{15}{16}",
+ "<h3>{0} {1}{2}</h3>{3}\n        <h3>可以換上的{4}（{5}）　<span class=\"note\">點格子看詳細</span></h3>{6}": "<h3>{0} {1}{2}</h3>{3}\n        <h3>Puedes equipar: {4} ({5})　<span class=\"note\">Toca una casilla para ver detalles</span></h3>{6}",
+ "<div class=\"ifil\">{0}</div><div class=\"isort\"><span class=\"note\">排序</span>{1}<button class=\"btn sm {2}\" data-ib=\"1\" style=\"margin-left:auto\">{3}</button></div>": "<div class=\"ifil\">{0}</div><div class=\"isort\"><span class=\"note\">Ordenar</span>{1}<button class=\"btn sm {2}\" data-ib=\"1\" style=\"margin-left:auto\">{3}</button></div>",
+ "稀有度": "Rareza",
+ "最新": "Recientes",
+ "取消批量": "Cancelar",
+ "批量賣出": "Venta múltiple",
+ "比身上差的": "peor que lo equipado",
+ "<div class=\"isel\"><div class=\"isq\">{0}<button class=\"btn sm ghost\" data-iq=\"none\">全部取消</button></div><button class=\"btn\" data-isell=\"1\" {1}>賣出 {2} 件（+{3} 金幣）</button><small class=\"note\">🔒 上鎖、有插卡、升過星、魔王專屬的不會被快速勾選；上鎖的不能賣</small></div>": "<div class=\"isel\"><div class=\"isq\">{0}<button class=\"btn sm ghost\" data-iq=\"none\">Quitar todo</button></div><button class=\"btn\" data-isell=\"1\" {1}>Vender {2} objetos (+{3} oro)</button><small class=\"note\">🔒 Los bloqueados, con cartas, con estrellas y exclusivos de jefe no se eligen rápido; los bloqueados no se venden</small></div>",
+ "<button class=\"btn sm ghost\" data-iq=\"{0}\">選{1}</button>": "<button class=\"btn sm ghost\" data-iq=\"{0}\">Elegir {1}</button>",
+ "{0}<div class=\"idact\"><button class=\"btn sm\" data-ia=\"eq:{1}\" {2}>裝備</button><button class=\"btn sm ghost\" data-ia=\"sto:{3}\" {4}>放倉庫</button><button class=\"btn sm ghost\" data-ia=\"lock:{5}\">{6}</button><button class=\"btn sm ghost\" data-ia=\"sell:{7}\" {8}>賣 {9}</button></div>": "{0}<div class=\"idact\"><button class=\"btn sm\" data-ia=\"eq:{1}\" {2}>Equipar</button><button class=\"btn sm ghost\" data-ia=\"sto:{3}\" {4}>Al almacén</button><button class=\"btn sm ghost\" data-ia=\"lock:{5}\">{6}</button><button class=\"btn sm ghost\" data-ia=\"sell:{7}\" {8}>Vender {9}</button></div>",
+ "🔓 解鎖": "🔓 Desbloquear",
+ "🔒 上鎖": "🔒 Bloquear",
+ "<div class=\"idact\"><button class=\"btn sm\" data-ia=\"wd:{0}\" {1}>拿到背包</button></div>": "<div class=\"idact\"><button class=\"btn sm\" data-ia=\"wd:{0}\" {1}>A la mochila</button></div>",
+ "這個部位沒有裝備。": "No hay equipo de esta parte.",
+ "背包是空的。": "Tu mochila está vacía.",
+ "賣出 {0} 件，+{1} 金幣": "Vendiste {0} objetos, +{1} oro"
 }

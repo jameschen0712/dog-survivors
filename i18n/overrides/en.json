@@ -78,5 +78,22 @@
  "🎨 選擇畫風": "🎨 Choose Art Style",
  "<p class=\"note\" style=\"margin-top:0\">之後隨時可以按主城右下角「🎨 畫風」或設定換</p>": "<p class=\"note\" style=\"margin-top:0\">Change it anytime with \"🎨 Art\" at the bottom right of town, or in Settings</p>",
  "畫風": "Art",
- "🎨 畫風": "🎨 Art"
+ "🎨 畫風": "🎨 Art",
+ "{0}{1}<h3>身上的裝備　<button class=\"btn sm\" id=\"autoEq\">一鍵換上最好的</button></h3><label class=\"note\" style=\"display:block;margin:-4px 0 4px\"><input type=\"checkbox\" id=\"autoEqChk\" {2}> 每局結束自動換上撿到的更好裝備</label><label class=\"note\" style=\"display:block;margin:0 0 10px\"><input type=\"checkbox\" id=\"autoSellChk\" {3}> 每局結束自動賣掉比身上差的普通、精良裝備（有插卡或升過星的不會賣）</label><div class=\"eqwin\"><div class=\"eqcol\">{4}</div><div class=\"eqmid\"><canvas id=\"eqDog\" width=\"220\" height=\"260\"></canvas><small>點裝備格看詳細</small></div><div class=\"eqcol\">{5}</div></div>\n      {6}\n      {7}\n      <h3 data-anchor=\"bag\">背包（{8}/{9}）　<span class=\"note\">點格子看詳細・▲ 比身上好</span></h3>{10}{11}{12}\n      <h3 data-anchor=\"stor\">倉庫（{13}/{14}）　<span class=\"note\">所有狗狗共用：把裝備放進來，換另一隻狗就能拿出來用</span></h3>{15}{16}": "{0}{1}<h3>Equipped　<button class=\"btn sm\" id=\"autoEq\">Equip best</button></h3><label class=\"note\" style=\"display:block;margin:-4px 0 4px\"><input type=\"checkbox\" id=\"autoEqChk\" {2}> Auto-equip better gear after each run</label><label class=\"note\" style=\"display:block;margin:0 0 10px\"><input type=\"checkbox\" id=\"autoSellChk\" {3}> Auto-sell common/fine gear worse than yours after each run (items with cards or stars are kept)</label><div class=\"eqwin\"><div class=\"eqcol\">{4}</div><div class=\"eqmid\"><canvas id=\"eqDog\" width=\"220\" height=\"260\"></canvas><small>Tap a slot for details</small></div><div class=\"eqcol\">{5}</div></div>\n      {6}\n      {7}\n      <h3 data-anchor=\"bag\">Bag ({8}/{9})　<span class=\"note\">Tap a tile for details · ▲ better than equipped</span></h3>{10}{11}{12}\n      <h3 data-anchor=\"stor\">Storage  ({13}/{14})　<span class=\"note\">Shared by all dogs: put gear here and take it out with another dog</span></h3>{15}{16}",
+ "<h3>{0} {1}{2}</h3>{3}\n        <h3>可以換上的{4}（{5}）　<span class=\"note\">點格子看詳細</span></h3>{6}": "<h3>{0} {1}{2}</h3>{3}\n        <h3>Can equip: {4} ({5})　<span class=\"note\">Tap a tile for details</span></h3>{6}",
+ "<div class=\"ifil\">{0}</div><div class=\"isort\"><span class=\"note\">排序</span>{1}<button class=\"btn sm {2}\" data-ib=\"1\" style=\"margin-left:auto\">{3}</button></div>": "<div class=\"ifil\">{0}</div><div class=\"isort\"><span class=\"note\">Sort</span>{1}<button class=\"btn sm {2}\" data-ib=\"1\" style=\"margin-left:auto\">{3}</button></div>",
+ "稀有度": "Rarity",
+ "最新": "Newest",
+ "取消批量": "Cancel",
+ "批量賣出": "Bulk sell",
+ "比身上差的": "worse than equipped",
+ "<div class=\"isel\"><div class=\"isq\">{0}<button class=\"btn sm ghost\" data-iq=\"none\">全部取消</button></div><button class=\"btn\" data-isell=\"1\" {1}>賣出 {2} 件（+{3} 金幣）</button><small class=\"note\">🔒 上鎖、有插卡、升過星、魔王專屬的不會被快速勾選；上鎖的不能賣</small></div>": "<div class=\"isel\"><div class=\"isq\">{0}<button class=\"btn sm ghost\" data-iq=\"none\">Clear all</button></div><button class=\"btn\" data-isell=\"1\" {1}>Sell {2} items (+{3} gold)</button><small class=\"note\">🔒 Locked, carded, starred and boss-exclusive items aren't quick-selected; locked items can't be sold</small></div>",
+ "<button class=\"btn sm ghost\" data-iq=\"{0}\">選{1}</button>": "<button class=\"btn sm ghost\" data-iq=\"{0}\">Select {1}</button>",
+ "{0}<div class=\"idact\"><button class=\"btn sm\" data-ia=\"eq:{1}\" {2}>裝備</button><button class=\"btn sm ghost\" data-ia=\"sto:{3}\" {4}>放倉庫</button><button class=\"btn sm ghost\" data-ia=\"lock:{5}\">{6}</button><button class=\"btn sm ghost\" data-ia=\"sell:{7}\" {8}>賣 {9}</button></div>": "{0}<div class=\"idact\"><button class=\"btn sm\" data-ia=\"eq:{1}\" {2}>Equip</button><button class=\"btn sm ghost\" data-ia=\"sto:{3}\" {4}>To storage</button><button class=\"btn sm ghost\" data-ia=\"lock:{5}\">{6}</button><button class=\"btn sm ghost\" data-ia=\"sell:{7}\" {8}>Sell {9}</button></div>",
+ "🔓 解鎖": "🔓 Unlock",
+ "🔒 上鎖": "🔒 Lock",
+ "<div class=\"idact\"><button class=\"btn sm\" data-ia=\"wd:{0}\" {1}>拿到背包</button></div>": "<div class=\"idact\"><button class=\"btn sm\" data-ia=\"wd:{0}\" {1}>To bag</button></div>",
+ "這個部位沒有裝備。": "No gear for this slot.",
+ "背包是空的。": "Your bag is empty.",
+ "賣出 {0} 件，+{1} 金幣": "Sold {0} items, +{1} gold"
 }
