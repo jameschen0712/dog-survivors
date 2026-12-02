@@ -2846,7 +2846,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.65.2';
+const VERSION='0.66.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2860,6 +2860,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.66.0',d:'12/02',t:'離線收益',items:[['新增','主城新增「巡邏隊長・豆柴」：不在線上時也會累積經驗、金幣，最多 24 小時（24 小時 = 4 場一般通關），每 6 小時一次裝備機會。通關青青草原後開放，累積滿 4 小時頭上會出現「!」']]},
  {v:'0.65.2',d:'12/02',t:'連射招式削弱',items:[['調整','連射類招式（快拔槍、神槍連射、追蹤子彈、各種射箭招式）每次發射的子彈數減半（無條件進位），每發傷害最多 ×1.2，整體傷害約 −20%～−28%']]},
  {v:'0.65.1',d:'12/02',t:'說明精簡',items:[['調整','屬性頁只顯示數字，點 ⓘ 才看公式（冷卻、受傷減少、閃避會顯示堆疊值和實際值）'],['調整','流派、屬性、共鳴、奧義、精煉、屬性點、骨頭來源的說明改成簡短的公式寫法']]},
  {v:'0.65.0',d:'12/02',t:'冷卻與卡片平衡',items:[['調整','技能冷卻縮短的幅度變小：技能每升一級冷卻 -3%（原本 -6%），職業「專注」每級 -2%，冷卻相關的增益、遺物、祝福、巔峰點數也一起降低，招式不會再快到連續施放'],['調整','冷卻卡片的效果降低（3%～6%）'],['調整','卡片插槽數量調整：武器最多 2 個插槽（神話以上 3 個），防具和飾品最多 1 個。超出的卡片已經自動拆下並放回卡冊，不會不見'],['調整','精煉加成調整：武器每 +1 增加 4%，防具和飾品每 +1 增加 2%']]},
@@ -4172,6 +4173,7 @@ const NPCS=[
  {id:'shop',n:'雜貨商・小米',r:'商店',x:128,y:-146,skin:'corgi0',job:'merch',open:panelTab('shop'),b:{k:'stall',w:96,h:60}},
  {id:'news',n:'報童・豆豆',r:'最新消息',x:-110,y:160,skin:'chi2',job:'novice',open:()=>{newsSel=0;openNews()}},
  {id:'mail',n:'郵差・小黑',r:'雲端存檔',x:112,y:160,skin:'lab1',job:'thief',open:()=>openAcct(),b:{k:'mailbox',w:30,h:40}},
+ {id:'idle',n:'巡邏隊長・豆柴',r:'離線收益',x:560,y:-190,skin:'shiba1',job:'hunter',open:()=>idleOpen(),b:{k:'house',w:130,h:76,wall:'#eaf3e0',roof:'#4a8a4a',sign:'巡邏隊'}},
  {id:'furn',n:'家具店・阿木',r:'狗屋・家具',x:560,y:220,skin:'shiba2',job:'smith',open:panelTab('home'),b:{k:'house',w:140,h:80,wall:'#f6ead0',roof:'#8a5a3a',sign:'家具店'}},
  {id:'home',n:'我的家',r:'回家',x:720,y:-10,skin:null,open:()=>enterHouse(),b:{k:'myhouse'}}
 ];
@@ -4412,7 +4414,30 @@ function townInteract(){const n=TP.near;if(!n)return;if(n.exit){leaveHouse();ret
 let townMapOpen=false;
 const TMAP_SHORT={gate:'出戰',tower:'無限塔',cave:'副本',jobm:'轉職',smith:'裝備',elder:'技能樹',card:'卡片',salon:'毛色',cos:'時裝',pet:'寵物',board:'任務',shop:'商店',news:'消息',mail:'存檔',furn:'家具',home:'我家'};
 function tmapRect(big){const tw=TOWN.x1-TOWN.x0,th=TOWN.y1-TOWN.y0;if(big){const w=Math.min(W-24,520),h=w*th/tw;return{x:(W-w)/2,y:Math.max(60,(H-h)/2-20),w,h}}const w=Math.min(118,W*.3),h=w*th/tw;return{x:W-w-10,y:72,w,h}}
-function npcBang(n){try{return (n.id==='jobm'&&canJob())||(n.id==='elder'&&SV.tpe-tSpent()>0)||(n.id==='card'&&(m2().shard||0)>=SHARD_NEED)||(n.id==='smith'&&cardBang())}catch(e){return false}}
+
+/* ---------- 離線收益（巡邏） ---------- */
+const IDLE_MAX=24,IDLE_RUNS=4;
+function idleRef(){const s=Math.max(0,(SV.cleared||1)-1),R=SV.swRw||{};let k=-1;for(let i=s;i>=0;i--)if(R[i]){k=i;break}
+  if(k>=0){const r=R[k],f=1+.25*(s-k);return {s,bx:r.bx*f,jx:r.jx*f,zn:r.zn*f}}
+  return {s,bx:bNeed(SV.blv)*.08,jx:jNeed(SV.jlv,JM[SV.job].tier)*.08,zn:400*(s+1)*(s+1)}}
+function idleState(){const now=Date.now();if(!SV.idle||!(SV.idle.t<=now))SV.idle={t:now};const h=Math.min(IDLE_MAX,(now-SV.idle.t)/36e5),k=h/IDLE_MAX*IDLE_RUNS,r=idleRef();return {h,s:r.s,bx:Math.round(r.bx*k),jx:Math.round(r.jx*k),zn:Math.round(r.zn*k),its:Math.floor(h/6)}}
+const idleOK=()=>(SV.cleared||0)>=1;
+function idleBang(){if(!idleOK())return false;return idleState().h>=4}
+function idleOpen(){if(!idleOK()){openTipRaw('🐾 巡邏隊','<p>通關「青青草原」後開放。</p><p class="note">離線收益 = 最高通關關卡 × 時間（≤24 小時）</p>');return}
+  const I=idleState(),hh=Math.floor(I.h),mm=Math.floor((I.h-hh)*60),full=I.h>=IDLE_MAX;
+  openTipRaw('🐾 巡邏隊・離線收益',`<p>累積 <b>${hh} 小時 ${mm} 分</b>${full?' <b style="color:#c0392b">（已滿）</b>':''}／${IDLE_MAX} 小時<br>關卡：${STAGES[I.s].n}</p>
+   <p>Base 經驗 +${I.bx.toLocaleString()}<br>Job 經驗 +${I.jx.toLocaleString()}<br>金幣 +${I.zn.toLocaleString()}${I.its?`<br>裝備機會 ×${I.its}（各 50%）`:''}</p>
+   <p class="note">24 小時 = ${IDLE_RUNS} 場一般通關</p>
+   <button class="btn" data-idle="1" ${I.bx+I.zn<1?'disabled':''}>領取</button>`)}
+function idleClaim(){const I=idleState();if(I.bx+I.zn<1)return;SV.idle={t:Date.now()};const b0=SV.blv,j0=SV.jlv;
+  SV.bxp+=I.bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<99){SV.bxp-=bNeed(SV.blv);SV.blv++}try{paraGain()}catch(e){}
+  const tier=JM[SV.job].tier,cap=JCAP[tier];if(SV.jlv<cap){SV.jxp+=I.jx;while(SV.jlv<cap&&SV.jxp>=jNeed(SV.jlv,tier)){SV.jxp-=jNeed(SV.jlv,tier);SV.jlv++;SV.tpe++}if(SV.jlv>=cap)SV.jxp=0}
+  SV.zeny+=I.zn;const its=[];for(let q=0;q<I.its;q++)if(Math.random()<.5&&SV.inv.length<BAG){const it=genItem(I.s,0);SV.inv.push(it);its.push(it)}
+  save();sfx('coin');try{renderTownUI()}catch(e){}
+  openTipRaw('🐾 領取完成',`<p>Base 經驗 +${I.bx.toLocaleString()}${SV.blv>b0?` <b>→ Lv ${SV.blv}！</b>`:''}<br>Job 經驗 +${I.jx.toLocaleString()}${SV.jlv>j0?` <b>→ Job Lv ${SV.jlv}！</b>`:''}<br>金幣 +${I.zn.toLocaleString()}${its.length?'<br>裝備：'+its.map(it=>`<span style="color:${RAR[it.rar].c}">${esc(it.n)}</span>`).join('、'):''}</p>`)}
+function openTipRaw(t,h){$('tipT').textContent=t;$('tipB').innerHTML=h;$('tipov').classList.remove('hide')}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-idle]');if(b&&!b.disabled){b.disabled=true;idleClaim()}});
+function npcBang(n){try{return (n.id==='idle'&&idleBang())||(n.id==='jobm'&&canJob())||(n.id==='elder'&&SV.tpe-tSpent()>0)||(n.id==='card'&&(m2().shard||0)>=SHARD_NEED)||(n.id==='smith'&&cardBang())}catch(e){return false}}
 function cardBang(){try{if(!Object.values(SV.cards||{}).some(v=>v>0))return false;return Object.values(SV.eq||{}).some(it=>it&&(it.cards||[]).length<(it.slots||0)&&Object.keys(SV.cards).some(c=>SV.cards[c]>0&&CM[c]&&CM[c].slot===cardCat(it.slot)))}catch(e){return false}}
 function drawTownMap(c){const big=townMapOpen,R=tmapRect(big),k=R.w/(TOWN.x1-TOWN.x0),px=x=>R.x+(x-TOWN.x0)*k,py=y=>R.y+(y-TOWN.y0)*k,t=townT;
   if(big){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,W,H)}
