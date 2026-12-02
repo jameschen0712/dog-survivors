@@ -596,6 +596,7 @@ const runSkills=()=>{const a=[];for(const jid of chain(G.job))if(jid==='novice'?
 const bMul=k=>(G&&G.bfav?(G.bfav.includes(k)?G.bdm:BNF):G&&G.build==='balance'?1.2:1)*(G&&G.heat&&!BCAT.area.includes(k)?1+Math.min(.15,.015*G.heat):1);
 const LINES=[['sw','護衛犬系'],['mg','巫犬系'],['ar','獵犬系'],['ac','療癒犬系'],['me','跑腿犬系'],['th','搗蛋犬系'],['sn','超級幼犬系'],['gs','牛仔犬系']];
 
+const SHOT_K=1.2,arrN=(x,l)=>{const o=(x.n||1)+(l>=3)+(l>=5),n=Math.ceil(o/2);return [n,Math.min(SHOT_K,o/n)]},boltN=l=>{const o=1+(l>>1),n=Math.ceil(o/2);return [n,Math.min(SHOT_K,o/n)]};
 const MECH={
  bash:{b:26,cd:1.0,d:v=>`揮擊最近的敵人與周圍，傷害 ${v}`},
  burst:{b:22,cd:2.6,d:v=>`以自身為中心爆炸並擊退周圍敵人，傷害 ${v}`},
@@ -606,7 +607,7 @@ const MECH={
  storm:{b:9,cd:5,d:v=>`在敵群製造持續 3 秒的風暴，每次傷害 ${v}`},
  lov:{b:15,cd:5.5,d:v=>`在敵群上空連續落雷 2.5 秒，每次傷害 ${v}`},
  meteor:{b:62,cd:3.6,d:(v,l)=>`召喚 ${1+(l>>1)} 顆隕石轟炸敵群，傷害 ${v}`},
- arrow:{b:14,cd:.9,d:(v,l,x)=>`一次射出 ${(x.n||1)+(l>=3)+(l>=5)} 發，每發可以貫穿 ${(x.pr||0)+(l>>1)+1} 隻，傷害 ${v}`},
+ arrow:{b:14,cd:.9,d:(v,l,x)=>{const [n,k]=arrN(x,l);return `一次射出 ${n} 發，每發可以貫穿 ${(x.pr||0)+(l>>1)+1} 隻，傷害 ${Math.round(v*k)}`}},
  shower:{b:12,cd:2.4,d:v=>`箭矢如雨落在敵群，範圍傷害 ${v}`},
  trap:{b:48,cd:2.2,d:v=>`在腳下設置陷阱，敵人踩到就爆炸，傷害 ${v}`},
  falcon:{b:30,cd:2,d:(v,l)=>`放出獵鷹俯衝攻擊 ${1+(l>>1)} 個敵人，傷害 ${v}`},
@@ -624,7 +625,7 @@ const MECH={
  nova:{b:18,cd:3.2,d:v=>`向四周爆發衝擊波並減速敵人，傷害 ${v}`},
  cross:{b:32,cd:3.4,d:v=>`以自己為中心展開十字形聖光，傷害 ${v}`},
  breath:{b:8,cd:2.8,d:v=>`朝前方噴出火焰吐息，連續傷害 ${v}`},
- bolt:{b:18,cd:1.1,d:(v,l)=>`發射 ${1+(l>>1)} 發追蹤彈，每發可以貫穿 ${2+(l>>2)} 隻，傷害 ${v}`}};
+ bolt:{b:18,cd:1.1,d:(v,l)=>{const [n,k]=boltN(l);return `發射 ${n} 發追蹤彈，每發可以貫穿 ${2+(l>>2)} 隻，傷害 ${Math.round(v*k)}`}}};
 const skDmg=(s,l,inRun)=>Math.round((inRun?bMul(s.k)*((G.st&&G.st[s.dt==='mag'?'mgc':s.dt])||1):1)*(l>=8?1.25:1)*Math.round(MECH[s.k].b*s.m*(1+BAL.skg*(l-1))*(s.x.big?1.3:1)*(inRun&&s.sig?G.st.sig:1)*(inRun&&G.focSk===s.id?1.3:1)*(inRun&&G.castMul?G.castMul:1)*(inRun&&G.st&&G.st.skn&&G.st.skn[s.id]?1+.08*G.st.skn[s.id]:1)*(inRun&&G.st&&G.st.skb&&G.st.skb[s.id]?1+G.st.skb[s.id]:1)));
 const skX=x=>(x.slow?'，還會讓敵人變慢':'')+(x.rock?'，會把敵人撞飛':'')+(x.fire?'（火屬性）':x.zap?'（雷屬性）':'');
 const skDesc=(s,l)=>MECH[s.k].d(skDmg(s,l,!!G),l,s.x)+skX(s.x);
@@ -1865,7 +1866,7 @@ const FIRE={
   storm(w,l,ar){const s=w.s,t=cluster();if(!t)return;G.Z.push({k:'storm',x:t.x,y:t.y,R:(110+10*l)*ar,life:3,max:3,tick:0,dmg:skDmg(s,l,1),c:s.c,s})},
   lov(w,l,ar){const s=w.s,t=cluster();if(!t)return;G.Z.push({k:'lov',x:t.x,y:t.y,R:(130+10*l)*ar,life:2.5,max:2.5,tick:0,dmg:skDmg(s,l,1),c:s.c})},
   meteor(w,l,ar){const s=w.s,n=1+(l>>1);for(let i=0;i<n;i++){const t=cluster();if(!t)return;G.Z.push({k:'met',x:t.x+R(-30,30),y:t.y+R(-30,30),R:(75+8*l)*ar*(s.x.big?1.25:1),dmg:skDmg(s,l,1),life:.8+i*.25,max:.8+i*.25,c:s.c})}},
-  arrow(w,l,ar){const s=w.s,p=G.p,x=s.x,[a0]=aim(x.bullet?430:700),n=(x.n||1)+(l>=3)+(l>=5),sp=x.bullet?820:x.big?760:600,d=skDmg(s,l,1);
+  arrow(w,l,ar){const s=w.s,p=G.p,x=s.x,[a0]=aim(x.bullet?430:700),[n,shK]=arrN(x,l),sp=x.bullet?820:x.big?760:600,d=skDmg(s,l,1)*shK;
     for(let i=0;i<n;i++){const off=x.spread?(i-(n-1)/2)*.18:0,delay=x.spread?0:i*.07;setTimeout0(delay,()=>{const [aa]=x.spread?[a0]:aim(x.bullet?430:700);const A=aa+off;G.P.push({k:x.bullet?'bullet':x.knife?'knife':'arrow',x:G.p.x,y:G.p.y-4,vx:Math.cos(A)*sp,vy:Math.sin(A)*sp,r:x.big?7:5,dmg:d,pr:(x.pr||0)+(l>>1)+1,life:x.bullet?.55:1.1,hits:new Set(),c:s.c,big:x.big});if(x.bullet)fx({k:'impact',x:G.p.x+Math.cos(A)*16,y:G.p.y-4+Math.sin(A)*16,c:'#fff27a',R:10,life:.08,max:.08})})}},
   shower(w,l,ar){const s=w.s,t=cluster();if(!t)return;G.Z.push({k:'shower',x:t.x,y:t.y,R:(80+8*l)*ar*(s.x.big?1.3:1),life:.55,max:.55,dmg:skDmg(s,l,1),c:s.c,done:false,arrows:Array.from({length:18},()=>[R(-1,1),R(-1,1),R(0,.25)])})},
   trap(w,l,ar){const s=w.s,p=G.p;if(G.Z.filter(z=>z.k==='trap').length>=10)return;G.Z.push({k:'trap',x:p.x+R(-10,10),y:p.y+8,R:(65+8*l)*ar*(s.x.big?1.25:1),dmg:skDmg(s,l,1),arm:.5,life:14,max:14,c:s.c,plant:s.x.plant})},
@@ -1889,8 +1890,8 @@ const FIRE={
   cross(w,l,ar){const s=w.s,p=G.p,L=(150+15*l)*ar*(s.x.big?1.25:1),wd=26*ar,d=skDmg(s,l,1);fx({k:'cross',x:p.x,y:p.y,L,w:wd,c:s.c,life:.5,max:.5});fx({k:'beam',x:p.x,y:p.y,w:40,c:s.c,life:.4,max:.4});
     lineHit(p.x-L,p.y,0,L*2,wd,d,120);lineHit(p.x,p.y-L,Math.PI/2,L*2,wd,d,120);flash=Math.max(flash,.15)},
   breath(w,l,ar){const s=w.s,[a]=aim(260);G.Z.push({k:'breath',a,life:.6,max:.6,tick:0,dmg:skDmg(s,l,1),c:s.c,L:(170+12*l)*ar})},
-  bolt(w,l){const s=w.s,p=G.p,n=1+(l>>1),ts=nearestN(p.x,p.y,n);for(let i=0;i<n;i++){const t=ts.length?ts[i%ts.length]:null;let a=t?Math.atan2(t.y-p.y,t.x-p.x):Math.atan2(p.fy,p.fx)+R(-.5,.5);a+=R(-.3,.3);
-    G.P.push({k:'bolt',x:p.x,y:p.y-6,vx:Math.cos(a)*360,vy:Math.sin(a)*360,r:7,dmg:skDmg(s,l,1),pr:1+(l>>2),life:skLine(s)==='gs'?1.2:2.2,tg:t,hits:new Set(),c:s.c,heart:s.x.heart})}}
+  bolt(w,l){const s=w.s,p=G.p,[n,shK]=boltN(l),ts=nearestN(p.x,p.y,n);for(let i=0;i<n;i++){const t=ts.length?ts[i%ts.length]:null;let a=t?Math.atan2(t.y-p.y,t.x-p.x):Math.atan2(p.fy,p.fx)+R(-.5,.5);a+=R(-.3,.3);
+    G.P.push({k:'bolt',x:p.x,y:p.y-6,vx:Math.cos(a)*360,vy:Math.sin(a)*360,r:7,dmg:skDmg(s,l,1)*shK,pr:1+(l>>2),life:skLine(s)==='gs'?1.2:2.2,tg:t,hits:new Set(),c:s.c,heart:s.x.heart})}}
 };
 const skLine=s=>{const j=JM[String(s.id||'').split('_')[0]];return j?j.line:''};
 function setTimeout0(delay,fn){G.Z.push({k:'later',life:delay,max:delay||1,fn})}
@@ -2845,7 +2846,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.65.1';
+const VERSION='0.65.2';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2859,6 +2860,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.65.2',d:'12/02',t:'連射招式削弱',items:[['調整','連射類招式（快拔槍、神槍連射、追蹤子彈、各種射箭招式）每次發射的子彈數減半（無條件進位），每發傷害最多 ×1.2，整體傷害約 −20%～−28%']]},
  {v:'0.65.1',d:'12/02',t:'說明精簡',items:[['調整','屬性頁只顯示數字，點 ⓘ 才看公式（冷卻、受傷減少、閃避會顯示堆疊值和實際值）'],['調整','流派、屬性、共鳴、奧義、精煉、屬性點、骨頭來源的說明改成簡短的公式寫法']]},
  {v:'0.65.0',d:'12/02',t:'冷卻與卡片平衡',items:[['調整','技能冷卻縮短的幅度變小：技能每升一級冷卻 -3%（原本 -6%），職業「專注」每級 -2%，冷卻相關的增益、遺物、祝福、巔峰點數也一起降低，招式不會再快到連續施放'],['調整','冷卻卡片的效果降低（3%～6%）'],['調整','卡片插槽數量調整：武器最多 2 個插槽（神話以上 3 個），防具和飾品最多 1 個。超出的卡片已經自動拆下並放回卡冊，不會不見'],['調整','精煉加成調整：武器每 +1 增加 4%，防具和飾品每 +1 增加 2%']]},
  {v:'0.64.0',d:'12/02',t:'隱私權政策・防作弊',items:[['新增','隱私權政策與使用條款：說明遊戲收集哪些資料、怎麼申請刪除帳號，以及遊戲規則（設定頁、登入畫面都有連結）'],['新增','世界魔王成績改由伺服器檢查：開打和結束時間、傷害上限都會核對，造假的成績不會上排行榜'],['新增','排行榜加上防灌資料和無限之塔層數合理性檢查']]},
