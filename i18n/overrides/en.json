@@ -1152,5 +1152,17 @@
  "<p class=\"note\">背包裡沒有比這件衝得更高的同部位裝備</p>": "<p class=\"note\">No same-slot item in your bag is upgraded higher than this one</p>",
  "傳承成功！": "Inherited!",
  "{0} → +{1}{2}<br>用掉了 {3}{4}": "{0} → +{1}{2}<br>Used up: {3}{4}",
- "<div>流派熟練度 +{0}（Lv {1}{2}）</div>": "<div>Style mastery +{0} (Lv {1}{2})</div>"
+ "<div>流派熟練度 +{0}（Lv {1}{2}）</div>": "<div>Style mastery +{0} (Lv {1}{2})</div>",
+ "每點 傷害 +8%｜每 2 點 → 局內學到時直接 +1 級（最高 Lv3）、升級時更常出現｜{0} 點 → 冷卻 −15%、🔓 改造": "Each pt: damage +8%｜every 2 pts → +1 level when learned in a run (max Lv3), shows up more often｜{0} pts → cooldown −15%, 🔓 upgrade",
+ "{0}<h3>{1} 更新公告・V{2}　{3}</h3><ul class=\"nl\">{4}</ul>": "{0}<h3>{1} Patch Notes · V{2}　{3}</h3><ul class=\"nl\">{4}</ul>",
+ "<p class=\"note\">🌐 更新公告只有中文版</p>": "<p class=\"note\">🌐 Patch notes are in Chinese only</p>",
+ "<h3>轉職所・{0}</h3><div class=\"box\"><strong>轉職</strong>　<button class=\"btn sm ghost\" id=\"jobGuide\">職業介紹・轉職路線</button>{1}<p class=\"note\" style=\"margin-top:8px\">轉職後就不能換回別的職業；想玩其他職業，可以在「角色」→「狗狗們」開一隻新狗狗。</p></div>": "<h3>Job Hall · {0}</h3><div class=\"box\"><strong>Job Change</strong>　<button class=\"btn sm ghost\" id=\"jobGuide\">Job guide · paths</button>{1}<p class=\"note\" style=\"margin-top:8px\">You can't switch back after changing jobs; to try another job, start a new dog in \"Character\" → \"My Dogs\".</p></div>",
+ "精煉礦石 ×5": "Refine Ore ×5",
+ "卡片碎片 ×10": "Card Shards ×10",
+ "保護卷 ×1": "Protection Scroll ×1",
+ "升階石 ×1": "Ascension Stone ×1",
+ "深淵結晶 ×1": "Abyss Crystal ×1",
+ "<div class=\"gch\"><h3 style=\"margin:0\">💰 金幣商店</h3>{0}<span class=\"jpts\">💰 {1}</span></div><div class=\"bsg\">{2}</div>": "<div class=\"gch\"><h3 style=\"margin:0\">💰 Gold Shop</h3>{0}<span class=\"jpts\">💰 {1}</span></div><div class=\"bsg\">{2}</div>",
+ "💰 金幣商店": "💰 Gold Shop",
+ "<p>每天換新｜價格 ∝ 等級</p>": "<p>Restocks daily｜price ∝ level</p>"
 }
