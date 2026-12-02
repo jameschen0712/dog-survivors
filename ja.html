@@ -243,7 +243,7 @@ kbd{font:700 13px Fredoka,sans-serif;background:#24452d;border-radius:6px;paddin
 .lc.r2 .lcf{box-shadow:0 0 10px var(--c)}.lc.r3 .lcf{box-shadow:0 0 16px var(--c);animation:lcglow 1.6s ease-in-out infinite alternate}.lc.r4 .lcf{box-shadow:0 0 24px var(--c);background:linear-gradient(160deg,#fff6de,#ffe0b0);animation:lcglow 1s ease-in-out infinite alternate}
 @keyframes lcflip{0%{transform:rotateY(0) scale(.6);opacity:0}25%{opacity:1;transform:rotateY(0) scale(1)}100%{transform:rotateY(180deg) scale(1)}}
 @keyframes lcglow{from{filter:brightness(1)}to{filter:brightness(1.12)}}
-.dinfo{margin:4px 0;background:rgba(0,0,0,.28);border-radius:8px;padding:4px 8px;font-size:12px;color:#fff}.dinfo summary{cursor:pointer;font-weight:900}.dinfo div{line-height:1.5;margin-top:4px}.tags,.tagu{font-size:11px;border-radius:6px;padding:1px 5px;margin-left:4px;color:#fff;vertical-align:middle}.tags{background:#2a8a9a}.tagu{background:linear-gradient(90deg,#f08a1a,#e0407a)}
+.dicons{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.dic{position:relative;width:44px;height:54px;padding:0;border:2px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(0,0,0,.25);cursor:pointer;overflow:hidden;opacity:.75}.dic.got{opacity:1;border-color:#ffd35a}.dic canvas{width:100%;height:100%;display:block}.dic.emo{width:auto;min-width:44px;padding:0 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}.dic.emo b{font-size:20px;line-height:1}.dic.emo small{font-size:10px;font-weight:700;margin-top:2px;white-space:nowrap}.dic i{position:absolute;right:1px;top:-1px;font-style:normal;font-size:11px;font-weight:900;color:#ffd35a;text-shadow:0 0 2px #000}.dinfo{margin:4px 0;background:rgba(0,0,0,.28);border-radius:8px;padding:4px 8px;font-size:12px;color:#fff}.dinfo summary{cursor:pointer;font-weight:900}.dinfo div{line-height:1.5;margin-top:4px}.tags,.tagu{font-size:11px;border-radius:6px;padding:1px 5px;margin-left:4px;color:#fff;vertical-align:middle}.tags{background:#2a8a9a}.tagu{background:linear-gradient(90deg,#f08a1a,#e0407a)}
 .npcpop{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(92%,420px);background:rgba(16,38,26,.92);border-radius:16px;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;z-index:7}.npcpop .npch{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:900;padding:0 4px}.npcpop .btn{margin:0;display:flex;flex-direction:column;align-items:center;padding:6px 2px;background:#fff8e6;color:#5a3a10;border-color:#fff8e6}.npcpop .btn small{font-size:10px;opacity:.7;font-weight:600}.npcpop .npch .btn{display:inline-block;padding:2px 10px}
 #statBody h4{margin:10px 0 4px;color:#8a5a20;font-size:14px;border-bottom:1px solid #eadfc8;padding-bottom:2px}#statBody .sr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px;border-bottom:1px dashed #f0e6d0}#statBody .sr span small{display:block;font-size:11px;color:#9a8a70}#statBody .sr b{text-align:right;white-space:nowrap}#statBody .srh{font-size:18px;font-weight:900}#statBody .srh small{font-size:12px;font-weight:600;color:#8a7a5a}
 .cmp{display:block;font-size:12px;font-weight:700;margin:2px 0;color:#8a7a5a}.cmp.up{color:#2f7a3e}.cmp.dn{color:#c0392b}.cxr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}.cxr b{width:5.5em;font-size:13px}.cx{font-size:12px;padding:2px 6px;border-radius:6px;background:#eee;color:#aaa}.cx.on{background:#2a8a9a;color:#fff}.cx.uq.on{background:linear-gradient(90deg,#f08a1a,#e0407a)}
@@ -666,23 +666,16 @@ const SG=()=>(G&&G.xsg)||STAGES[G.stage];
 const EN={wolfstar:"天狼",xsanta:"いたずらサンタ犬",xknight:"ハスキー氷騎士",xginger:"ジンジャーブレッドマン",xsock:"クリスマス靴下おばけ",xcandy:"キャンディケインこうもり",xsnow:"ちび雪だるま",xgift:"プレゼント箱おばけ",xnut:"くるみ割り兵隊",mimic:"ミミック",sprout:"コケの芽",bat:"ちょうちんコウモリ",shroom:"毒キノコ",wisp:"墨の精",golem:"小石ゴーレム",knight:"枯れ木の騎士",beetle:"ツノカブト",spider:"木グモ",owl:"夜フクロウ",lavablob:"溶岩スライム",imp:"ほのお小鬼",yeti:"ちびイエティ",penguin:"ペンギン兵",cloud:"雲の精",gargoyle:"ガーゴイル",scarab:"スカラベ",cactus:"サボテンおばけ",mummy:"包帯ミイラ",sandworm:"サンドワーム",balloon:"風船おばけ",gearbot:"歯車の精",tinsoldier:"ゼンマイ兵",toybox:"おもちゃ箱おばけ"};
 /* card: id, name, slot, mods [[key,value]], source monster type (or boss stage index), drop text */
 const CARDS=[
- ['c_sprout',"コケの芽カード",'armor',[['hp',40]],'sprout'],
- ['c_bat',"ちょうちんコウモリカード",'acc',[['spd',8]],'bat'],
- ['c_shroom',"毒キノコカード",'weapon',[['atk',8]],'shroom'],
- ['c_wisp',"墨の精カード",'acc',[['cd',3]],'wisp'],
- ['c_golem',"小石ゴーレムカード",'armor',[['dr',6]],'golem'],
- ['c_knight',"枯れ木の騎士カード",'weapon',[['crit',4]],'knight'],
- ['c_beetle',"ツノカブトカード",'armor',[['dr',4],['hp',20]],'beetle'],['c_spider',"木グモカード",'weapon',[['crit',3],['atk',4]],'spider'],['c_owl',"夜フクロウカード",'acc',[['exp',15]],'owl'],
- ['c_lavablob',"溶岩スライムカード",'weapon',[['atk',12]],'lavablob'],['c_imp',"ほのお小鬼カード",'weapon',[['critD',20]],'imp'],['c_yeti',"ちびイエティカード",'armor',[['hp',100]],'yeti'],
- ['c_penguin',"ペンギン兵カード",'acc',[['area',8]],'penguin'],['c_cloud',"雲の精カード",'acc',[['spd',6],['mag',30]],'cloud'],['c_gargoyle',"ガーゴイルカード",'armor',[['dr',8]],'gargoyle'],
- ['c_b0',"古木の王カード",'weapon',[['atk',15],['area',5]],0],
- ['c_b1',"大蜘蛛の女王カード",'armor',[['hp',120],['regen',1]],1],
- ['c_b2',"溶岩巨人カード",'weapon',[['critD',30]],2],
- ['c_b3',"雪原マンモスカード",'acc',[['cd',6]],3],
- ['c_b4',"サンダーバードカード",'acc',[['atk',10],['exp',20],['zeny',20]],4],
- ['c_scarab',"スカラベカード",'acc',[['zeny',15],['spd',4]],'scarab'],['c_cactus',"サボテンおばけカード",'weapon',[['atk',10],['crit',2]],'cactus'],['c_mummy',"包帯ミイラカード",'armor',[['hp',140]],'mummy'],['c_sandworm',"サンドワームカード",'armor',[['dr',7],['hp',40]],'sandworm'],
- ['c_balloon',"風船おばけカード",'acc',[['spd',8],['area',6]],'balloon'],['c_gearbot',"歯車の精カード",'acc',[['cd',4]],'gearbot'],['c_tinsoldier',"ゼンマイ兵カード",'weapon',[['atk',15]],'tinsoldier'],['c_toybox',"おもちゃ箱おばけカード",'weapon',[['critD',28]],'toybox'],
- ['c_b5',"ファラオ猫王カード",'armor',[['hp',160],['dr',8]],5],['c_b6',"時計魔王カード",'acc',[['cd',6],['atk',10]],6]];
+ ['c_shroom',"毒キノコカード",'weapon',[['atk',8]],'shroom'],['c_lavablob',"溶岩スライムカード",'weapon',[['atk',12]],'lavablob'],['c_tinsoldier',"ゼンマイ兵カード",'weapon',[['atk',15]],'tinsoldier'],['c_b0',"古木の王カード",'weapon',[['atk',15],['area',5]],0],
+ ['c_knight',"枯れ木の騎士カード",'mid',[['crit',4]],'knight'],['c_spider',"木グモカード",'mid',[['crit',3],['atk',4]],'spider'],['c_cactus',"サボテンおばけカード",'mid',[['atk',10],['crit',2]],'cactus'],['c_imp',"ほのお小鬼カード",'mid',[['critD',20]],'imp'],
+ ['c_toybox',"おもちゃ箱おばけカード",'low',[['critD',28]],'toybox'],['c_b2',"溶岩巨人カード",'low',[['critD',30]],2],['c_mimic',"ミミックカード",'low',[['zeny',20],['mag',20]],'mimic'],
+ ['c_sprout',"コケの芽カード",'armor',[['hp',40]],'sprout'],['c_yeti',"ちびイエティカード",'armor',[['hp',100]],'yeti'],['c_mummy',"包帯ミイラカード",'armor',[['hp',140]],'mummy'],['c_b5',"ファラオ猫王カード",'armor',[['hp',160],['dr',8]],5],
+ ['c_golem',"小石ゴーレムカード",'garment',[['dr',6]],'golem'],['c_gargoyle',"ガーゴイルカード",'garment',[['dr',8]],'gargoyle'],['c_beetle',"ツノカブトカード",'garment',[['dr',4],['hp',20]],'beetle'],['c_sandworm',"サンドワームカード",'garment',[['dr',7],['hp',40]],'sandworm'],
+ ['c_bat',"ちょうちんコウモリカード",'shoes',[['spd',8]],'bat'],['c_balloon',"風船おばけカード",'shoes',[['spd',8],['area',6]],'balloon'],['c_cloud',"雲の精カード",'shoes',[['spd',6],['mag',30]],'cloud'],['c_scarab',"スカラベカード",'shoes',[['zeny',15],['spd',4]],'scarab'],
+ ['c_owl',"夜フクロウカード",'head',[['exp',15]],'owl'],['c_penguin',"ペンギン兵カード",'head',[['area',8]],'penguin'],['c_b1',"大蜘蛛の女王カード",'head',[['hp',120],['regen',1]],1],['c_b4',"サンダーバードカード",'head',[['atk',10],['exp',20],['zeny',20]],4],
+ ['c_wisp',"墨の精カード",'acc',[['cd',3]],'wisp'],['c_gearbot',"歯車の精カード",'acc',[['cd',4]],'gearbot'],['c_b3',"雪原マンモスカード",'acc',[['cd',6]],3],['c_b6',"時計魔王カード",'acc',[['cd',6],['atk',10]],6],
+ ['c_xnut',"くるみ割り兵隊カード",'weapon',[['atk',12]],'xnut'],['c_xsanta',"いたずらサンタ犬カード",'mid',[['crit',3],['critD',12]],'xsanta'],['c_xginger',"ジンジャーブレッドマンカード",'low',[['regen',1],['hp',30]],'xginger'],['c_xcandy',"キャンディケインこうもりカード",'low',[['critD',22]],'xcandy'],
+ ['c_xsnow',"ちび雪だるまカード",'armor',[['hp',90],['dr',3]],'xsnow'],['c_xknight',"ハスキー氷騎士カード",'garment',[['dr',8],['hp',60]],'xknight'],['c_xsock',"クリスマス靴下おばけカード",'shoes',[['spd',6],['zeny',10]],'xsock'],['c_xgift',"プレゼント箱おばけカード",'head',[['exp',12],['zeny',12]],'xgift']];
 const CM={};for(const r of CARDS)CM[r[0]]={id:r[0],n:r[1],slot:r[2],mods:r[3],src:r[4]};
 const MODN={atk:["ダメージ",'%'],cd:["CT短縮",'%'],spd:["移動速度",'%'],area:["範囲",'%'],hp:["HP",''],regen:["回復/秒",''],mag:["拾得範囲",'%'],crit:["会心率",'%'],exp:["経験値",'%'],zeny:["ゴールド",'%'],dr:["ダメージ軽減",'%'],critD:["会心ダメージ",'%']};
 const modTxt=mods=>mods.map(([k,v])=>`${MODN[k][0]} ${k==='cd'?'-':'+'}${v}${MODN[k][1]}`).join('、');
@@ -803,14 +796,16 @@ let MOVED=0;
   localStorage.setItem(SAVE_KEY,JSON.stringify(d.s));if(d.r)localStorage.setItem('dog-run-v1',d.r);else localStorage.removeItem('dog-run-v1');MOVED=1}catch(e){}})();
 let SV=loadSave();
 /* ---------- 多隻狗狗角色：每隻各自的職業、等級、技能樹、屬性、身上裝備；其他東西帳號共用 ---------- */
-const CHAR_KEYS=['para','pxp','pAlloc','inv','name','breed','job','blv','bxp','jlv','jxp','tpe','tal','stats','reb','eq','wear','maxTier','tierLv','jobsGot','builds','towerBest','best','elem','keys','bm'];
+const CHAR_KEYS=['cid','para','pxp','pAlloc','inv','name','breed','job','blv','bxp','jlv','jxp','tpe','tal','stats','reb','eq','wear','maxTier','tierLv','jobsGot','builds','towerBest','best','elem','keys','bm'];
 const SLOT_MAX=9,SLOT_COSTS=[20,30,45,60,80,100],slotCost=()=>SLOT_COSTS[Math.max(0,Math.min(SLOT_COSTS.length-1,(SV.slots||3)-3))];
-const newCharData=()=>({para:0,pxp:0,pAlloc:{},inv:[],name:'',breed:null,job:'novice',blv:1,bxp:0,jlv:1,jxp:0,tpe:0,tal:{},stats:{},reb:0,eq:{weapon:null,armor:null,acc:null},wear:{},maxTier:0,tierLv:{},jobsGot:[],builds:{},towerBest:0,best:{}});
+const newCharData=()=>({cid:Math.random().toString(36).slice(2,10),para:0,pxp:0,pAlloc:{},inv:[],name:'',breed:null,job:'novice',blv:1,bxp:0,jlv:1,jxp:0,tpe:0,tal:{},stats:{},reb:0,eq:{weapon:null,armor:null,acc:null},wear:{},maxTier:0,tierLv:{},jobsGot:[],builds:{},towerBest:0,best:{}});
 function charSnap(){const o={};for(const k of CHAR_KEYS)o[k]=SV[k]===undefined?null:JSON.parse(JSON.stringify(SV[k]));return o}
 function charInit(){if((SV.cleared||0)>(SV.stage||0))SV.stage=Math.min(STAGES.length-1,SV.cleared);if(!Array.isArray(SV.chars)||!SV.chars.length){SV.chars=[charSnap()];SV.slot=0}
   if(!SV.invV){SV.stor=(SV.stor||[]).concat(SV.inv||[]);SV.inv=[];for(const c of SV.chars)c.inv=[];SV.invV=2;SV.invMoved=SV.stor.length}SV.stor=SV.stor||[];
-  try{weaponCheck()}catch(e){}SV.slots=Math.max(3,Math.min(SLOT_MAX,SV.slots||3));SV.slot=Math.max(0,Math.min(SV.chars.length-1,SV.slot|0))}
-charInit();bagFix();
+  try{weaponCheck()}catch(e){}SV.slots=Math.max(3,Math.min(SLOT_MAX,SV.slots||3));SV.slot=Math.max(0,Math.min(SV.chars.length-1,SV.slot|0));for(const c of SV.chars)if(c&&!c.cid)c.cid=Math.random().toString(36).slice(2,10);SV.cid=SV.chars[SV.slot].cid}
+charInit();bagFix();cardFix();
+function cardFix(){/* V0.76：卡片改成專屬部位，部位不對的卡退回收藏 */if(!SV||SV.cardV>=2)return;SV.cards=SV.cards||{};let n=0;const one=it=>{if(!it||!Array.isArray(it.cards))return;const keep=[];for(const c of it.cards){if(CM[c]&&CM[c].slot!==(it.slot==='acc2'?'acc':it.slot)){SV.cards[c]=(SV.cards[c]||0)+1;n++}else keep.push(c)}it.cards=keep};
+  for(const it of [...(SV.inv||[]),...(SV.stor||[]),...Object.values(SV.eq||{})])one(it);(SV.chars||[]).forEach((c,ci)=>{if(!c||ci===(SV.slot||0))return;for(const it of [...(c.inv||[]),...Object.values(c.eq||{})])one(it)});SV.cardV=2;if(n)SV.cardBack=n}
 function syncChar(){if(Array.isArray(SV.chars)&&SV.chars[SV.slot])SV.chars[SV.slot]=charSnap()}
 function loadChar(i){const c=Object.assign(newCharData(),SV.chars[i]);for(const k of CHAR_KEYS)SV[k]=c[k];SV.eq=SV.eq||{weapon:null,armor:null,acc:null};SV.inv=SV.inv||[];for(const it of [...Object.values(SV.eq),...SV.inv])if(it)fixItem(it);bagFix();SV.slot=i;weaponCheck()}
 const STOR=300;
@@ -851,7 +846,7 @@ const eqType=k=>k==='acc2'?'acc':k,SLOTG={head:'🎩',mid:'👓',low:'🦴',weap
 /* 九個部位分攤原本三件的總強度：生命分給身體／頭飾／披風／鞋子／嘴巴，爆擊分給兩個飾品和眼鏡 */
 const MAINK={weapon:'atk',armor:'hp',head:'hp',low:'hp',garment:'hp',shoes:'hp',acc:'crit',mid:'crit'},MAINW={weapon:1,armor:.35,head:.2,garment:.2,shoes:.15,low:.1,acc:.24,mid:.12};
 const AFFW={weapon:.55,armor:.4,head:.3,mid:.25,low:.25,garment:.3,shoes:.3,acc:.325},CARDW={head:.5,mid:.5,low:.5,garment:.5,shoes:.5};
-const cardCat=t=>t==='weapon'?'weapon':t==='acc'?'acc':'armor';
+const cardCat=t=>t==='acc2'?'acc':t;
 const CRIT_CAP=1,CRIT_AFF=.6;const affV=(it,v,k)=>{const x=v*(AFFW[it.slot]||1)*(k==='crit'?CRIT_AFF:1);return k==='regen'?Math.round(x*10)/10:Math.max(1,Math.round(x))};
 const WNAME={nov:"こん棒",sw:"ロングソード",mg:"杖",ar:"ロングボウ",ac:"錫杖",me:"バトルアックス",th:"ダガー",sn:"こん棒",gs:"リボルバー"},ANAME=["レザーアーマー","チェインメイル","ローブ","ライトアーマー"],CNAME=["首輪","鈴","お守り","指輪"];
 const XNAME={head:["ニット帽","カチューシャ","王冠","花かんむり"],mid:["サングラス","モノクル","ゴーグル","丸メガネ"],low:["骨くわえ","ホイッスル","バンダナ","おしゃぶり"],garment:["クローク","ショール","羽マント","ロングマフラー"],shoes:["革ブーツ","布ぐつ","鉄ブーツ","羽ブーツ"]};
@@ -873,11 +868,17 @@ function cmpTxt(it){if(!canWear(it))return "<small class=\"cmp\">この職業は
 function codexNote(items){SV.codex=SV.codex||{set:{},uq:{}};for(const it of items){if(it.set!==undefined)SV.codex.set[it.set+':'+it.slot]=1;if(it.uq)SV.codex.uq[it.uq]=1}}
 function codexHTML(){const C=SV.codex||{set:{},uq:{}};let ns=0,nu=0;const rows=SETS.map((S,i)=>{const pcs=ITYPES.map(sl=>{const h=C.set[i+':'+sl];if(h)ns++;return `<span class="cx ${h?'on':''}">${S.n}${SETPC[sl]}</span>`}).join('');const u=UNIQ[i],hu=C.uq[i+1];if(hu)nu++;return `<div class="cxr"><b>${STAGES[i].n}</b>${pcs}<span class="cx uq ${hu?'on':''}">${u.n}</span></div>`}).join('');
   return `<h3>コレクション図鑑　<span class="note">セット ${ns}/${SETS.length*ITYPES.length}・ボス専用 ${nu}/${UNIQ.length}（記録のみ、追加効果なし）</span></h3><div class="box">${rows}</div>`}
+const DTIP={};
 function dropInfo(i){const S=STAGES[i],own=[...SV.inv,...(SV.stor||[]),...Object.values(SV.eq||{})].filter(Boolean),pc=v=>(v*100<.1?(v*100).toFixed(2):v*100<1?(v*100).toFixed(1):Math.round(v*100))+'%';
-  const cards=S.pool.map(k=>{const c=CM['c_'+k];return c?`${SV.cards['c_'+k]?'✓':'・'}${EN[k]}：${c.n} ${(CARD_RATE.normal*100).toFixed(3)}%（エリート ${pc(CARD_RATE.elite)}）`:''}).filter(Boolean).join('<br>');
-  const bc=CM['c_b'+i];const st=SETS[i],u=UNIQ[i];
-  const setOwn=ITYPES.map(sl=>`${own.some(x=>x.set===i&&x.slot===sl)?'✓':'・'}${st.n}${SETPC[sl]}`).join('　');
-  return `<details class="dinfo"><summary>ドロップ情報</summary><div><b>カード</b><br>${cards}${bc?`<br>${SV.cards['c_b'+i]?'✓':'・'}${S.boss}：${bc.n} ${pc(CARD_RATE.boss)}`:''}<br><b>${st.n}セット</b>（レア以上の装備は 6% でセット品、8 部位すべてあり、2 個・3 個装備で効果）<br>${setOwn}<br><small>${setTxt(i)}</small><br><b>ボス専用</b>：${own.some(x=>x.uq===i+1)?'✓':'・'}${u.n} ${pc(UNIQ_RATE)}（難易度が高いほど出やすい）<br><small>毎ラン開始時に遺物「${RELICS[u.rel].g} ${RELICS[u.rel].n}」を獲得</small><br><b>素材</b>：🪨 精錬鉱石（エリート 25%、ボス ${2+Math.floor(i/2)} 個）、💎 昇格石（ボス 25%）、📜 保護の巻物（ボス 8%）、🧩 カードの欠片</div></details>`}
+  const st=SETS[i],u=UNIQ[i],ic=[],tip=(k,t,h)=>{DTIP[i+':'+k]=[t,h];return `data-dtip="${i}:${k}"`};
+  const cardBtn=(cid,src,rate)=>{const c=CM[cid];if(!c)return;const got=SV.cards[cid];ic.push(`<button class="dic${got?' got':''}" ${tip(cid,c.n,`<div class="cards">${cardHTML(cid,'',1)}</div><p>入手：${src}<br>ドロップ率：${rate}</p>`)}><canvas width="120" height="150" data-card="${cid}"></canvas>${got?'<i>✓</i>':''}</button>`)};
+  for(const k of S.pool)cardBtn('c_'+k,EN[k],`${(CARD_RATE.normal*100).toFixed(3)}%（エリート ${pc(CARD_RATE.elite)}）`);cardBtn('c_b'+i,S.boss+"（ボス）",pc(CARD_RATE.boss));
+  const setOwn=ITYPES.map(sl=>`${own.some(x=>x.set===i&&x.slot===sl)?'✓':'・'}${st.n}${SETPC[sl]}`).join('　'),setN=ITYPES.filter(sl=>own.some(x=>x.set===i&&x.slot===sl)).length;
+  ic.push(`<button class="dic emo" ${tip('set',st.n+"セット",`<p>レア以上の装備は 6% でセット装備。8 部位すべてにあり、2 個・3 個装備で効果。</p><p>${setOwn}</p><p>${setTxt(i)}</p>`)}><b>🛡️</b><small>セット ${setN}/8</small></button>`);
+  const uo=own.some(x=>x.uq===i+1);ic.push(`<button class="dic emo${uo?' got':''}" ${tip('uq',"ボス専用",`<p>${u.n} ${pc(UNIQ_RATE)}（難易度が高いほど出やすい）</p>`)}><b>👑</b><small>専用</small>${uo?'<i>✓</i>':''}</button>`);
+  ic.push(`<button class="dic emo" ${tip('rel',"遺物",`<p>毎回、遺物「${RELICS[u.rel].g} ${RELICS[u.rel].n}」を自動で入手</p>`)}><b>${RELICS[u.rel].g}</b><small>遺物</small></button>`);
+  ic.push(`<button class="dic emo" ${tip('mat',"素材",`<p>🪨 精錬鉱石：エリート 25%、ボス ${2+Math.floor(i/2)} 個<br>💎 昇格石：ボス 25%<br>📜 保護スクロール：ボス 8%<br>🧩 カードの欠片：エリートで時々 1 個、ボス 3 個</p>`)}><b>🪨</b><small>素材</small></button>`);
+  return `<div class="dicons">${ic.join('')}</div>`}
 function shopInfo(s){const pct=v=>(v*100<1?(v*100).toFixed(1):Math.round(v*100))+'%';
   const row=(n,minR)=>{const p=rarOdds(s,minR);return `<tr><th>${n}</th>${p.map((v,i)=>`<td style="color:${RAR[i].c};font-weight:700">${v?pct(v):'—'}</td>`).join('')}</tr>`};
   const mr=(base,per)=>RAR.map(r=>Math.round((base+s*per)*r.m));
@@ -1807,16 +1808,14 @@ function drawRunHUD(c){if(!G)return;if(G.coop)return drawTeamEv(c);const ev=G.ev
 
 
 function lootIcon(it){if(it._ic)return it._ic;const pc=document.createElement('canvas');pc.width=pc.height=88;try{drawItemIcon(pc,it)}catch(e){}it._ic=pc;return pc}
-function drawLoot(c,dt){const Q=G.lootQ;if(!Q||!Q.length)return;const LIFE=2.4;let y=Math.round(H*.36);
+function drawLoot(c,dt){const Q=G.lootQ;if(!Q||!Q.length)return;const LIFE=2.4;let y=Math.round(H*.17);
   for(let i=Q.length-1;i>=0;i--){const q=Q[i];if(!q.hold)q.t+=dt;if(q.sw!==undefined){q.sw+=dt;q.dx=(q.dx||0)-dt*1600}if(q.t>LIFE||(q.dx||0)<-W*.8){Q.splice(i,1);continue}}
-  for(const q of Q){const it=q.it,RR=RAR[it.rar]||RAR[0],RC=rarFx(it.rar),tin=Math.min(1,q.t/.22),tout=Math.max(0,(q.t-(LIFE-.3))/.3),e=1-Math.pow(1-tin,3),w=Math.min(250,W*.66),h=58,x=-w-10+(w+20)*e-tout*(w+20)+(q.dx||0);q._r=[x,y,w,h];
-    c.save();c.globalAlpha=1-tout;if(it.rar>=2){c.shadowColor=RC;c.shadowBlur=it.rar>=5?32:it.rar>=4?24:it.rar>=3?16:10}rr(c,x,y,w,h,12,'rgba(18,22,30,.9)');c.shadowBlur=0;
-    c.lineWidth=it.rar>=3?3:2;c.strokeStyle=RC;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,12);else c.rect(x,y,w,h);c.stroke();
-    if(it.rar>=3){const sx=x+((q.t*1.4)%1)*w;const g=c.createLinearGradient(sx-30,0,sx+30,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(Math.max(x,sx-30),y+2,60,h-4)}
-    rr(c,x+7,y+7,44,44,9,(it.rar===7?'#ff4fd8':RC)+'33');c.drawImage(lootIcon(it),x+9,y+9,40,40);
-    c.textAlign='left';c.font='900 13px "Noto Sans JP",sans-serif';c.fillStyle=RC;const nm=`${RR.n}・${it.n||''}`;c.fillText(nm.length>12?nm.slice(0,12)+'…':nm,x+58,y+9);
-    c.font='700 11px "Noto Sans JP",sans-serif';c.fillStyle='rgba(255,255,255,.85)';let sub=`${SLOTN[it.slot]||''}　${typeof mainTxt==='function'?mainTxt(it):''}`;if(sub.length>18)sub=sub.slice(0,18)+'…';c.fillText(sub,x+58,y+30);
-    c.restore();y+=h+6}}
+  for(const q of Q){const it=q.it,RR=RAR[it.rar]||RAR[0],RC=rarFx(it.rar),tin=Math.min(1,q.t/.22),tout=Math.max(0,(q.t-(LIFE-.3))/.3),e=1-Math.pow(1-tin,3),w=Math.min(158,W*.42),h=34,x0=8,x=x0-(w+x0+10)*(1-e)-tout*(w+x0+10)+(q.dx||0);q._r=[x,y,w,h];
+    c.save();c.globalAlpha=(1-tout)*.92;if(it.rar>=3){c.shadowColor=RC;c.shadowBlur=it.rar>=5?20:12}rr(c,x,y,w,h,9,'rgba(18,22,30,.82)');c.shadowBlur=0;
+    c.lineWidth=it.rar>=3?2:1.5;c.strokeStyle=RC;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,9);else c.rect(x,y,w,h);c.stroke();
+    rr(c,x+4,y+4,26,26,6,(it.rar===7?'#ff4fd8':RC)+'33');c.drawImage(lootIcon(it),x+5,y+5,24,24);
+    c.textAlign='left';c.textBaseline='middle';c.font='900 12px "Noto Sans JP",sans-serif';c.fillStyle=RC;let nm=it.n||RR.n;const mw=w-42;if(c.measureText(nm).width>mw){while(nm.length>1&&c.measureText(nm+'…').width>mw)nm=nm.slice(0,-1);nm+='…'}c.fillText(nm,x+36,y+h/2+1);
+    c.restore();y+=h+4}}
 function dropShow(it,x,y){if(!it)return;const RR=RAR[it.rar]||RAR[0];(G.lootQ=G.lootQ||[]).push({it,t:0});if(G.lootQ.length>3)G.lootQ.shift();if(it.rar>=3){fx({k:'pillar',x,y,c:rarFx(it.rar),life:it.rar>=5?2.4:1.6,max:it.rar>=5?2.4:1.6});txt(x,y-56,`${RR.n}！${it.n||''}`,rarFx(it.rar),true);sfx('job');if(it.rar>=4){sfx('legend');banner(`${it.rar>=5?'🌈':'✨'} が${RR.n}装備を落とした：${it.n||''}！`);flash=it.rar>=5?.55:.35;G.hs=.25;G.shake=Math.max(G.shake,it.rar>=5?.5:.3);if(it.rar>=5)fx({k:'rays',x,y,R:220,c:rarFx(it.rar),life:1.2,max:1.2,a0:0})}}else{txt(x,y-30,"装備ドロップ！",'#ffab3d',true);sfx('drop')}}
 const LOOT_T=9;
 function lootPhase(e){G.winT=LOOT_T;G.lootT0=G.t;G.p.inv=Math.max(G.p.inv||0,LOOT_T+1);G.B=[];G.Z=G.Z.filter(z=>z.k!=='bz'&&z.k!=='calt');
@@ -1836,7 +1835,7 @@ function kill(e){
   const sg=SG(),xp=e.boss?(G.duelOn&&!e.guard?900:200):e.elite?20:(e.xpv||ET[e.type].xp);
   const xm=2.25*sg.rw*G.st.exp*Math.min(G.mul.rw,1.6)*G.mul.exp;G.rw.bxp+=xp*xm*(e.guard?.4:1);G.rw.jxp+=xp*xm*.6*(e.guard?.4:1);
   {const zv=Math.round((e.boss?(e.guard?150:600):e.elite?60:R(1,4)/.4)*sg.rw*G.st.zeny*G.mul.rw*G.mul.zeny),nc=e.boss?10:e.elite?5:(Math.random()<.4?1:0);for(let i=0;i<nc;i++)G.J.push({x:e.x+R(-18,18),y:e.y+R(-18,18),v:0,coin:Math.max(1,Math.round(zv/nc)),m:false})}
-  if(!G.trial){const cr=(G.dtype==='card'&&e.boss&&!e.guard)?1:(e.boss?(e.guard?.01:CARD_RATE.boss):e.elite?CARD_RATE.elite:CARD_RATE.normal)*G.mul.card*G.cur.drop;if(Math.random()<cr){const cid=e.boss?(G.xmasRun?'':'c_b'+G.stage):'c_'+e.type;if(CM[cid]){G.rw.cards.push(cid);txt(e.x,e.y-44,`${CM[cid].n} 獲得！`,'#ff9ec4',true);sfx('job');fx({k:'ring',x:e.x,y:e.y,R:60,c:'#ff9ec4',life:.5,max:.5,fill:1})}}
+  if(!G.trial){const cr=(G.dtype==='card'&&e.boss&&!e.guard)?1:(e.boss?(e.guard?.01:CARD_RATE.boss):e.mimic?.02:e.elite?CARD_RATE.elite:CARD_RATE.normal)*G.mul.card*G.cur.drop;if(Math.random()<cr){const cid=e.boss?(G.xmasRun?'c_xknight':'c_b'+G.stage):'c_'+e.type;if(CM[cid]){G.rw.cards.push(cid);txt(e.x,e.y-44,`${CM[cid].n} 獲得！`,'#ff9ec4',true);sfx('job');fx({k:'ring',x:e.x,y:e.y,R:60,c:'#ff9ec4',life:.5,max:.5,fill:1})}}
     if(!G.trial&&!G.coop&&(e.elite||e.boss)){const M=G.rw.m2=G.rw.m2||{},add=(k,n)=>{if(n<=0)return;M[k]=(M[k]||0)+n;txt(e.x+R(-20,20),e.y-60-Math.random()*20,`${M2N[k][1]} ${M2N[k][0]} +${n}`,k==='asc'?'#7fe3ff':k==='prot'?'#ffe27a':k==='shard'?'#ff9ec4':'#d8d0c0',k!=='shard');if(k==='asc'||k==='prot'){fx({k:'pillar',x:e.x,y:e.y,c:k==='asc'?'#7fe3ff':'#ffe27a',life:1.4,max:1.4});sfx('job')}},hb=1+.25*(G.heat||0);
       if(e.guard){add('ore',Math.random()<.5?1:0)}
       else if(e.boss){add('shard',3);if(hiDrop())add('void',Math.random()<.15?1:0);add('ore',2+Math.floor(G.stage/2));add('asc',Math.random()<.25*hb?1:0);add('prot',Math.random()<.08*hb?1:0);if(G.mode!=='tower'&&!G.xmasRun&&UNIQ[G.stage]&&Math.random()<UNIQ_RATE*hb){const u=genUnique(G.stage);G.rw.items.push(u);dropShow(u,e.x,e.y);banner(`🌟 ボス専用装備ドロップ：${u.n}！`);flash=.5;G.shake=Math.max(G.shake,.4)}}
@@ -2350,7 +2349,7 @@ function end(win){
   {const a=$('again');let lab='',go=null;if(!G.trial){if(G.mode==='tower'){const f=towerCP();lab=`無限の塔 ${f} 階にそのまま挑戦`;go={mode:'tower',floor:f}}else if(G.mode==='stage'&&G.xmasRun){if(xmasOn()){lab=`もう一度挑戦：${SG().n}`;go={xmasRun:1}}}else if(G.mode==='stage'){const nx=win?Math.min(SV.stage,STAGES.length-1):G.stage;lab=nx>G.stage?`次のステージに挑戦：${STAGES[nx].n}`:`もう一度挑戦：${SG().n}`;go={stage:nx>G.stage?nx:G.stage,heat:nx>G.stage?0:G.heat}}}againGo=go;a.textContent=lab;a.classList.toggle('hide',!go)}
   {const fl2=G.mode==='tower'?Math.max(0,G.floor-(G.startFloor||1)):0;startOvAnim(G.mode==='tower'?(fl2>0?'tower':G.retreat?'retreat':'lose'):win?'win':G.escaped?'escaped':G.retreat?'retreat':'lose')}
   if(win&&G.mode==='stage'&&!G.heat&&!G.trial&&!G.xmasRun&&STORY['s'+G.stage+'b']&&!storySeen('s'+G.stage+'b'))G.storyNext='s'+G.stage+'b';
-  show('over');if(G.lootFlip&&G.lootFlip.length){G.lootFlip.forEach((r,i)=>setTimeout(()=>{if(state!=='over')return;sfx(r>=4?'legend':r>=3?'job':r>=2?'drop':'coin',0,.05)},(.35+i*.32+.3)*1000))}$('pbtn').classList.add('hide');$('dashb').classList.add('hide');$('spdb').classList.add('hide');
+  show('over');if(G.lootFlip&&G.lootFlip.length){G.lootFlip.forEach((r,i)=>setTimeout(()=>{if(state!=='over')return;sfx(r>=4?'legend':r>=3?'job':r>=2?'drop':'coin',0,.05)},(.35+i*.32+.3)*1000))}$('pbtn').classList.add('hide');$('dashb').classList.add('hide');$('spdb').classList.add('hide');$('autob').classList.add('hide');
 }
 let tipPrev=null;
 const TIPQ=[];
@@ -2461,7 +2460,7 @@ function newCoopRun(o){
   G.raid={t:0,bossSp:0,pillars:null,markT:22,wave:0,brk:6,left:0,spT:0,wt:0};
   if(o.mode==='def'){const hp=Math.round(2600*STAGES[tier.stage].hp**.6*(1+.6*(n-1)));G.crys={x:0,y:0,r:34,hp,max:hp,crys:1}}
   G.eidMap=new Map();
-  $('spdb').classList.add('hide');
+  $('spdb').classList.add('hide');$('autob').classList.add('hide');
   G.banner=null;banner(`${RAIDM[o.mode].n}（${tier.n}）：${o.mode==='def'?"虹のクリスタルを守り、10 ウェーブ耐えろ！":"灰霧の大魔王を倒せ！"}`);
   playMusic(o.mode==='def'?'s1':'s'+tier.stage);
 }
@@ -2927,7 +2926,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"受け取れる実績がある","<b>「実績」</b>タブで犬の骨を受け取ろう。骨はコスチューム・毛色ガチャやペットの卵に使える。")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.75.0';
+const VERSION='0.76.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2941,6 +2940,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.76.0',d:'12/02',t:'卡片專屬部位・介面整理',items:[['改動','每張卡片只能插在一個部位（卡片上有寫）：武器、身體、頭飾、眼鏡、嘴巴、披風、鞋子、飾品各有自己的卡'],['新增','9 張新卡片：寶箱怪卡，以及 8 張聖誕怪物卡（聖誕活動才會掉）'],['改動','插錯部位的舊卡片會免費退回收藏'],['改動','關卡掉落資訊改成圖示，點圖示看詳細'],['改動','撿到裝備的提示變小，移到左上角'],['修正','戰鬥結束後「自動」按鈕還留在畫面上'],['修正','切換狗狗後一直跳出「存檔已修正」']]},
  {v:'0.75.0',d:'12/02',t:'日文版・西班牙文版',items:[['新增','日文版（日本語）和西班牙文版（Español）上線：第一次打開時依瀏覽器語言自動選擇，也可以在 ⚙️ 設定 →「🌐 語言 Language」切換'],['修正','無限之塔說明裡的加速改成 ×1／×2']]},
  {v:'0.74.0',d:'12/02',t:'自動戰鬥',items:[['新增','自動戰鬥：戰鬥畫面右下角按「手動／🤖 自動」切換，狗狗會自己走位、閃紅圈和子彈、撿寶石，升級強化和遺物也會自動選；獎勵跟自己打一樣，自己按方向或拖曳時會暫時改回手動操作'],['調整','加速改成 ×1／×2 兩段，切換比較快']]},
  {v:'0.73.1',d:'12/02',t:'背包修正',items:[['修正','背包有時會超過 120 件上限：現在背包滿了，新撿到的裝備（包含魔王三選一）會自動放進倉庫，結算畫面會提醒；原本超過的部分會移到倉庫，不會不見']]},
@@ -3117,7 +3117,7 @@ function acctBtnTxt(){const b=$('acctBtn');if(!b)return;if(!CLOUD()){b.textConte
 function saveSummary(d){if(!d||!d.breed)return "進行データなし";const j=JM[d.job]?JM[d.job].n:'';return `${(SKM[(d.skin||{})[d.breed]]||SKM[BASE[d.breed]]||{n:''}).n}・${j}<br>Base Lv ${d.blv||1}・Job Lv ${d.jlv||1}<br>出撃 ${d.runs||0} 回・ゴールド ${(d.zeny||0).toLocaleString()}<br><span class="note">最終更新：${d.seen?new Date(d.seen).toLocaleString():"不明"}</span>`}
 function srvFixHook(){if(window.DogCloud&&!DogCloud.onFix)DogCloud.onFix=d=>{adoptSave(d);setTimeout(()=>openTipRaw("⚠️ セーブデータを修正しました","<p>サーバーがセーブデータに不正な数値を見つけたため、正常な範囲に戻しました。</p>"),300)}}
 setTimeout(srvFixHook,0);
-function adoptSave(d){SV=Object.assign(defSave(),d);SV.chars=d.chars;charInit();bagFix();if(SV.breed&&!B[SV.breed])SV.breed='shiba';for(const it of [...SV.inv,...Object.values(SV.eq)])if(it)fixItem(it);SV.owned=(SV.owned||[]).filter(id=>SKM[id]);SV.cown=(SV.cown||[]).filter(id=>CSM[id]);try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}buildDex();if(SV.breed)goTown();else openBreeds('new')}
+function adoptSave(d){SV=Object.assign(defSave(),d);SV.chars=d.chars;charInit();bagFix();cardFix();cardFix();if(SV.breed&&!B[SV.breed])SV.breed='shiba';for(const it of [...SV.inv,...Object.values(SV.eq)])if(it)fixItem(it);SV.owned=(SV.owned||[]).filter(id=>SKM[id]);SV.cown=(SV.cown||[]).filter(id=>CSM[id]);try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}buildDex();if(SV.breed)goTown();else openBreeds('new')}
 async function syncAfterLogin(auto){
   let remote;try{remote=await DogCloud.load()}catch(e){acctMsg(e.message);return}
   const local=SV,hasLocal=!!(local.breed&&(local.runs||local.blv>1));
@@ -4503,7 +4503,7 @@ function refFx(kind,title,sub,big,suspense){const ov=$('reffx'),cd=$('rfcard');r
 function openPanel(t,scrollTo){enhSlot=null;smithMode=!!smithNext&&t==='eq';smithNext=false;tab=t;state='hub';keys.clear();blurActive();renderHub();show('hub');$('hbody').scrollTop=0;if(scrollTo){const el=$('hbody').querySelector('[data-anchor="'+scrollTo+'"]');if(el)try{hbScroll(el,'start')}catch(e){}}else if(t==='go'&&(SV.cleared||0)>1){const mx=Math.min(STAGES.length-1,SV.cleared||0);let bi=0;for(let i=0;i<=mx;i++)if(STAGES[i].rec<=SV.blv+4)bi=i;const el=$('hbody').querySelector('[data-stage="'+bi+'"]');const card=el&&(el.closest('.stg')||el.parentElement);if(card&&bi>0)try{hbScroll(card,'start')}catch(e){}}sfx('ui')}
 function hbScroll(el,blk){const H=$('hbody');if(!H||!el)return;const r=el.getBoundingClientRect(),h=H.getBoundingClientRect();let y=H.scrollTop+r.top-h.top-8;if(blk==='center')y-=(h.height-r.height)/2;H.scrollTop=Math.max(0,y)}
 function backToTown(){blurActive();show(null);state=inHouse?'house':'town';last=performance.now();renderTownUI()}
-function goTown(){G=null;inHouse=false;state='town';show(null);document.body.classList.add('app');document.body.classList.remove('playing');TP.x=0;TP.y=110;TP.go=TP.tgt=null;playMusic('town');renderTownUI();blurActive();{let n=0;const tryL=()=>{if(state!=='town')return;if([...document.querySelectorAll('.ov')].some(o=>!o.classList.contains('hide'))){if(++n<20)setTimeout(tryL,1500);return}loginCheck()};setTimeout(tryL,900)}
+function goTown(){G=null;$('autob').classList.add('hide');if(SV.cardBack){const n=SV.cardBack;delete SV.cardBack;save();setTimeout(()=>openTipRaw("🃏 カードは部位専用に",`<p>カードは決まった 1 部位にしか挿せなくなりました（カードに記載）。</p><p>部位が違う ${n} 枚を無料でコレクションに戻しました。鍛冶屋で挿し直せます。</p>`),600)}inHouse=false;state='town';show(null);document.body.classList.add('app');document.body.classList.remove('playing');TP.x=0;TP.y=110;TP.go=TP.tgt=null;playMusic('town');renderTownUI();blurActive();{let n=0;const tryL=()=>{if(state!=='town')return;if([...document.querySelectorAll('.ov')].some(o=>!o.classList.contains('hide'))){if(++n<20)setTimeout(tryL,1500);return}loginCheck()};setTimeout(tryL,900)}
   if(false)showTip('town2',"町の操作","・<b>歩く</b>：PC は矢印キー／WASD；スマホは画面を押してドラッグ、または行きたい場所をタップ<br>・<b>機能を使う</b>：<b>NPC をタップ</b>すると犬が歩いて行って開く；または NPC の近くで下の黄色いボタン（PC は E／スペース／Enter）<br>・NPC の頭上の<b>黄色いラベル</b>はその NPC の担当、赤い <b>!</b> はやることがあるしるし<br>・歩きたくなければ下の「出撃」「メニュー」でも OK<br>・<kbd>Esc</kbd> でウィンドウを閉じる")}
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.sr.fx');if(t)t.classList.toggle('op')});
 function blurActive(){try{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}catch(e){}}
@@ -4695,6 +4695,7 @@ async function idleClaim(){if(!srvOK()||NETG.off)return;let hs;if(ONL()){try{hs=
   SV.zeny+=I.zn;const its=[];for(let q=0;q<I.its;q++)if(Math.random()<.5&&SV.inv.length<BAG){const it=genItem(I.s,0);SV.inv.push(it);its.push(it)}
   save();sfx('coin');try{renderTownUI()}catch(e){}
   openTipRaw("🐾 受け取り完了",`<p>Base 経験値 +${I.bx.toLocaleString()}${SV.blv>b0?` <b>→ Lv ${SV.blv}！</b>`:''}<br>Job 経験値 +${I.jx.toLocaleString()}${SV.jlv>j0?` <b>→ Job Lv ${SV.jlv}！</b>`:''}<br>ゴールド +${I.zn.toLocaleString()}${its.length?"<br>装備："+its.map(it=>`<span style="color:${RAR[it.rar].c}">${esc(it.n)}</span>`).join('、'):''}</p>`)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dtip]');if(!b)return;e.stopPropagation();e.preventDefault();const d=DTIP[b.dataset.dtip];if(d){openTipRaw(d[0],d[1]);try{paintItems($('tipB'))}catch(er){}}},true);
 function openTipRaw(t,h){$('tipT').textContent=t;$('tipB').innerHTML=h;$('tipov').classList.remove('hide')}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-idle]');if(b&&!b.disabled){b.disabled=true;idleClaim()}});
 
