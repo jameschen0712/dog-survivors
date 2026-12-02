@@ -824,3 +824,7 @@
 - 戰鬥 hook：jtRunInit(開場) smApply/smCd/smAr/smRep(updWeapons) smDm(skDmg) jtHitMul/jtCrit/jtProc(hurt) jtKill(kill) jtTick(每幀) G.shV(damageP 護盾)；tickDots 也吃 G.mdot。
 - curBuild() 改看 SV.jst 的 r:；crit 流派移除（共鳴 crit_* 改 melee_*）。SV.jstV=2 遷移：全部退點，舊流派自動選路線。
 - 注意：MODS 名稱已被挑戰詞綴用掉，招式改造叫 SKMOD。
+
+## V0.86.1 (12/02) 介面看圖化（清單 1/2/4/5/6）
+- 共用 itip(k,t,h) ⓘ 按鈕（DTIP i:*）。wbBox/modsBox/statBox(STATI)/任務(QI/AI 圖示、qr/qb/acg)/bpHTML(bps 橫排)/bagHTML(bgg 格子) 重做。
+- WBFN：世界魔王形態名改用完整詞（單字「冰」在英文字典是招式縮寫 Ic）。
