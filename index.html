@@ -691,7 +691,7 @@ const PM={};for(const r of PETS)PM[r[0]]={id:r[0],n:r[1],c:r[2],bon:r[3],rar:r[4
 const PRAR=[{n:'普通',c:'#a8a8a8',w:55},{n:'稀有',c:'#3d8fe0',w:30},{n:'史詩',c:'#9a5ae0',w:12},{n:'傳說',c:'#f08a1a',w:3}];
 const petBon=id=>{const pt=PM[id],lv=(SV.pets||{})[id]||1;return[pt.bon[0],Math.round(pt.bon[1]*(1+.3*(lv-1))*10)/10]};
 const PET_MAX=10,feedCost=id=>Math.round(4000*(((SV.pets||{})[id]||1))**2*(1+SV.stage*1.2)),EGG_BONES=5,eggZeny=()=>Math.round(2500*(1+SV.stage*1.5));
-function drawPet(c,id,x,y,t){const pt=PM[id],b=Math.sin(t*8)*1.5;if(id==='pup_gold'||id==='pup_malt'){c.save();c.translate(x,y+2);c.scale(.62,.62);drawDog(c,id==='pup_gold'?'golden1':'malt0','novice',0,0,t*1.2,1,Math.abs(b)>.5,{},{eyes:Math.sin(t*.7)>.93?'closed':'',tw:20,ta:.5});c.restore();return}c.save();c.translate(x,y);shadow(c,0,9,7,2.5);c.translate(0,b);
+function drawPet(c,id,x,y,t){if(DOOD()&&!drawPet._in&&!(id==='pup_gold'||id==='pup_malt')){drawPet._in=1;try{petDoodle(c,id,x,y,t)}catch(e){}drawPet._in=0;return}const pt=PM[id],b=Math.sin(t*8)*1.5;if(id==='pup_gold'||id==='pup_malt'){c.save();c.translate(x,y+2);c.scale(.62,.62);drawDog(c,id==='pup_gold'?'golden1':'malt0','novice',0,0,t*1.2,1,Math.abs(b)>.5,{},{eyes:Math.sin(t*.7)>.93?'closed':'',tw:20,ta:.5});c.restore();return}c.save();c.translate(x,y);shadow(c,0,9,7,2.5);c.translate(0,b);
   if(id==='chick'){circ(c,0,0,7,'#ffe27a');circ(c,3,-5,4.5,'#ffe27a');tri(c,7,-5,10,-4,7,-3,'#f5a742');circ(c,4.5,-6,1,'#1a1414')}
   else if(id==='bird'){const f=Math.sin(t*20)*3;ell(c,-3,-2,5,3+f*.3,-.6,'#4a9ae0');ell(c,0,0,7,5.5,0,'#7fc8ff');circ(c,5,-3,4,'#7fc8ff');tri(c,8,-3,11,-2,8,-1,'#f5a742');circ(c,6,-4,1,'#1a1414')}
   else if(id==='turtle'){ell(c,0,1,9,6,0,'#4a8a50');ell(c,0,0,7,4.5,0,'#6ab070');circ(c,9,0,3,'#9ad0a0');circ(c,10,-.5,.9,'#1a1414');for(const lx of [-5,4])rr(c,lx,4,3,3,1,'#9ad0a0')}
@@ -1415,6 +1415,7 @@ CSM.npc_sock={id:'npc_sock',slot:'face',d:'sock',a:'#f6f2e8',b:'#e05a5a',n:'臭�
 function drawCos(c,L,id,t,layer){const o=CSM[id];if(!o)return;if(o.slot==='back'&&(layer==='behind')!==!!CBACK[o.d])return;const f=CD[o.d];if(f)f(c,L,o.a,o.b,t,o.kind)}
 
 function drawDog(c,skid,jid,x,y,t,face,mv,wear,P){
+  if(DOOD()&&!(P&&P.raw)){c.save();c.translate(x,y+1);try{drawDogDoodle(c,skid,t,face||1,mv,.48,wear,jid)}catch(e){}c.restore();return}
   const sk=SKM[skid]||SKM.shiba0,j=JM[jid],[,ear,sn,tail,sz0,o]=B[sk.b],f=sk.f,f2=sk.f2,pat=sk.pat,sz=Math.sqrt(sz0);
   const light=lum(f)>.6,dk=shade(f,-.22),TAN='#b5682f',hc=o.tanhead?f2:pat==='tri'&&light?TAN:f;
   const ec=pat==='tri'?(light?shade(TAN,-.15):f):(pat==='mask'||pat==='patch'||pat==='merle')?f2:shade(hc,-.12);
@@ -2925,7 +2926,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.80.0';
+const VERSION='0.81.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2939,6 +2940,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.81.0',d:'12/02',t:'塗鴉、像素畫風完成',items:[['新增','塗鴉畫風：時裝、職業飾品、職業光環、毛色特效都會畫在塗鴉狗身上；主城的狗狗、建築、樹、噴水池也變成塗鴉；隊友、其他玩家、寵物、選單裡的狗狗頭像都是塗鴉版'],['新增','塗鴉畫風：進階招式特效（衝刺、十字斬、光束、閃電、光柱、拳擊）也改成手繪'],['新增','像素畫風：自己的狗狗改成手畫的像素圖（依犬種換耳朵、尾巴、花紋，會走路），時裝也一起變像素；主城、小屋也有像素版；新手提示和名字標籤保持清楚']]},
  {v:'0.80.0',d:'12/02',t:'四種畫風',items:[['新增','畫風可以四選一：⚙️ 設定 →「操作・顯示」→ 畫風：精緻／經典／塗鴉／像素'],['新增','像素畫風：整個戰鬥畫面變成像素格，所有地圖、怪物、魔王、特效、時裝都有；字和按鈕保持清楚'],['新增','塗鴉畫風擴大到全部 7 張地圖：每張地圖有自己的塗鴉地面（草、落葉、岩漿裂縫、雪花、雲朵、沙丘金字塔、齒輪星星），所有怪物和魔王都有塗鴉黑框，攻擊特效全地圖都是塗鴉']]},
  {v:'0.79.1',d:'12/02',t:'塗鴉畫風：攻擊特效',items:[['新增','塗鴉畫風的草原，攻擊也變成塗鴉：紅色預警圈改成紅筆斜線、怪物子彈是有黑框的小圓球、狗狗的子彈有速度線、斬擊／衝擊波／打擊火花／星星都變成黑線手繪；傷害數字加黑框，白紙上也看得清楚']]},
  {v:'0.79.0',d:'12/02',t:'塗鴉畫風試做',items:[['改動','試做畫風改成「塗鴉」：抖動的粗黑線、顏色故意塗出線外、筆記本白底，線條會微微抖動像手畫的。⚙️ 設定 →「操作・顯示」→ 點「畫風」切到「塗鴉（試做・草原）」。目前做好狗狗（各犬種耳朵、尾巴、花紋不同）、草原地面、草原的 5 種怪物；其他地圖和怪物還是原本的樣子，時裝暫時不顯示']]},
@@ -3447,7 +3449,7 @@ function hubClick(e){
   if(b.id==='setMini'){SV.minimap=SV.minimap===false;save();renderHub();return}
   if(b.id==='setAuto'){SV.autoPick=!SV.autoPick;save();renderHub();return}
   if(b.dataset&&b.dataset.lang){const L=LANG_LIST.find(x=>x[0]===b.dataset.lang);if(L&&L[0]!==LANG){try{localStorage.setItem('wwLang',L[0])}catch(e){}save();location.href=location.pathname.replace(/[^/]*$/,'')+L[2]}return}
-  if(b.dataset.art){SV.art=b.dataset.art;ECACHE.clear();tilesHD=null;tilesDood=null;save();renderHub();return}
+  if(b.dataset.art){SV.art=b.dataset.art;ECACHE.clear();DCACHE.clear();tilesHD=null;tilesDood=null;save();renderHub();return}
   if(b.id==='setLefty'){SV.lefty=!SV.lefty;save();applyUi();renderHub();return}
   if(b.id==='setJoyFix'){SV.joyFix=!SV.joyFix;save();renderHub();return}
   if(b.id==='setJoySz'){SV.joySz=((SV.joySz===undefined?1:SV.joySz)+1)%3;save();renderHub();return}
@@ -3728,9 +3730,11 @@ function dLine(c,pts,close,w,col,j){c.strokeStyle=col||DOL;c.lineCap='round';c.l
 const dOv=(cx,cy,rx,ry,n,a0)=>Array.from({length:n||18},(_,i)=>{const a=(a0||0)+i/(n||18)*TAU;return[cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]});
 /* 上色：歪一點、淡一點，像蠟筆塗不準 */
 function dFill(c,pts,col,ox,oy){c.save();c.globalAlpha*=.92;c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x+ox,y+oy):c.moveTo(x+ox,y+oy));c.closePath();c.fill();c.restore()}
-function drawDogDoodle(c,skid,t,face,mv){const sk=SKM[skid]||SKM.shiba0,[,ear,sn,tail,sz0,o]=B[sk.b],sz=Math.sqrt(sz0),f=sk.f,fd=shade(f,-.22),cr=lum(sk.f2)>lum(f)+.05?sk.f2:shade(f,.6),P=sk.pat,pc=sk.f2;
+function drawDogDoodle(c,skid,t,face,mv,mul,wear,jid){mul=mul||.62;const sk=SKM[skid]||SKM.shiba0,[,ear,sn,tail,sz0,o]=B[sk.b],sz=Math.sqrt(sz0),f=sk.f,fd=shade(f,-.22),cr=lum(sk.f2)>lum(f)+.05?sk.f2:shade(f,.6),P=sk.pat,pc=sk.f2;
   dSeed=1+Math.floor(t*7)%5*977;const w=2.4,step=mv?Math.sin(t*14):0,bob=mv?-Math.abs(step)*1.6:Math.sin(t*3)*.6;
-  c.save();c.scale(face*sz*.62,sz*.62);c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(0,31,24,5,0,0,TAU);c.fill();c.translate(0,bob);
+  c.save();c.scale(face*sz*mul,sz*mul);c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(0,31,24,5,0,0,TAU);c.fill();c.translate(0,bob);
+  const W2=wear||{},J=JM[jid]||null;if(J&&J.tier>=4){c.save();c.globalAlpha=.25+.1*Math.sin(t*4);c.setLineDash([6,5]);dLine(c,dOv(0,-4,40,34,22),1,2.2,J.c,1.4);c.restore()}
+  if(W2.aura||W2.back)dCos(c,W2,J,t,'behind');
   const ox=1.8,oy=1.4,hx=4,hy=-20;
   const head=dOv(hx,hy,21,18,20),body=dOv(-4,11,19,13,18);
   // 尾巴
@@ -3765,8 +3769,15 @@ function drawDogDoodle(c,skid,t,face,mv){const sk=SKM[skid]||SKM.shiba0,[,ear,sn
   c.fillStyle='rgba(255,90,120,.38)';c.beginPath();c.ellipse(hx-12,hy+5,3.8,2.2,0,0,TAU);c.ellipse(hx+17,hy+5,3.8,2.2,0,0,TAU);c.fill();
   // 項圈
   dLine(c,[[hx-12,hy+16],[hx+3,hy+19],[hx+16,hy+15]],0,w*1.3,'#e23a4e',.8);
+  if(wear||J)dCos(c,W2,J,t,'front');
+  if(sk.fx&&typeof FXC!=='undefined'&&FXC[sk.fx]){const cols=FXC[sk.fx];for(let i=0;i<5;i++){const a=t*1.4+i*TAU/5,px=Math.cos(a)*36,py=-10+Math.sin(a)*24;c.globalAlpha=.55+.45*Math.sin(t*5+i);const pts=[];for(let q=0;q<8;q++){const r=q%2?1.6:4.4,qa=q*Math.PI/4;pts.push([px+Math.cos(qa)*r,py+Math.sin(qa)*r])}dFill(c,pts,cols[i%cols.length],0,0);c.globalAlpha=1}}
   c.restore()}
-function drawPlayerDoodle(p){ctx.save();ctx.translate(p.x,p.y+2);drawDogDoodle(ctx,G.skin,G.t,p.face,p.mv);ctx.restore()}
+/* 時裝、職業飾品畫在塗鴉狗的頭上（原本的時裝以頭半徑 8.5 設計，塗鴉頭半徑約 21 → 放大 2.4 倍），加一圈深色描邊 */
+function dCos(c,W2,J,t,layer){const L={hx:0,hy:0,hr:8.5,by:9,bl:7,ex:2.5,ey:-1.5,nkx:-3,nky:7,nx:8};c.save();c.translate(4,-20);c.scale(2.4,2.4);c.shadowColor='rgba(34,34,34,.9)';c.shadowOffsetX=.5;c.shadowOffsetY=.5;c.shadowBlur=0;
+  try{if(layer==='behind'){if(W2.aura&&CSM[W2.aura]&&CSM[W2.aura].kind==='rainbow')drawCos(c,L,W2.aura,t,'behind');if(W2.back)drawCos(c,L,W2.back,t,'behind')}
+  else{if(W2.back)drawCos(c,L,W2.back,t,'front');if(W2.neck)drawCos(c,L,W2.neck,t);const neckAcc=J&&(J.acc==='bandana'||J.acc==='scarf');if(W2.head&&CSM[W2.head]){if(neckAcc&&!W2.neck&&ACC[J.acc])ACC[J.acc](c,0,0,8.5,J,t);drawCos(c,L,W2.head,t)}else if(J&&ACC[J.acc]&&!(neckAcc&&W2.neck&&CSM[W2.neck]))ACC[J.acc](c,0,0,8.5,J,t);if(W2.face)drawCos(c,L,W2.face,t);if(W2.aura&&CSM[W2.aura]&&CSM[W2.aura].kind!=='rainbow')drawCos(c,L,W2.aura,t)}}catch(e){}
+  c.restore()}
+function drawPlayerDoodle(p){ctx.save();ctx.translate(p.x,p.y+2);drawDogDoodle(ctx,G.skin,G.t,p.face,p.mv,.62,SV.wear,G.job);ctx.restore()}
 function enemySpriteDoodle(type,fr){const n=Math.ceil(EC_SZ*2*EC_RES),cv2=document.createElement('canvas');cv2.width=cv2.height=n;const c=cv2.getContext('2d');c.translate(n/2,n/2);c.scale(EC_RES,EC_RES);
   dSeed=31+Math.floor(fr/2)*131+type.length*7;const ph=fr/EC_FR*TAU,w=1.7,ox=1.3,oy=1;c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(0,11,10,2.6,0,0,TAU);c.fill();
   const face=(y,mean)=>{for(const ex of [-4,4]){c.fillStyle=DOL;c.beginPath();c.ellipse(ex,y,1.7,2.3,0,0,TAU);c.fill()}if(mean){dLine(c,[[-7,y-4.5],[-2,y-3]],0,w*.8);dLine(c,[[2,y-3],[7,y-4.5]],0,w*.8)}};
@@ -3796,6 +3807,12 @@ function fxDoodle(f){const c=ctx,k=f.life/f.max,p=1-k;dSeed=((f.x|0)*7+(f.y|0)*1
   case 'poof':case 'puff':{const r=(f.R||14)*(.4+p*.8);for(const [dx,dy,s] of [[-.5,0,.6],[.4,-.2,.7],[0,.35,.55]]){const pts=dOv(f.x+dx*r,f.y+dy*r,r*s,r*s*.85,12);dFill(c,pts,'#ffffff',0,0);dLine(c,pts,1,1.8,'#888',1.4)}break}
   case 'pt':{const r=Math.max(1.6,(f.s||3)*.8);if(f.vx){dLine(c,[[f.x,f.y],[f.x-f.vx*.03,f.y-f.vy*.03]],0,1.6,DOL,.6)}else{c.fillStyle=f.c||DOL;c.beginPath();c.arc(f.x,f.y,r,0,TAU);c.fill();c.strokeStyle=DOL;c.lineWidth=1;c.stroke()}break}
   case 'slashline':{const L=f.L*(.5+p),ca=Math.cos(f.a),sa=Math.sin(f.a),pts=[[f.x-ca*L/2,f.y-sa*L/2],[f.x+ca*L/2,f.y+sa*L/2]];dLine(c,pts,0,5,f.c||'#ffd35a',1.2);dLine(c,pts,0,1.8,DOL,1.6);break}
+  case 'thrust':{const L=f.L*Math.min(1,p*3),w=f.w*(f.huge?1.3:1)*(.5+k*.5),ca=Math.cos(f.a),sa=Math.sin(f.a),P=(u,v)=>[f.x+ca*u-sa*v,f.y+sa*u+ca*v],pts=[P(0,-w),P(L,0),P(0,w)];dFill(c,pts,f.c||'#ffd35a',1,1);dLine(c,pts,1,2,DOL,1.2);for(let i=0;i<3;i++){const v=(i-1)*w*1.6;dLine(c,[P(L*.15,v),P(L*.55,v)],0,1.4,DOL,.6)}break}
+  case 'cross':{const L=f.L*Math.min(1,p*4),w=f.w*(.4+k*.6);for(const r of [0,Math.PI/2]){const ca=Math.cos(r),sa=Math.sin(r),P=(u,v)=>[f.x+ca*u-sa*v,f.y+sa*u+ca*v],pts=[P(-L,0),P(0,-w),P(L,0),P(0,w)];dFill(c,pts,f.c||'#ffd35a',1,1);dLine(c,pts,1,2,DOL,1.2)}break}
+  case 'beam':{const w=f.w*(.4+k*.6),pts=[[f.x-w/2,f.y-460],[f.x+w/2,f.y-460],[f.x+w/2,f.y],[f.x-w/2,f.y]];c.globalAlpha*=.75;dFill(c,pts,f.c||'#ffd35a',1,1);c.globalAlpha/=.75;dLine(c,[pts[0],pts[3]],0,2.2,DOL,1.6);dLine(c,[pts[1],pts[2]],0,2.2,DOL,1.6);dLine(c,dOv(f.x,f.y,w*.9,w*.32,14),1,2,DOL,1);break}
+  case 'pillar':{const w=13;for(const dx of [-w,0,w])dLine(c,[[f.x+dx,f.y],[f.x+dx*.6,f.y-200]],0,dx?2:3.4,f.c||'#ffd35a',2);dLine(c,dOv(f.x,f.y,22,8,14),1,2,DOL,1);break}
+  case 'zap':{if(f.pts&&f.pts.length>1){dLine(c,f.pts.map(q=>[q[0],q[1]]),0,(f.w||3)*1.6+2,f.c||'#ffe066',2);dLine(c,f.pts.map(q=>[q[0],q[1]]),0,1.6,DOL,2.2)}break}
+  case 'fist':{const r=10+p*14,pts=dOv(f.x,f.y,r,r,12);dFill(c,pts,f.c||'#ffb070',1,1);dLine(c,pts,1,2,DOL,1.2);for(let i=0;i<6;i++){const a=i*TAU/6;dLine(c,[[f.x+Math.cos(a)*r*1.2,f.y+Math.sin(a)*r*1.2],[f.x+Math.cos(a)*r*1.6,f.y+Math.sin(a)*r*1.6]],0,1.6,DOL,.6)}break}
   default:c.restore();return false}
   c.restore();return true}
 function projDoodle(b){const c=ctx,sp=Math.hypot(b.vx||0,b.vy||0)||1,ux=(b.vx||0)/sp,uy=(b.vy||0)/sp;dSeed=((b.x|0)*3+(b.y|0)*5+Math.floor(G.t*8)*71)%2147483646+1;
@@ -3809,6 +3826,71 @@ function bulletDoodle(b){const c=ctx,bc=b.web?'#b48cff':b.fire?'#ff6a3a':b.ice?'
 function bzDoodle(z,t){const c=ctx,k=1-z.life/z.max;dSeed=((z.x|0)*3+(z.y|0)*11+Math.floor(t*6)*53)%2147483646+1;const pts=dOv(z.x,z.y,z.R,z.R,Math.max(18,Math.min(48,z.R/3|0)));
   c.save();c.beginPath();c.arc(z.x,z.y,z.R*Math.max(.15,k),0,TAU);c.clip();c.strokeStyle='rgba(230,30,40,.55)';c.lineWidth=1.6;for(let d=-z.R*2;d<z.R*2;d+=7){c.beginPath();c.moveTo(z.x+d,z.y-z.R);c.lineTo(z.x+d-z.R,z.y+z.R);c.stroke()}c.restore();
   c.save();c.setLineDash([9,6]);dLine(c,pts,1,2.6,'#e8202a',1.6);c.restore();c.globalAlpha=1}
+
+const PETD={c:null};
+function petDoodle(c,id,x,y,t){const k=Math.max(1,(S||1)*DPR)*1.5,n=Math.ceil(64*k);let b=PETD.c;if(!b)b=PETD.c=document.createElement('canvas');if(b.width!==n){b.width=n;b.height=n}const bc=b.getContext('2d');bc.setTransform(1,0,0,1,0,0);bc.clearRect(0,0,n,n);bc.setTransform(k,0,0,k,n/2,n/2);drawPet(bc,id,0,0,t);const d=doodleOf(b,k*1.3,61+Math.floor(t*7)%4*29);c.drawImage(d,x-32,y-32,64,64)}
+const DCACHE=new Map();
+function dCached(c,key,x,y,w,h,ax,ay,fn){let e=DCACHE.get(key);const now=performance.now();if(!e||now-e.at>30000){const k=2,b=document.createElement('canvas');b.width=w*k;b.height=h*k;const bc=b.getContext('2d');bc.scale(k,k);bc.translate(ax-x,ay-y);try{fn(bc)}catch(er){}e={cv:doodleOf(b,k*1.6,(x|0)*7+(y|0)*3+11),at:now};DCACHE.set(key,e)}c.drawImage(e.cv,x-ax,y-ay,w,h)}
+/* 手繪像素狗狗：18×17 格模板，依犬種換耳朵／尾巴／花紋，兩格走路動畫 */
+const PXT={
+ headUp:[
+  '.......KK....KK...',
+  '......KPOK..KOPK..',
+  '......KPOOKKOOPK..',
+  '.....KOOOOOOOOOOK.',
+  '.....KOOOOOOOOOOK.',
+  '.....KOOESOOOESOK.',
+  '.....KOOEEOOOEEOK.',
+  '.....KOBWWWWWWWBK.',
+  '.....KOOWWWNNWWOK.',
+  '......KOWWWWWWWK..',
+  '.......KRRRRRRK...'],
+ headFlop:[
+  '..................',
+  '..................',
+  '.......KKKKKKKK...',
+  '.....KKOOOOOOOOKK.',
+  '....KDDOOOOOOOODDK',
+  '....KDDOESOOOESODDK'.slice(0,18),
+  '....KDDOEEOOOEEODDK'.slice(0,18),
+  '....KDDBWWWWWWWBDDK'.slice(0,18),
+  '.....KDOWWWNNWWODK',
+  '......KOWWWWWWWK..',
+  '.......KRRRRRRK...'],
+ body:[
+  '..KOOOOOWWWWOK....',
+  '..KOOOOOWWWWOK....',
+  '..KOOOOOOOOOOK....',
+  '...KKKKKKKKKK.....'],
+ legs:[['...KOK....KOK.....','...KWK....KWK.....','...KK.....KK......'],
+       ['..KOK......KOK....','..KWK......KWK....','..KK.......KK.....']],
+ tails:{curl:[[0,8,'.KK.'],[0,9,'KOOK'],[0,10,'KOK.']],straight:[[0,7,'K...'],[0,8,'KK..'],[1,9,'KOK.'],[2,10,'K.']],none:[]}
+};
+function pxDogSprite(skid,fr){const k=skid+'|'+fr;if(!pxDogSprite.C)pxDogSprite.C=new Map();let cv=pxDogSprite.C.get(k);if(cv)return cv;
+  const sk=SKM[skid]||SKM.shiba0,[,ear,,tail]=B[sk.b],f=sk.f,col={B:'#ff8fa3',E:lum(f)<.22?'#f4f0e8':'#2a1a10',K:lum(f)<.22?'#000':'#2a1a10',O:f,D:shade(f,-.28),W:lum(sk.f2)>lum(f)+.05?sk.f2:shade(f,.55),P:'#ff9fb0',R:'#e23a4e',S:'#fff',N:'#2a1a10'};
+  const P=sk.pat,pc=sk.f2;cv=document.createElement('canvas');cv.width=18;cv.height=18;const c=cv.getContext('2d');
+  const put=(rows,ox,oy)=>rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.'&&col[ch]){c.fillStyle=col[ch];c.fillRect(ox+x,oy+y,1,1)}}));
+  const up=ear==='up'||ear==='bat';
+  const tl=PXT.tails[tail==='none'?'none':(tail==='curl'||tail==='pom')?'curl':'straight'];put(PXT.body,0,11);tl.forEach(([x,y,r])=>put([r],x,y+(fr&&tail!=='none'?-1:0)));put(PXT.legs[fr],0,15);
+  put(up?PXT.headUp:PXT.headFlop,0,0);
+  // 花紋
+  c.fillStyle=pc;if(P==='spots'||P==='merle'){for(const [x,y] of [[4,12],[7,13],[10,13],[8,3],[14,4]])c.fillRect(x,y,1,1)}else if(P==='patch'||P==='tri'||P==='saddle'){c.fillRect(4,11,3,2)}else if(P==='mask'){c.fillRect(9,8,4,1)}
+  pxDogSprite.C.set(k,cv);return cv}
+
+/* 時裝也畫成像素：在 18×18 的小畫布上畫向量時裝，再把半透明的邊緣變成全有或全無 */
+function pxCosSprite(skid,fr,wear,jid){const W2=wear||{},J=JM[jid]||null,k=skid+'|'+fr+'|'+JSON.stringify(W2)+'|'+jid;if(!pxCosSprite.C)pxCosSprite.C=new Map();let cv=pxCosSprite.C.get(k);if(cv)return cv;
+  const base=pxDogSprite(skid,fr);cv=document.createElement('canvas');cv.width=26;cv.height=24;const c=cv.getContext('2d');const L={hx:0,hy:0,hr:8.5,by:9,bl:7,ex:2.5,ey:-1.5,nkx:-3,nky:7,nx:8};
+  const lay=fn=>{c.save();c.translate(15,9);c.scale(.66,.66);try{fn()}catch(e){}c.restore()};
+  lay(()=>{if(W2.aura&&CSM[W2.aura]&&CSM[W2.aura].kind==='rainbow')drawCos(c,L,W2.aura,0,'behind');if(W2.back)drawCos(c,L,W2.back,0,'behind')});
+  c.drawImage(base,4,4);
+  lay(()=>{if(W2.back)drawCos(c,L,W2.back,0,'front');if(W2.neck)drawCos(c,L,W2.neck,0);if(W2.head&&CSM[W2.head])drawCos(c,L,W2.head,0);else if(J&&ACC[J.acc])ACC[J.acc](c,0,0,8.5,J,0);if(W2.face)drawCos(c,L,W2.face,0)});
+  const im=c.getImageData(0,0,26,24),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>110?255:0;c.putImageData(im,0,0);
+  pxCosSprite.C.set(k,cv);return cv}
+function drawPlayerPixel(p,sx,sy,cx,cy){const px=Math.max(2,Math.round(2.6*DPR)),fr=p.mv?Math.floor(G.t*8)%2:0,spr=pxCosSprite(G.skin,fr,SV.wear,G.job);
+  const X=(W/2+sx+(p.x-cx)*S)*DPR,Y=(H/2+sy+(p.y-cy)*S)*DPR,w=spr.width*px,h=spr.height*px,l=Math.round((X-w*.55)/px)*px,t=Math.round((Y-h*.72)/px)*px;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.globalAlpha=p.inv>0&&Math.floor(G.t*24)%2?.45:1;
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(l+3*px,t+h-2*px,w-8*px,px);
+  if(p.face<0){ctx.translate(l+w,t);ctx.scale(-1,1);ctx.drawImage(spr,0,0,w,h)}else ctx.drawImage(spr,l,t,w,h);ctx.restore();ctx.imageSmoothingEnabled=true}
 
 let tilesDood=null;
 const DTILE=[{bg:'#fbfaf4',ln:'rgba(120,170,230,.32)',m:'grass',c:'#5aa24a',f:['#ff7a9a','#ffc93c','#8f7cff']},
@@ -3953,8 +4035,8 @@ function hintDraw(c){const h=G&&G.hint;if(!h)return;const p=G.p,t=G.t,a=Math.min
     if(g&&bd>900){const an=Math.atan2(g.y-p.y,g.x-p.x),r=34+4*Math.sin(t*8);c.translate(p.x+Math.cos(an)*r,p.y+Math.sin(an)*r);c.rotate(an);c.fillStyle='#7fd6ff';c.beginPath();c.moveTo(10,0);c.lineTo(-6,-7);c.lineTo(-6,7);c.closePath();c.fill()}}
   c.restore()}
 function drawPlayer(){const p=G.p,an=p.anim,fsave=p.face;if(an&&!p.dead){const B=animBody(an);if(Math.abs(Math.cos(an.a))>.25)p.face=Math.cos(an.a)<0?-1:1;ctx.save();ctx.translate(p.x+B[0],p.y+B[1]+20);ctx.rotate(B[2]);ctx.scale(B[3],B[4]);ctx.translate(-p.x,-p.y-20)}
-  ctx.globalAlpha=p.inv>0&&Math.floor(G.t*24)%2?.45:1;if(DOOD()){try{drawPlayerDoodle(p)}catch(e){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}}else if(ART()&&QL.lvl<3){try{drawPlayerHD(p)}catch(e){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}}else{ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}ctx.globalAlpha=1;if(an&&!p.dead){ctx.restore();p.face=fsave;try{animFx(ctx,p,an)}catch(e){}}try{if(!G.coop||true)awkDraw(ctx,p.x,p.y,G.skin||curSkin(),G.t,p.mv)}catch(e){}
-  rr(ctx,p.x-18,p.y+26,36,5,2,'rgba(0,0,0,.45)');rr(ctx,p.x-18,p.y+26,36*Math.max(0,p.hp/p.max),5,2,'#ff5a5a');try{hintDraw(ctx)}catch(e){}}
+  ctx.globalAlpha=p.inv>0&&Math.floor(G.t*24)%2?.45:1;if(SV.art==='pixel'&&!p.dead){}else if(DOOD()){try{drawPlayerDoodle(p)}catch(e){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}}else if(ART()&&QL.lvl<3){try{drawPlayerHD(p)}catch(e){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}}else{ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}ctx.globalAlpha=1;if(an&&!p.dead){ctx.restore();p.face=fsave;try{animFx(ctx,p,an)}catch(e){}}try{if(!G.coop||true)awkDraw(ctx,p.x,p.y,G.skin||curSkin(),G.t,p.mv)}catch(e){}
+  rr(ctx,p.x-18,p.y+26,36,5,2,'rgba(0,0,0,.45)');rr(ctx,p.x-18,p.y+26,36*Math.max(0,p.hp/p.max),5,2,'#ff5a5a');try{if(SV.art!=='pixel')hintDraw(ctx)}catch(e){}}
 function drawGroundZ(z,t){const c=ctx,k=1-z.life/z.max;
   if(z.k==='pud'){const a=Math.min(1,z.life*2);c.globalAlpha=.32*a;if(z.paint){['#ff9ec4','#8ec5ff','#fff27a','#9be36b'].forEach((col,i)=>ell(c,z.x+Math.cos(i*1.6)*z.R*.35,z.y+Math.sin(i*1.6)*z.R*.2,z.R*.6,z.R*.38,0,col))}else ell(c,z.x,z.y,z.R,z.R*.62,0,z.c);c.globalAlpha=.7*a;for(let i=0;i<4;i++){const bt=(t*1.5+i*.25)%1;circ(c,z.x+Math.cos(i*2.1)*z.R*.5,z.y+Math.sin(i*2.1)*z.R*.3-bt*8,2.5*(1-bt),z.paint?'#fff':z.c)}c.globalAlpha=1}
   else if(z.k==='trap'){if(z.plant){ell(c,z.x,z.y+4,10,4,0,'#3f8f4e');for(let i=0;i<5;i++){const a=i*TAU/5+Math.sin(t*3)*.1;ell(c,z.x+Math.cos(a)*7,z.y+Math.sin(a)*4,5,2.5,a,'#7fe3a0')}circ(c,z.x,z.y-2,4.5,z.arm>0?'#6a9a5a':'#ff6b8a')}else{circ(c,z.x,z.y,8,'#5a3c24');circ(c,z.x,z.y,4.5,z.arm>0?'#8a7a60':(Math.floor(t*6)%2?z.c:'#fff'));for(let i=0;i<6;i++){const a=i*TAU/6;circ(c,z.x+Math.cos(a)*9,z.y+Math.sin(a)*9,2,'#8a6a3a')}}}
@@ -4083,7 +4165,7 @@ function render(){
   }
   ctx.restore();
   if(G)try{drawLighting(ctx,G.xmasRun?3:G.stage)}catch(e){}
-  if(G&&SV.art==='pixel'){try{pixelate()}catch(e){}ctx.save();try{ctx.translate(W/2+sx,H/2+sy);ctx.scale(S,S);ctx.translate(-cx,-cy);drawTXL(()=>true)}catch(e){}ctx.restore()}
+  if(G&&SV.art==='pixel'){try{pixelate()}catch(e){}try{if(!G.p.dead)drawPlayerPixel(G.p,sx,sy,cx,cy)}catch(e){}ctx.save();try{ctx.translate(W/2+sx,H/2+sy);ctx.scale(S,S);ctx.translate(-cx,-cy);drawTXL(()=>true);hintDraw(ctx)}catch(e){}ctx.restore()}
   if(flash>0){ctx.fillStyle=`rgba(255,255,255,${Math.min(.5,flash)})`;ctx.fillRect(0,0,W,H)}
   if(G){try{const nw2=performance.now();if(SV.amb!==false)drawAmbient(ctx,Math.min(.1,(nw2-(G.ambLast||nw2))/1000));G.ambLast=nw2}catch(e){}if(G.xmasRun)try{drawSnow(ctx)}catch(e){}hud();try{drawRunHUD(ctx)}catch(e){}try{const nw=performance.now();drawLoot(ctx,Math.min(.1,(nw-(G.lootLast||nw))/1000));G.lootLast=nw}catch(e){}}
 }
@@ -4889,7 +4971,7 @@ function townMapTap(sx,sy){const sm=tmapRect(false);
   for(const n of NPCS){if(n.id==='didi')continue;const d=Math.hypot(R.x+(n.x-TOWN.x0)*k-sx,R.y+(n.y-TOWN.y0)*k-sy);if(d<bd){bd=d;best=n}}
   townMapOpen=false;if(best&&bd<32){const a=townTargets().find(o=>o.n===best);if(a){TP.go=a;TP.tgt=null;sfx('ui')}}return true}
 function renderTown(){const c=ctx,t=townT;c.setTransform(DPR,0,0,DPR,0,0);const [cx,cy]=camOf();
- if(inHouse){renderHouse(c,t);return}
+ if(inHouse){renderHouse(c,t);if(SV.art==='pixel')try{pixelate()}catch(e){}return}
  c.fillStyle='#6aaa50';c.fillRect(0,0,W,H);c.save();c.translate(W/2,H/2);c.scale(S,S);c.translate(-cx,-cy);
  const vw=W/S/2+260,vh=H/S/2+260;for(let x=Math.floor((cx-vw)/256)*256;x<cx+vw;x+=256)for(let y=Math.floor((cy-vh)/256)*256;y<cy+vh;y+=256)c.drawImage(tileSet()[0],x,y,257,257);
  // paths & plaza
@@ -4901,26 +4983,27 @@ function renderTown(){const c=ctx,t=townT;c.setTransform(DPR,0,0,DPR,0,0);const 
  rr(c,-760,180,70,10,3,'#a8703a');rr(c,-756,190,6,12,1,'#7a4a2a');rr(c,-700,190,6,12,1,'#7a4a2a');
  const dd=digToday();DIGS.forEach(([x,y],i)=>{if(dd.got.includes(i)){ell(c,x,y,14,5,0,'#8a6a4a');return}ell(c,x,y,16,7,0,'#9a7048');circ(c,x-5,y-3,3,'#b08058');circ(c,x+6,y-2,2.4,'#b08058');c.globalAlpha=.5+.5*Math.sin(t*4+i);starP(c,x+8,y-12,3,'#fff6b0',t);c.globalAlpha=1});
  for(const [x,y,col] of FLOWERS){if(Math.abs(x)<210&&Math.abs(y)<160)continue;circ(c,x,y,2.2,col);circ(c,x,y,1,'#ffe27a')}
- c.save();c.translate(0,-6);drawFountain(c,t);c.restore();
+ if(DOOD())dCached(c,'fountain',0,-6,320,260,160,140,cc=>drawFountain(cc,0));else{c.save();c.translate(0,-6);drawFountain(c,t);c.restore()}
  // drawables sorted by y
- const ds=[{y:-330,f:()=>drawPodium(c,t)}];for(const n of NPCS){if(n.b)ds.push({y:n.y-26+(n.b.k==='myhouse'?26:0),f:()=>drawBld(c,n,t)});if(n.skin)ds.push({y:n.id==='didi'?-1:n.y,f:()=>{if(n.rank!==undefined)drawPed(c,n,t);c.save();c.translate(n.x,n.y);c.scale(n.id==='didi'?1.05:1.15,n.id==='didi'?1.05:1.15);drawDog(c,n.skin,n.job,0,0,t+n.x*.01,n.x>0?-1:1,false,{});c.restore();if(n.id==='didi')drawPee(c,n.x,n.y,t)}})}
- for(const [x,y,s] of TREES)ds.push({y,f:()=>drawTree(c,x,y,s)});
+ const ds=[{y:-330,f:()=>drawPodium(c,t)}];for(const n of NPCS){if(n.b)ds.push({y:n.y-26+(n.b.k==='myhouse'?26:0),f:()=>DOOD()?dCached(c,'b'+n.id,n.x,n.y,340,340,170,250,cc=>drawBld(cc,n,0)):drawBld(c,n,t)});if(n.skin)ds.push({y:n.id==='didi'?-1:n.y,f:()=>{if(n.rank!==undefined)drawPed(c,n,t);c.save();c.translate(n.x,n.y);c.scale(n.id==='didi'?1.05:1.15,n.id==='didi'?1.05:1.15);drawDog(c,n.skin,n.job,0,0,t+n.x*.01,n.x>0?-1:1,false,{});c.restore();if(n.id==='didi')drawPee(c,n.x,n.y,t)}})}
+ for(const [x,y,s] of TREES)ds.push({y,f:()=>DOOD()?dCached(c,'t'+x+','+y,x,y,180,220,90,170,cc=>drawTree(cc,x,y,s)):drawTree(c,x,y,s)});
  for(const dg of TDOGS)ds.push({y:dg.y,f:()=>{c.save();c.translate(dg.x,dg.y);drawDog(c,dg.skin,'novice',0,0,t+dg.x*.01,dg.face,dg.mv,dg.wear||{},dg.P||undefined);c.restore();if(dg.heart>0){c.globalAlpha=Math.min(1,dg.heart);heart(c,dg.x,dg.y-30-(1.6-dg.heart)*12,5,'#ff5a7a');c.globalAlpha=1}}});
  if(!SV.hidePeers)for(const p of NET.peers.values()){if((SV.block||[]).includes(p.u||p.n))continue;ds.push({y:p.y,f:()=>{{const du=NET.duo;if(du&&(du.a===p.id||du.b===p.id)){const dp=duoPose(du,du.a===p.id?'a':'b');drawEmoteDog(c,p.sk,p.j,dp.x,dp.y,t+p.x*.01,dp.face,dp.mv,p.w,null,1.2,{pose:dp.P})}else drawEmoteDog(c,p.sk,p.j,p.x,p.y,t+p.x*.01,p.face,p.mv,p.w,p.em,1.2,{nap:p.nap,sit:p.sit})}if(p.pt&&PM[p.pt])drawPet(c,p.pt,p.x-p.face*26,p.y+8,t);if(p.heart>0){c.globalAlpha=Math.min(1,p.heart);heart(c,p.x,p.y-40-(1.4-p.heart)*10,4,'#ff5a7a');c.globalAlpha=1}}})}
  ds.push({y:TP.y,f:()=>drawTownPlayer(c,t)});
  ds.sort((a,b)=>a.y-b.y).forEach(d=>{c.save();try{d.f()}catch(e){reportErr(e)}c.restore()});
  drawBalls(c);duoFxDraw(c,t);for(const dg of TDOGS)if(dg.duo&&dg.duo.a===dg&&dg.duo.b&&dg.duo.b.duo===dg.duo)duoFxDraw(c,t,dg.duo);
  if(NET.walk){const me=myId(),pos=id=>id===me?{x:TP.x,y:TP.y,face:TP.face}:NET.peers.get(id),L=pos(NET.walk.leader),F=pos(NET.walk.follower);if(L&&F){const ax=L.x+(L.face||1)*8,ay=L.y-6,bx=F.x+(F.face||1)*8,by=F.y-6;c.strokeStyle='#d0503a';c.lineWidth=2;c.beginPath();c.moveTo(ax,ay);c.quadraticCurveTo((ax+bx)/2,(ay+by)/2+16,bx,by);c.stroke()}}
- // labels
- if(!SV.hidePeers){c.textAlign='center';for(const p of NET.peers.values()){if((SV.block||[]).includes(p.u||p.n))continue;c.font='700 11px "Noto Sans TC",sans-serif';const lbl=`${p.n}・Lv${p.lv}`;c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(lbl,p.x,p.y-30);c.fillStyle='#bfe6ff';c.fillText(lbl,p.x,p.y-30);drawHalo(c,p.x,p.y-46,t,p.rb||0);if(p.say)drawBubble(c,p.x,p.y-42,PHRASES[p.say.k],Math.min(1,(4-p.say.t)*2))}}
+ if(SV.art!=='pixel')townLabels(c,t);
+ drawGuideArrow(c,t);for(const f of townFx){c.globalAlpha=Math.min(1,f.life);if(f.p)circ(c,f.x,f.y,f.dust?4:3,f.dust?'#efe4c8':'#9a7048');else{c.font='900 14px "Noto Sans TC",sans-serif';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.5)';c.strokeText(f.s,f.x,f.y);c.fillStyle=f.s==='♥'?'#ff5a7a':'#fff6b0';c.fillText(f.s,f.x,f.y)}c.globalAlpha=1}
+ if(TP.near&&!TP.near.exit){const a=TP.near;c.globalAlpha=.5+.3*Math.sin(t*6);c.strokeStyle='#fff6b0';c.lineWidth=3;c.beginPath();c.ellipse(a.x,a.y+(a.n?(a.r||0):0)+4,26,9,0,0,TAU);c.stroke();c.globalAlpha=1}
+ if(TP.tgt){c.globalAlpha=.6;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(TP.tgt[0],TP.tgt[1],10,4,0,0,TAU);c.stroke();c.globalAlpha=1}
+ c.restore();if(SV.art==='pixel'){try{pixelate()}catch(e){}c.save();c.translate(W/2,H/2);c.scale(S,S);c.translate(-cx,-cy);try{townLabels(c,t)}catch(e){}c.restore()}if(state==='town'&&!inHouse&&SV.breed)drawTownMap(c)}
+function townLabels(c,t){ if(!SV.hidePeers){c.textAlign='center';for(const p of NET.peers.values()){if((SV.block||[]).includes(p.u||p.n))continue;c.font='700 11px "Noto Sans TC",sans-serif';const lbl=`${p.n}・Lv${p.lv}`;c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(lbl,p.x,p.y-30);c.fillStyle='#bfe6ff';c.fillText(lbl,p.x,p.y-30);drawHalo(c,p.x,p.y-46,t,p.rb||0);if(p.say)drawBubble(c,p.x,p.y-42,PHRASES[p.say.k],Math.min(1,(4-p.say.t)*2))}}
  if(NET.ctl){c.textAlign='center';c.font='700 11px "Noto Sans TC",sans-serif';const lb=dogName();c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(lb,TP.x,TP.y-30);c.fillStyle='#fff6b0';c.fillText(lb,TP.x,TP.y-30)}
  c.textAlign='center';for(const n of NPCS){if(!n.skin)continue;const ly=n.y-34;c.font='700 11px "Noto Sans TC",sans-serif';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(n.n,n.x,ly);c.fillStyle='#fff';c.fillText(n.n,n.x,ly);c.font='900 11px "Noto Sans TC",sans-serif';const rw=n.r?c.measureText(n.r).width+12:c.measureText(n.n).width;if(n.r){rr(c,n.x-rw/2,ly-26,rw,16,8,'#ffd23a');c.fillStyle='#4a2a00';c.fillText(n.r,n.x,ly-14)}
    const bang=npcBang(n);if(bang){c.font='900 18px Fredoka,sans-serif';c.fillStyle='#ff4a5a';c.fillText('!',n.x+rw/2+6,ly-12+Math.sin(t*6)*2)}}
  for(const dg of TDOGS){const lbX=NPCS.some(n=>n.skin&&Math.abs(n.x-dg.x)<56&&Math.abs(n.y-34-(dg.y-26))<30);c.globalAlpha=lbX?.18:1;c.font='700 10px "Noto Sans TC",sans-serif';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.45)';c.strokeText(dg.n,dg.x,dg.y-26);c.fillStyle='#fff';c.fillText(dg.n,dg.x,dg.y-26);c.globalAlpha=1;if(dg.say){const al=Math.min(1,(3-dg.say.t)*2);drawBubble(c,dg.x,dg.y-34,dg.say.s,al);if(dg.say.h){c.globalAlpha=al;for(let q=0;q<dg.say.h;q++)heart(c,dg.x-(dg.say.h-1)*5+q*10,dg.y-64-Math.sin(townT*4+q)*2,4,'#ff5a7a');c.globalAlpha=1}if(dg.say.q){c.globalAlpha=al;c.font='900 16px Fredoka,sans-serif';c.fillStyle='#fff6b0';for(let q=0;q<3;q++)c.fillText('?',dg.x+14+q*7,dg.y-60-Math.abs(Math.sin(townT*5+q))*5);c.globalAlpha=1}}}
- drawGuideArrow(c,t);for(const f of townFx){c.globalAlpha=Math.min(1,f.life);if(f.p)circ(c,f.x,f.y,f.dust?4:3,f.dust?'#efe4c8':'#9a7048');else{c.font='900 14px "Noto Sans TC",sans-serif';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.5)';c.strokeText(f.s,f.x,f.y);c.fillStyle=f.s==='♥'?'#ff5a7a':'#fff6b0';c.fillText(f.s,f.x,f.y)}c.globalAlpha=1}
- if(TP.near&&!TP.near.exit){const a=TP.near;c.globalAlpha=.5+.3*Math.sin(t*6);c.strokeStyle='#fff6b0';c.lineWidth=3;c.beginPath();c.ellipse(a.x,a.y+(a.n?(a.r||0):0)+4,26,9,0,0,TAU);c.stroke();c.globalAlpha=1}
- if(TP.tgt){c.globalAlpha=.6;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(TP.tgt[0],TP.tgt[1],10,4,0,0,TAU);c.stroke();c.globalAlpha=1}
- c.restore();if(state==='town'&&!inHouse&&SV.breed)drawTownMap(c)}
+}
 function drawTownPlayer(c,t){if(NET.duo){const dp=duoPose(NET.duo,NET.duo.a===myId()?'a':'b');drawEmoteDog(c,curSkin(),SV.job,dp.x,dp.y,t,dp.face,dp.mv,SV.wear,null,1.2,{pose:dp.P})}else drawEmoteDog(c,curSkin(),SV.job,TP.x,TP.y,t,TP.face,TP.mv,SV.wear,NET.me.em,1.2,{nap:(NET.me.nap&&!inHouse)||(inHouse&&TP.idle>4),sit:NET.me.sit});try{awkDraw(c,TP.x,TP.y,curSkin(),t,TP.mv)}catch(e){}if(NET.me.say)drawBubble(c,TP.x,TP.y-40,PHRASES[NET.me.say.k],Math.min(1,(4-NET.me.say.t)*2));
  if(SV.pet&&PM[SV.pet]){TP.px=(TP.px===undefined?TP.x:TP.px)+((TP.x-TP.face*26)-(TP.px===undefined?TP.x:TP.px))*.08;TP.py=(TP.py===undefined?TP.y:TP.py)+((TP.y+8)-(TP.py===undefined?TP.y:TP.py))*.08;drawPet(c,SV.pet,TP.px,TP.py,t)}
  if(!VISIT||true){c.textAlign='center';c.font='900 12px "Noto Sans TC",sans-serif';const lb=dogName();c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(lb,TP.x,TP.y-30);c.fillStyle='#fff3a0';c.fillText(lb,TP.x,TP.y-30);drawHalo(c,TP.x,TP.y-46,t,SV.reb||0)}

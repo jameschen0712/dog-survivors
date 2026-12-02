@@ -744,3 +744,13 @@
 - 塗鴉擴大到全部地圖：dzOn()＝DOOD()&&G。DTILE 七種地面主題（grass/leaf/crack/snow/cloud/sand/gear）。沒有手繪版的怪物用 enemySpriteDoodleAuto：原圖→doodleOf()（12 方向抖動的黑色剪影做粗外框、挖掉中間、原圖往右下偏一點上色）。魔王／菁英（不走快取）用 bigDoodle 每幀畫到暫存畫布再套 doodleOf（外框每 0.14 秒換種子會抖）。塗鴉模式所有地圖關光線和飄浮光點。
 - 測試：塗鴉 7 張地圖＋魔王、像素 3 張地圖＋魔王截圖，設定按鈕點擊，smoke zh/en 無錯誤。
 - 還沒做（下一批）：塗鴉的時裝／職業光環／寵物、進階招式特效（beam、pillar、zap、thrust、cross）、主城（兩種畫風都還沒套）、像素版手繪狗狗。
+
+## 2026-12-02 21:10　V0.81.0 塗鴉、像素畫風補完（使用者：還沒做的都做完）
+- 塗鴉時裝：drawDogDoodle(c,skid,t,face,mv,mul,wear,jid)；dCos() 把原本以頭半徑 8.5 設計的時裝放大 2.4 倍畫到塗鴉頭上（L 重新定位：hx/hy=0、by 9、bl 7），陰影偏移當細描邊。職業 tier≥4 光環畫成虛線塗鴉圈；毛色特效畫成小星星。
+- drawDog() 在塗鴉模式直接改畫塗鴉狗（mul .48，因為呼叫端多半先 scale 1.3），所以主城 NPC、其他玩家、隊友、小狗寵物、選單頭像全部是塗鴉。要舊畫法可以傳 P.raw。
+- 寵物（非小狗）：petDoodle 暫存畫布＋doodleOf。
+- 特效：fxDoodle 加 thrust、cross、beam、pillar、zap、fist。
+- 主城塗鴉：dCached() 把建築／樹／噴水池畫一次（t=0）套 doodleOf 後快取 30 秒（DCACHE，切畫風會清）。地面用 tileSet()[0]（塗鴉紙）。
+- 主城像素：world 畫完 pixelate()，標籤抽成 townLabels() 在像素化之後畫；小屋內也 pixelate。
+- 像素手繪狗：tools/art/pixel_dog.js（18×18 模板，耳朵 up/flop、尾巴 curl/straight/none、花紋、兩格走路）。pxCosSprite 在 26×24 小畫布上畫向量時裝再把 alpha 二值化。drawPlayerPixel 在 pixelate 之後用螢幕座標畫、對齊像素格（px=round(2.6×DPR)），所以不會被模糊。hintDraw 在像素模式也改到像素化之後。
+- 已知：像素模式自己的狗會畫在所有東西上面（包括魔王）；主城裡的狗是自動像素化（不是手繪模板）。
