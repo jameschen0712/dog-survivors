@@ -587,3 +587,7 @@
 - 使用者選「每招獨立動畫」：SANIM 對應 26 個 mech → 24 種動作（slash/slash2/lunge/stomp/raise/summon/cross/heal/aimup/howl/spin/cast/breath/trap/whistle/combo/asura/flurry/throw/lob/fling/knife/gun/bow）；arrow/bolt 依職業線（gs 槍、ar 弓、th 飛刀、mg/ac 施法、其他丟骨頭）
 - G.p.anim {ty,t,d,pr,a}；animStart 在 FIRE 之後、animTick 在 update、drawPlayer 套 animBody 變形＋animFx 特效，出招時臉朝向目標
 - 只做本機玩家（組隊其他玩家未套用）；截圖檢查 /tmp/pt/anims.py
+
+## 12/02 09:16 使用者已執行 security_v2.sql + security_v3.sql
+- 用訪客金鑰從瀏覽器驗證：tw_day/tw_week/daily_left/stat_total 可呼叫；daily_claim/idle_peek 未登入時回 not signed in；wb_start 拒絕；cheat() 不對外；cheat_log/daily_claims/idle_state/wb_runs 訪客讀不到；pages.dev 有 Date 標頭（伺服器時間可用）
+- 待辦提醒剩：Cloudflare Bot Fight Mode（pages.dev 不適用，等有自訂網域再設定）
