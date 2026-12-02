@@ -851,3 +851,6 @@
 - 每一轉流派招式全部進入升級池（G.ss），開場給目前職業流派第 1 招；二轉以上流派附 KST 被動（同種不疊加）。
 - 新招式類型 8 種：summon/buff/dash/counter/mark/charge/bowl/chain（MECH/FIRE/SKMOD/EVO/MSH）；新區域 mark/chg/bowl/ghost 走 nzUpd/NZD。
 - 舊路線 r/rs/rk/rc 移除（jstMig3，點數退回自動分配）；curBuild 固定 balance；熟練度合併取最大值。連線模式（raid/def）不給流派招式。
+
+## V0.89.1
+- 修正接續上一局後 G.banned 變成一般物件（Set 存檔沒轉換），升級時 BN.has 報錯；snapRun 存 Set 為 {__set:[]}、resumeRun 還原。

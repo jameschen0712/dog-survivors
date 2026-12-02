@@ -1879,13 +1879,13 @@ const dungStage=()=>Math.min(STAGES.length-1,Math.max(0,(SV.cleared||0)-1));
 function dailyLeft(){const d=tdStr();if(!SV.daily||SV.daily.d!==d)SV.daily={d,n:3};return SV.daily.n}
 const tE=()=>G.mode==='tower'?Math.min(240,70+G.ft*1.2+((G.floor-1)%10)*6):G.t;
 const BOSS_ESC=150,RUN_KEY='dog-run-v1',RUN_SKIP={bsk:1,E:1,P:1,B:1,J:1,Z:1,FX:1,TX:1,boss:1,banner:1,wep:1,bossPick:1,hs:1,dashT:1,dashV:1};
-function snapRun(){if(!G||G.coop||G.trial||state==='over'||state==='hub')return;try{const g={};for(const k in G)if(!RUN_SKIP[k])g[k]=G[k];g.wep={};for(const id in G.wep)g.wep[id]={l:G.wep[id].l,evo:G.wep[id].evo||0};g.coins=G.J.reduce((a,j)=>a+(j.coin&&!j.got?j.coin:0),0);
+function snapRun(){if(!G||G.coop||G.trial||state==='over'||state==='hub')return;try{const g={};for(const k in G)if(!RUN_SKIP[k]&&!(G[k] instanceof Map))g[k]=G[k] instanceof Set?{__set:[...G[k]]}:G[k];g.wep={};for(const id in G.wep)g.wep[id]={l:G.wep[id].l,evo:G.wep[id].evo||0};g.coins=G.J.reduce((a,j)=>a+(j.coin&&!j.got?j.coin:0),0);
   localStorage.setItem(RUN_KEY,JSON.stringify({v:VERSION,at:Date.now(),acct:SV.breed,g}))}catch(e){}}
 function clearRun(){try{localStorage.removeItem(RUN_KEY)}catch(e){}}
 function loadRun(){try{const r=JSON.parse(localStorage.getItem(RUN_KEY)||'null');if(!r||!r.g||Date.now()-r.at>864e5||r.acct!==SV.breed||r.g.job!==SV.job||!JM[r.g.job])return null;for(const id in r.g.wep)if(!SKL[id])return null;return r}catch(e){return null}}
 function resumeRun(){const r=loadRun();$('resumeov').classList.add('hide');if(!r){clearRun();return}const g=r.g;
   newRun(g.stage,null,{mode:g.mode,floor:g.floor,dtype:g.dtype,heat:g.heat});
-  for(const k in g)if(k!=='wep'&&k!=='coins')G[k]=g[k];G.wep={};for(const id in g.wep)G.wep[id]={l:g.wep[id].l,evo:g.wep[id].evo,cd:.6,a:0,tick:0,s:SKL[id]};
+  for(const k in g)if(k!=='wep'&&k!=='coins'){const f=G[k],v=g[k];if(f instanceof Set)G[k]=new Set(v&&Array.isArray(v.__set)?v.__set:[]);else if(f instanceof Map)continue;else G[k]=v&&Array.isArray(v.__set)?new Set(v.__set):v}G.wep={};for(const id in g.wep)G.wep[id]={l:g.wep[id].l,evo:g.wep[id].evo,cd:.6,a:0,tick:0,s:SKL[id]};
   G.rw.zeny+=g.coins||0;G.boss=null;G.speed=1;G.p.inv=2.5;G.shT=Math.min(G.shT||70,20);if(G.mode==='tower')G.ft=Math.min(G.ft,30);G.warned=G.t>=G.bossT-15?1:0;
   $('spdb').textContent='×1';playMusic(G.t>=G.bossT&&G.mode!=='tower'?'boss'+G.stage:'s'+G.stage);banner('已恢復上一局，繼續加油！');if(G.pend>0)openLevel();else pause()}
 function offerResume(){const r=loadRun();if(!r){clearRun();return}const g=r.g;
@@ -2599,7 +2599,7 @@ function rollChoices(){
   const pool=[],evo=[];
   for(const w of Object.values(G.wep)){const req=EVO[w.s.k];if(w.l>=5&&!w.evo&&req&&(G.pas[req]||0)>=1)evo.push({t:'e',s:w.s,req})}
   const wFull=Object.keys(G.wep).length>=(G.wcap||wepCap(G.job)),pFull=Object.values(G.pas).filter(v=>v>0).length>=PAS_CAP;
-  const BN=G.banned||new Set();
+  const BN=G.banned instanceof Set?G.banned:(G.banned=new Set());
   for(const s of runSkills()){if(BN.has('w:'+s.id))continue;const w=G.wep[s.id];if(!w){if(!wFull)pool.push({t:'w',s,l:1})}else if(w.l<5)pool.push({t:'w',s,l:w.l+1})}
   for(const k in PD){if(BN.has('p:'+k))continue;const l=G.pas[k]||0;if(l===0&&pFull)continue;if(l<5)pool.push({t:'p',k,l:l+1})}
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
@@ -3310,7 +3310,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.89.0';
+const VERSION='0.89.1';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3324,6 +3324,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.89.1',d:'12/02',t:'修正',items:[['修正','手機切出去再回來（接續上一局）之後，升級時跳出「畫面出了點問題」']]},
  {v:'0.89.0',d:'12/02',t:'每個職業 3 個流派',items:[['新增','54 個職業各有自己的 3 個流派，每流派 2 招（共 324 招新招式）'],['新增','每一轉選 1 個流派 → 一轉＋二轉＋三轉＋四轉的流派招式全部累積，組合 27 種以上'],['新增','8 種新招式類型：🐾召喚夥伴｜💪定時增益｜💨幻影衝刺｜🛡️反擊架勢｜🎯標記引爆｜💥蓄力爆發｜🎳擊飛撞倒｜⚡連鎖跳躍'],['新增','二轉以上的流派附帶被動（例：🥁每招第 4 次 ×1.6、🦷被打就反擊），四轉流派是終極被動'],['調整','舊的「近戰／遠程／範圍」路線換成新流派，原本選的路線會對應到同類型的流派；技能點數自動重新分配'],['調整','流派熟練度合併成一條（取原本最高的）']]},
  {v:'0.88.0',d:'12/02',t:'魔王招式大改',items:[['新增','每隻魔王 2 招專屬招式＋半血變身第 3 招：🌳古樹王 根鬚光束／種子地雷／荊棘環｜🕷️巨蛛女王 蛛網漩渦／毒牙扇／蛛巢｜🌋熔岩巨人 熔岩池／旋轉噴流／熔岩海嘯｜🦣雪原猛獁 衝撞冰路／冰息／雪崩｜⚡雷鳥 追蹤雷光／雷雲／雷電十字｜🐱法老貓王 流沙漩渦／太陽光束／詛咒十字｜⏰時計魔王 時針分針／倒數收縮／齒輪地雷'],['新增','🎅聖誕老狗 雪橇衝刺／拐杖糖扇／煙囪漩渦｜❄️冰騎士 冰霜衝鋒／冰劍三連斬／冰封領域｜🐺天狼 4 種形態各有不同招式'],['新增','預警看形狀就知道怎麼閃：📏光束→橫移｜🔺扇形→繞側邊｜⭕圈圈波→找綠色缺口｜🌀漩渦→往外跑｜🟠地面區域→別站裡面'],['調整','拿掉所有魔王共用的十字斬、紅圈大招、扇形彈幕、定時召喚小弟'],['調整','自動戰鬥會閃這些新招式']]},
  {v:'0.87.1',d:'12/02',t:'聖誕魔王各自的音樂',items:[['新增','🎅 搗蛋聖誕老狗有自己的原創魔王曲：木琴踮腳尖、單簧管、低音號、雪橇鈴，頑皮搗蛋的感覺'],['調整','❄️ 哈士奇冰騎士維持原本的史詩銅管頌歌，兩隻王的音樂不再一樣']]},
