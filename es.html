@@ -1563,7 +1563,7 @@ function xmasSpawn(type){const p=G.p,a=R(0,TAU),d=Math.hypot(W,H)/S/2+20;const e
   if(X.mid&&!G.boss){e.boss=true;e.mid=1;e.ent=1.6;e.r=34;e.hp=e.max=Math.round(4200*balK('bhp',G.stage)*SG().hp*G.mul.hp*([.75,.95][G.stage]||1)*(G.stage<=4?(G.stage>=3?1.3:1.15):1));e.dmg=Math.round(24*SG().dmg*balK('edmg',G.stage)*(G.stage===0?.75:1));G.boss=e;G.bossHit=0;duelStart(e);bossRoar()}
   spdReset();try{playMusic(type==='xsanta'?'xboss2':'xboss')}catch(_){}banner(type==='xsanta'?"🎅 ¡Jefe intermedio: aparece el Perro Santa Travieso! Derrótalo para conseguir cascabeles navideños":"❄️ ¡Aparece el Caballero de Hielo Husky! Cuidado con su carga helada");sfx('bossin');G.shake=Math.max(G.shake,.3);return e}
 function xmasTick(){if(!G.xmasRun||G.trial||G.coop||G.bossArena)return;for(const k in XMB){const f='xs_'+k;if(!G[f]&&G.t>=XMB[k].t){G[f]=1;xmasSpawn(k)}}}
-function xmasAI(e,dt){const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);e.at-=dt;e.st-=dt;
+function xmasAI(e,dt){if(!G.coop&&BKIT[e.xev]){if(!e.boss)bkitAI(e,dt);return}const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);e.at-=dt;e.st-=dt;
   if(e.xev==='xsanta'){
     if(e.at<=0){e.at=3;for(let i=0;i<3;i++)G.Z.push({k:'bz',x:p.x+R(-110,110),y:p.y+R(-110,110),R:48,life:1.1,max:1.1,dmg:Math.round(14*sd),c:'#ff4a5a'});txt(e.x,e.y-e.r-20,"¡Bomba de regalo!",'#ffb0b0',true)}
     if(e.st<=0){e.st=8;for(let i=0;i<5;i++){const a=i*TAU/5;spawnEnemy('xginger',false,e.x+Math.cos(a)*50,e.y+Math.sin(a)*50)}txt(e.x,e.y-e.r-34,"¡Llegan soldaditos de juguete!",'#ffd35a',true)}}
@@ -1614,7 +1614,8 @@ function wbSetup(){const v=G.wbVar=wbVar();G.wbDmg=0;G.eliteT=1e9;G.shT=1e9;
   const sg=SG(),e={type:'wolfstar',x:0,y:-300,r:56,hp:1e13,max:1e13,spd:46,dmg:Math.round(26*sg.dmg*balK('edmg',G.stage)*.4),boss:true,wboss:true,elite:false,hit:0,orbT:0,slow:0,kx:0,ky:0,face:1,ph:0,at:3,st:6,ent:2.5,elc:v.c,kbr:1};
   e.sumT=9;e.fanT=1e9;G.E.push(e);G.boss=e;G.bossArena={x:0,y:0,R:DUEL_R};G.duelOn=1;fx({k:'ring',x:0,y:0,R:DUEL_R,c:v.c,life:.9,max:.9});setTimeout(()=>{if(G&&G.mode==='wboss'&&state==='play'){banner(`🐺 ${wbName(v)}: débil contra ${v.fn} (daño +25%)`);G.banner.life=3.5}},1600)}
 function wbAI(e,dt){const p=G.p,ph=G.t>=120?2:G.t>=60?1:0,sp=1+.25*ph,sd=SG().dmg*(G.mul?G.mul.dmg:1),v=G.wbVar||WB_VAR[0];
-  if(ph>(G.wbPh||0)){G.wbPh=ph;e.enr=1;banner(ph>=2?"💢 ¡Sirio está totalmente furioso!":"💢 ¡Sirio se enfurece cada vez más!");G.banner.life=2;G.shake=Math.max(G.shake,.5);sfx('bossin')}
+  if(ph>(G.wbPh||0)){G.wbPh=ph;e.enr=1;banner(ph>=2?"💢 ¡Sirio está totalmente furioso!":`🔥 ¡Lobo Sirio se transforma! Nuevo ataque: ${(BKIT['wolf_'+v.k]||{k3:{n:''}}).k3.n}`);G.banner.life=2;G.shake=Math.max(G.shake,.5);sfx('bossin')}
+  if(!G.coop){e.bkt='wolf_'+v.k;return}
   e.cwT=(e.cwT===undefined?3:e.cwT)-dt*sp;if(e.cwT<=0){e.cwT=3.2;const a0=Math.atan2(p.y-e.y,p.x-e.x);for(let k=1;k<=5;k++)G.Z.push({k:'bz',x:e.x+Math.cos(a0)*k*70,y:e.y+Math.sin(a0)*k*70,R:42,life:.75+k*.12,max:.75+k*.12,dmg:Math.round(15*sd),c:v.c})}
   e.hwT=(e.hwT===undefined?6:e.hwT)-dt*sp;if(e.hwT<=0){e.hwT=6.5;const n=16+4*ph,o=R(0,TAU);for(let i=0;i<n;i++){const a=o+i*TAU/n;G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*170,vy:Math.sin(a)*170,r:7,dmg:Math.round(11*sd),life:4,fire:v.k==='fire'?1:0,ice:v.k==='ice'?1:0})}txt(e.x,e.y-e.r-24,"¡Aullido de Sirio!",v.c,true)}
   e.elT=(e.elT===undefined?4:e.elT)-dt*sp;
@@ -2030,7 +2031,7 @@ function runTick(dt){
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0}if(G.comboP>0)G.comboP-=dt;
   if(G.kHist&&G.kHist.length>400)G.kHist.splice(0,200);
   if(G.pickQ&&G.pickQ.length&&state==='play'){const q=G.pickQ.shift();openPick(...q);return}
-  const b=G.boss;if(b&&!b.dead&&!b.guard&&!b.enr&&b.hp<b.max*.5){b.enr=1;b.spd*=1.3;b.dmg=Math.round(b.dmg*1.25);banner(`💢 ¡${SG().boss} se enfurece! ¡Ataques más rápidos y fuertes!`);G.shake=.6;G.hs=.12;sfx('bossin');fx({k:'ring',x:b.x,y:b.y,R:160,c:'#ff3030',life:.6,max:.6,fill:1});
+  const b=G.boss;if(b&&!b.dead&&!b.guard&&!b.enr&&b.hp<b.max*.5){b.enr=1;b.spd*=1.3;b.dmg=Math.round(b.dmg*1.25);if(!G.coop&&bkitOf(b)&&!b.wboss)bkEnrBanner(b);else banner(`💢 ¡${SG().boss} se enfurece! ¡Ataques más rápidos y fuertes!`);G.shake=.6;G.hs=.12;sfx('bossin');fx({k:'ring',x:b.x,y:b.y,R:160,c:'#ff3030',life:.6,max:.6,fill:1});
     if(!G.coop){const sg=SG();for(let i=0;i<3;i++){const a=i*TAU/3;spawnEnemy(sg.pool[i%sg.pool.length],true,b.x+Math.cos(a)*90,b.y+Math.sin(a)*90)}}}
   if(!runEvOK())return;const p=G.p,R0=G.rel||{};
   if(R0.thunder){G.thT=(G.thT||4)-dt;if(G.thT<=0){G.thT=4;const L=G.E.filter(e=>!e.dead).map(e=>[Math.hypot(e.x-p.x,e.y-p.y),e]).filter(a=>a[0]<420).sort((a,b)=>a[0]-b[0]).slice(0,3);for(const [,e] of L){lightning(e.x+R(-20,20),e.y-300,e.x,e.y,'#ffe45a',4);hurt(e,refHit()*3,0,0,0,'#ffe45a',1)}if(L.length)sfx('hit')}}
@@ -2207,16 +2208,126 @@ function duelStart(e){const p=G.p;let n=0;
   fx({k:'ring',x:p.x,y:p.y,R:DUEL_R,c:'#ffd35a',life:.8,max:.8});G.shake=Math.max(G.shake,.4);flash=.25;
   const first=!(SV.tut||{}).duel;SV.tut=SV.tut||{};SV.tut.duel=1;
   setTimeout(()=>{if(G&&G.bossArena&&state==='play'){banner(first?"⚔️ ¡Duelo! No puedes salir hasta derrotar al jefe · la línea dorada de la barra de PV es el 80%: mantente por encima para la tercera estrella":"⚔️ ¡Empieza el duelo! Los esbirros huyeron del aura del jefe");G.banner.life=first?4.5:2.4}},900)}
-function duelTick(e,dt){const A=G.bossArena;if(!A||e.ent>0)return;const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);
+function duelTick(e,dt){const A=G.bossArena;if(!A||e.ent>0||bkitOf(e))return;const p=G.p,sd=SG().dmg*(G.mul?G.mul.dmg:1);
   if(!['spiderq','pharaoh','clockking','thunderbird','xsanta'].includes(e.type)){e.sumT-=dt*(e.enr?1.3:1)}if(e.sumT<=0){e.sumT=12;const P=SG().pool,k=3+Math.floor(Math.random()*4)+(G.stage>=4?1:0);for(let i=0;i<k;i++){const a=R(0,TAU),d=R(40,90);const m=spawnEnemy(P[Math.floor(Math.random()*P.length)],false,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d);m.minion=1}fx({k:'ring',x:e.x,y:e.y,R:110,c:'#c89aff',life:.5,max:.5});txt(e.x,e.y-e.r-30,"¡Invoca esbirros!",'#e0c0ff',true)}
   if(!['spiderq','lavagiant','mammoth','pharaoh','xknight','wolfstar','xsanta'].includes(e.type))e.fanT-=dt*(e.enr?1.3:1);if(e.fanT<=0){e.fanT=8.5;let v=0;const shoot=()=>{if(!G||!G.boss||G.boss!==e||e.dead)return;const a0=Math.atan2(p.y-e.y,p.x-e.x),N=9;for(let i=0;i<N;i++){const a=a0+(i-(N-1)/2)*.17+(v%2?.085:0);G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*230,vy:Math.sin(a)*230,r:8,dmg:12*sd,life:3.2})}v++;sfx('boom',0,.1)};
     txt(e.x,e.y-e.r-30,"¡Abanico de balas!",'#ffb0a0',true);fx({k:'ring',x:e.x,y:e.y,R:70,c:'#ff6a5a',life:.6,max:.6});
     G.Z.push({k:'later',life:.6,max:.6,fn:shoot},{k:'later',life:1.0,max:1.0,fn:shoot},{k:'later',life:1.4,max:1.4,fn:shoot})}}
 function duelClamp(){const A=G.bossArena;if(!A)return;const p=G.p;let dx=p.x-A.x,dy=p.y-A.y,d=Math.hypot(dx,dy);if(d>A.R){p.x=A.x+dx/d*A.R;p.y=A.y+dy/d*A.R;if(!(G.edgeT>0)){G.edgeT=5;txt(p.x,p.y-40,"¡No puedes salir! Derrota al jefe primero",'#ffe27a',true)}}G.edgeT=(G.edgeT||0)-1/60;
   for(const e of G.E){if(e.dead)continue;dx=e.x-A.x;dy=e.y-A.y;d=Math.hypot(dx,dy);const lim=A.R-(e.r||10)*.5;if(d>lim){e.x=A.x+dx/d*lim;e.y=A.y+dy/d*lim}}}
+/* ===== 魔王招式 2.0: 每隻 2 招招牌+半血變身第 3 招；用不同形狀的預警 (光束 / 扇形 / 推進的波 / 地面區域 / 漩渦) ===== */
+function bk(o){const z=Object.assign({k:'bk',t:0,hit:0,tick:0},o);z.life=z.max=(z.tel||0)+(z.act||.25)+(z.s==='wave'?99:0);G.Z.push(z);return z}
+const bkSd=()=>SG().dmg*(G.mul?G.mul.dmg:1),aimA=(e,p)=>Math.atan2(p.y-e.y,p.x-e.x),angD=(a,b)=>((a-b)%TAU+TAU*1.5)%TAU-Math.PI;
+function bkIn(z,p){const pr=p.r||12,dx=p.x-z.x,dy=p.y-z.y;
+  if(z.s==='beam'){const ux=Math.cos(z.a),uy=Math.sin(z.a),t=dx*ux+dy*uy;if(t<-pr||t>z.L+pr)return false;return Math.abs(dx*uy-dy*ux)<z.w/2+pr}
+  const d=Math.hypot(dx,dy);
+  if(z.s==='cone')return d<z.R+pr&&(Math.abs(angD(Math.atan2(dy,dx),z.a))<z.sp||d<pr+12);
+  if(z.s==='wave'){if(Math.abs(d-z.r)>z.w/2+pr)return false;const ang=Math.atan2(dy,dx);for(const g of z.gaps||[])if(Math.abs(angD(ang,g))<z.gw)return false;return true}
+  if(z.s==='pool')return d<z.R+pr*.5;
+  if(z.s==='pull')return d<z.core+pr;
+  return false}
+function bkUpd(z,dt){z.t+=dt;const p=G.p,tel=z.tel||0,on=z.t>=tel;
+  if(z.src&&z.follow){if(z.src.dead){z.life=Math.min(z.life,.01)}else{z.x=z.src.x;z.y=z.src.y}}
+  if(z.aim&&!on&&p&&z.t<tel*z.aim)z.a=Math.atan2(p.y-z.y,p.x-z.x);
+  if(on&&z.va)z.a+=z.va*dt;
+  if(on&&z.s==='wave')z.r+=z.v*dt;
+  if(z.chase&&p&&on){const dx=p.x-z.x,dy=p.y-z.y,d=Math.hypot(dx,dy)||1,m=Math.min(d,z.chase*dt);z.x+=dx/d*m;z.y+=dy/d*m}
+  if(on&&!z.fired){z.fired=1;if(z.onFire)try{z.onFire(z)}catch(e){}if(!z.nohit){sfx(z.zap?'zap':'boom',0,.1);if(z.s!=='pool')G.shake=Math.max(G.shake,.14)}}
+  if(on&&p&&!z.nohit&&!G.coop){
+    if(z.s==='pull'&&!(p.inv>0)){const dx=z.x-p.x,dy=z.y-p.y,d=Math.hypot(dx,dy)||1;if(d<z.R){const f=z.str*dt;p.x+=dx/d*Math.min(d,f);p.y+=dy/d*Math.min(d,f)}}
+    if(z.tickP){z.tick-=dt;if(z.tick<=0&&bkIn(z,p)){z.tick=.5;if(!(p.inv>0))G.lastHit=z.nm||"Ataque del jefe";damageP(p.max*z.tickP);if(z.slow)p.slow=Math.max(p.slow||0,.7)}}
+    else if(bkIn(z,p)&&(z.multi?G.t-(z.lh===undefined?-9:z.lh)>.7:!z.hit)){z.hit=1;z.lh=G.t;if(!(p.inv>0))G.lastHit=z.nm||"Ataque del jefe";damageP(p.max*(z.pct||.2));if(z.slow)p.slow=Math.max(p.slow||0,1.5)}}
+  if(z.s==='wave'&&on&&(z.v>0?z.r>z.rMax:z.r<4))return false;
+  return z.life>0}
+function arcGaps(c,x,y,r,gaps,gw){if(!gaps||!gaps.length){c.beginPath();c.arc(x,y,Math.max(1,r),0,TAU);c.stroke();return}const g=gaps.map(a=>((a%TAU)+TAU)%TAU).sort((a,b)=>a-b);for(let i=0;i<g.length;i++){const a0=g[i]+gw,a1=(i+1<g.length?g[i+1]:g[0]+TAU)-gw;if(a1>a0){c.beginPath();c.arc(x,y,Math.max(1,r),a0,a1);c.stroke()}}}
+function bkDraw(z,t){const c=ctx,tel=z.tel||0,on=z.t>=tel,k=tel?Math.min(1,z.t/tel):1,col=z.c||'#ff3a3a';c.save();c.lineCap='round';
+  const two=f=>{c.setLineDash([]);c.lineWidth=6;c.strokeStyle='rgba(25,12,0,.45)';f();c.setLineDash([10,7]);c.lineWidth=2.5;c.strokeStyle=col;f();c.setLineDash([])};
+  if(z.s==='beam'){c.translate(z.x,z.y);c.rotate(z.a);
+    if(!on){c.globalAlpha=.14;c.fillStyle=col;c.fillRect(0,-z.w/2,z.L,z.w);c.globalAlpha=.34;c.fillRect(0,-z.w/2,z.L*k,z.w);c.globalAlpha=.95;two(()=>c.strokeRect(0,-z.w/2,z.L,z.w));for(let i=1;i<4;i++){const x=z.L*i/4;c.beginPath();c.moveTo(x-10,-8);c.lineTo(x,0);c.lineTo(x-10,8);c.stroke()}}
+    else if(!z.nohit){c.globalAlpha=.5+.15*Math.sin(t*30);c.fillStyle=col;c.fillRect(0,-z.w/2,z.L,z.w);c.globalAlpha=.85;c.fillStyle='#fff';c.fillRect(0,-z.w/7,z.L,z.w*2/7)}}
+  else if(z.s==='cone'){c.translate(z.x,z.y);const path=r=>{c.beginPath();c.moveTo(0,0);c.arc(0,0,r,z.a-z.sp,z.a+z.sp);c.closePath()};
+    if(!on){c.globalAlpha=.14;c.fillStyle=col;path(z.R);c.fill();c.globalAlpha=.34;path(z.R*k);c.fill();c.globalAlpha=.95;two(()=>{path(z.R);c.stroke()})}
+    else{c.globalAlpha=Math.max(0,.6*(1-(z.t-tel)/(z.act||.3)));c.fillStyle=col;path(z.R);c.fill();c.globalAlpha*=.8;c.fillStyle='#fff';path(z.R*.35);c.fill()}}
+  else if(z.s==='wave'){c.globalAlpha=.22;c.strokeStyle='#5fe37a';c.lineWidth=6;for(const g of z.gaps||[]){c.beginPath();const r1=z.v>0?Math.max(z.r,0):0,r2=z.v>0?z.rMax:Math.max(z.r,0);c.arc(z.x,z.y,(r1+r2)/2,g-z.gw,g+z.gw);c.lineWidth=Math.max(6,r2-r1);c.stroke()}
+    c.globalAlpha=.95;c.strokeStyle='#2fbf4a';c.lineWidth=3;for(const g of z.gaps||[]){const rr=z.v>0?Math.min(z.rMax,z.r+90):Math.max(30,z.r-90);c.beginPath();c.moveTo(z.x+Math.cos(g)*(rr-26),z.y+Math.sin(g)*(rr-26));c.lineTo(z.x+Math.cos(g)*(rr+26),z.y+Math.sin(g)*(rr+26));c.stroke()}
+    if(!on){c.globalAlpha=.35+.35*Math.sin(t*14);two(()=>arcGaps(c,z.x,z.y,z.r,z.gaps,z.gw))}
+    else{c.globalAlpha=.75;c.strokeStyle=col;c.lineWidth=z.w;arcGaps(c,z.x,z.y,z.r,z.gaps,z.gw);c.globalAlpha=.9;c.strokeStyle='#fff';c.lineWidth=Math.max(2,z.w/5);arcGaps(c,z.x,z.y,z.r,z.gaps,z.gw)}}
+  else if(z.s==='pool'){const fade=Math.min(1,z.life*2);
+    if(!on){c.globalAlpha=.16;circ(c,z.x,z.y,z.R*k,col);c.globalAlpha=.9;two(()=>{c.beginPath();c.arc(z.x,z.y,z.R,0,TAU);c.stroke()})}
+    else{c.globalAlpha=.3*fade;circ(c,z.x,z.y,z.R,col);c.globalAlpha=.7*fade;c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.arc(z.x,z.y,z.R,0,TAU);c.stroke();for(let i=0;i<4;i++){const bt=(t*1.3+i*.25)%1;circ(c,z.x+Math.cos(i*2.1+z.x)*z.R*.5,z.y+Math.sin(i*2.1+z.y)*z.R*.5-bt*10,3*(1-bt),'#fff')}if(z.zap&&Math.random()<.08)lightning(z.x+R(-z.R,z.R)*.6,z.y-200,z.x+R(-z.R,z.R)*.6,z.y+R(-z.R,z.R)*.4,'#fff27a',3)}}
+  else if(z.s==='pull'){const fade=Math.min(1,z.life*2);c.globalAlpha=(on?.85:.5)*fade;c.strokeStyle=col;c.lineWidth=3;
+    for(let i=0;i<5;i++){const a=t*(on?-3:-1)+i*TAU/5;c.beginPath();for(let s=0;s<=20;s++){const q=s/20,r=z.core+(z.R-z.core)*(1-q),aa=a+q*2.4;s?c.lineTo(z.x+Math.cos(aa)*r,z.y+Math.sin(aa)*r):c.moveTo(z.x+Math.cos(aa)*r,z.y+Math.sin(aa)*r)}c.stroke()}
+    c.globalAlpha=.9*fade;two(()=>{c.beginPath();c.arc(z.x,z.y,z.R,0,TAU);c.stroke()});c.globalAlpha=(on?.45:.2)*fade;circ(c,z.x,z.y,z.core,col)}
+  c.restore()}
+function bkAvoid(z,p){let fx=0,fy=0,dg=0;const dx=p.x-z.x,dy=p.y-z.y,d=Math.hypot(dx,dy)+1;
+  if(z.s==='beam'){const ux=Math.cos(z.a),uy=Math.sin(z.a),tt=dx*ux+dy*uy,pd=dx*uy-dy*ux;if(tt>-40&&tt<z.L+40&&Math.abs(pd)<z.w/2+(z.va?70:45)){const s=pd>=0?1:-1;fx+=uy*s*5;fy+=-ux*s*5;dg+=Math.abs(pd)<z.w/2+16?3:1}}
+  else if(z.s==='cone'){if(d<z.R+45){const ang=Math.atan2(dy,dx),da=angD(ang,z.a);if(Math.abs(da)<z.sp+.35){const s=da>=0?1:-1,pa=ang+s*Math.PI/2;fx+=Math.cos(pa)*4+dx/d*2;fy+=Math.sin(pa)*4+dy/d*2;dg+=2}}}
+  else if(z.s==='wave'){const ang=Math.atan2(dy,dx),coming=z.v>0?d>z.r-25:d<z.r+25;if(coming&&Math.abs(d-z.r)<150){let bd=null;for(const g of z.gaps||[]){const da=angD(g,ang);if(bd===null||Math.abs(da)<Math.abs(bd))bd=da}if(bd!==null&&Math.abs(bd)>z.gw*.55){const s=bd>0?1:-1,pa=ang+s*Math.PI/2;fx+=Math.cos(pa)*6;fy+=Math.sin(pa)*6}if(Math.abs(d-z.r)<55&&(bd===null||Math.abs(bd)>z.gw))dg+=3}}
+  else if(z.s==='pool'||z.s==='pull'){const R0=z.R;if(d<R0+35){const w=(z.s==='pull'?7:4)*(R0+35-d)/(R0+35)+1;fx+=dx/d*w;fy+=dy/d*w;dg+=z.s==='pull'&&d<z.core+40?3:1}}
+  return [fx,fy,dg]}
+/* 衝刺: 先畫一條預警直線, 時間到沿著線衝過去 */
+function bkDash(e,p,o){const a=aimA(e,p),L=o.L||620;bk({s:'beam',x:e.x,y:e.y,a,L,w:o.w||74,tel:o.tel||.9,act:.1,c:o.c,nohit:1,src:e,follow:1,aim:.6,onFire:z=>{if(e.dead)return;const sp=o.sp||640;e.dvx=Math.cos(z.a)*sp;e.dvy=Math.sin(z.a)*sp;e.dash=L/sp;e.onDash=o.onDash||null;e.endDash=o.end||null;e.dT=0}});e.busy=o.tel||.9}
+const POOL=(x,y,R0,o)=>bk(Object.assign({s:'pool',x,y,R:R0,tel:.9,act:6,tickP:.035},o)),
+  BEAM=(e,a,o)=>bk(Object.assign({s:'beam',x:e.x,y:e.y,a,L:600,w:46,tel:.9,act:.3,pct:.2,src:e,follow:1},o)),
+  CONE=(e,a,o)=>bk(Object.assign({s:'cone',x:e.x,y:e.y,a,R:290,sp:.5,tel:.85,act:.3,pct:.2,src:e,follow:1},o)),
+  WAVE=(x,y,o)=>bk(Object.assign({s:'wave',x,y,r:40,v:230,w:34,rMax:720,gw:.34,tel:1,pct:.22},o)),
+  PULL=(x,y,o)=>bk(Object.assign({s:'pull',x,y,R:200,core:46,str:120,tel:.9,act:2.6,tickP:.06},o));
+const g2=()=>{const g=R(0,TAU);return [g,g+Math.PI+R(-.6,.6)]};
+const BKIT={
+ treant:{c:'#e07a2a',
+  k1:{n:"Púas de raíz",cd:4.2,fn:(e,p)=>{const a=aimA(e,p);[-.38,0,.38].forEach((o,i)=>BEAM(e,a+o,{c:'#e07a2a',tel:.8+i*.18,w:44,nm:"Raíces del Rey Árbol Ancestral (rayo)"}))}},
+  k2:{n:"Minas de semillas",cd:7,fn:(e,p)=>{for(let i=0;i<5;i++){const a=R(0,TAU),d=i?R(70,190):0;POOL(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,52,{c:'#c8692a',act:6,nm:"Suelo de espinas"})}}},
+  k3:{n:"Ira marchita",cd:7,fn:(e,p)=>{const g=g2();WAVE(e.x,e.y,{c:'#e07a2a',gaps:g,src:e,nm:"Anillo de espinas (onda)"});setTimeout0(1.1,()=>{if(!e.dead)WAVE(e.x,e.y,{c:'#e07a2a',gaps:g.map(x=>x+1.2),nm:"Anillo de espinas (onda)"})})}}},
+ spiderq:{c:'#b48cff',
+  k1:{n:"Tirón de telaraña",cd:7,fn:(e,p)=>PULL(p.x,p.y,{c:'#b48cff',R:190,slow:1,nm:"Vórtice de telaraña"})},
+  k2:{n:"Abanico de colmillos",cd:3.6,fn:(e,p)=>CONE(e,aimA(e,p),{c:'#b48cff',R:300,sp:.55,slow:1,nm:"Colmillos de la Reina Araña (cono)"})},
+  k3:{n:"Nido de arañas",cd:9,fn:(e,p)=>{for(let i=0;i<4;i++){const a=i*TAU/4+R(0,1),d=R(110,220);POOL(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,70,{c:'#c8a8ff',act:8,tickP:.02,slow:1,nm:"Telaraña"});spawnEnemy('spider',false,e.x+Math.cos(a)*60,e.y+Math.sin(a)*60)}}}},
+ lavagiant:{c:'#ff6a2e',
+  k1:{n:"Charco de lava",cd:5,fn:(e,p)=>{for(let i=0;i<4;i++){const a=R(0,TAU),d=i?R(80,180):0;POOL(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,60,{c:'#ff6a2e',act:7,tickP:.04,nm:"Charco de lava"})}}},
+  k2:{n:"Chorros de lava",cd:7.5,fn:(e,p)=>{const a=aimA(e,p)+.5;for(const o of [0,Math.PI])BEAM(e,a+o,{c:'#ff6a2e',L:540,w:52,tel:1.1,act:3.2,va:.55,multi:1,pct:.15,nm:"Chorros de lava (rayo giratorio)"})}},
+  k3:{n:"Tsunami de lava",cd:8,fn:(e,p)=>{const g=R(0,TAU);for(let i=0;i<3;i++)setTimeout0(i*.9,()=>{if(!e.dead)WAVE(e.x,e.y,{c:'#ff6a2e',gaps:[g+i*1.3],gw:.42,tel:i?.6:1,nm:"Tsunami de lava"})})}}},
+ mammoth:{c:'#2f8fd8',
+  k1:{n:"Embestida de mamut",cd:5,fn:(e,p)=>bkDash(e,p,{c:'#2f8fd8',L:640,onDash:(e2,dt)=>{e2.dT+=dt;if(e2.dT>.12){e2.dT=0;POOL(e2.x,e2.y,34,{c:'#5ab0ee',tel:.2,act:4,tickP:.015,slow:1,nm:"Suelo helado"})}}})},
+  k2:{n:"Aliento helado",cd:4.5,fn:(e,p)=>{const a=aimA(e,p);[-.6,0,.6].forEach((o,i)=>setTimeout0(i*.35,()=>{if(!e.dead)CONE(e,a+o,{c:'#2f8fd8',R:280,sp:.36,slow:1,nm:"Aliento helado del Mamut de la Nieve (cono)"})}))}},
+  k3:{n:"Avalancha",cd:8,fn:(e,p)=>WAVE(e.x,e.y,{c:'#2f8fd8',gaps:g2(),w:50,v:200,slow:1,nm:"Avalancha (onda)"})}},
+ thunderbird:{c:'#fff27a',
+  k1:{n:"Rayo trueno",cd:4,fn:(e,p)=>{for(let i=0;i<3;i++)setTimeout0(i*.5,()=>{if(!e.dead&&G.p)BEAM(e,aimA(e,G.p),{c:'#fff27a',L:660,w:40,aim:.5,zap:1,nm:"Rayo del Pájaro del Trueno (rayo)"})})}},
+  k2:{n:"Nubarrón",cd:8,fn:(e,p)=>POOL(p.x,p.y,72,{c:'#fff27a',tel:.6,act:5,tickP:.045,chase:70,zap:1,nm:"Nubarrón"})},
+  k3:{n:"Cruz de truenos",cd:8,fn:(e,p)=>{const a=R(0,TAU);for(let i=0;i<4;i++)BEAM(e,a+i*Math.PI/2,{c:'#fff27a',L:600,w:40,tel:1.2,act:3.5,va:.7,multi:1,pct:.14,zap:1,nm:"Cruz de truenos (rayo giratorio)"})}}},
+ pharaoh:{c:'#e0b050',
+  k1:{n:"Vórtice de arena",cd:8,fn:(e,p)=>PULL(e.x,e.y,{c:'#e0b050',R:300,core:72,str:140,act:3,src:e,follow:1,nm:"Vórtice de arena"})},
+  k2:{n:"Rayo solar",cd:6,fn:(e,p)=>BEAM(e,aimA(e,p)-1.2,{c:'#ffd35a',L:620,w:48,tel:1,act:2.6,va:.9,multi:1,pct:.16,nm:"Rayo solar (rayo de barrido)"})},
+  k3:{n:"Cruz maldita",cd:7,fn:(e,p)=>{const a=aimA(e,p);for(let i=0;i<4;i++)CONE(e,a+i*Math.PI/2,{c:'#e0b050',R:320,sp:.3,tel:1});setTimeout0(1,()=>{if(!e.dead)for(let i=0;i<4;i++)CONE(e,a+Math.PI/4+i*Math.PI/2,{c:'#e0b050',R:320,sp:.3,tel:.8})});for(let i=0;i<3;i++)spawnEnemy('mummy',false,e.x+R(-90,90),e.y+R(-90,90))}}},
+ clockking:{c:'#ffcf3a',
+  k1:{n:"Manecillas",cd:7,fn:(e,p)=>{const a=R(0,TAU);BEAM(e,a,{c:'#ffcf3a',L:600,w:34,tel:1,act:4,va:.6,multi:1,pct:.14,nm:"Horario (rayo giratorio)"});BEAM(e,a+2,{c:'#ff6ad0',L:380,w:34,tel:1,act:4,va:-1.1,multi:1,pct:.14,nm:"Minutero (rayo giratorio)"})}},
+  k2:{n:"Cuenta atrás",cd:7.5,fn:(e,p)=>{const g=R(0,TAU);WAVE(p.x,p.y,{c:'#ffcf3a',r:330,v:-170,w:36,gaps:[g,g+Math.PI],gw:.36,tel:1.2,nm:"Cuenta atrás (onda que se encoge)"})}},
+  k3:{n:"Minas de engranaje",cd:8,fn:(e,p)=>{for(let i=0;i<6;i++){const a=i*TAU/6;POOL(p.x+Math.cos(a)*150,p.y+Math.sin(a)*150,46,{c:'#ffcf3a',act:6,tickP:.04,nm:"Minas de engranaje"})}const n=24,o=R(0,TAU),sd=bkSd();for(let i=0;i<n;i++){const a=o+i*TAU/n,sp=i%2?140:210;G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:6,dmg:11*sd,life:4})}}}},
+ xsanta:{c:'#ff4a5a',
+  k1:{n:"Carga en trineo",cd:5.5,fn:(e,p)=>bkDash(e,p,{c:'#ff4a5a',L:680,sp:700,onDash:(e2,dt)=>{e2.dT+=dt;if(e2.dT>.14){e2.dT=0;G.Z.push({k:'bz',x:e2.x,y:e2.y,R:42,life:.9,max:.9,dmg:0,pct:.1,c:'#ff4a5a'})}}})},
+  k2:{n:"Abanico de bastón",cd:3.8,fn:(e,p)=>{const a=aimA(e,p),sd=bkSd();CONE(e,a,{c:'#ff4a5a',R:260,sp:.5,nm:"Bastón de caramelo (cono)"});for(let i=-3;i<=3;i++){const aa=a+i*.16;G.B.push({x:e.x,y:e.y,vx:Math.cos(aa)*230,vy:Math.sin(aa)*230,r:7,dmg:10*sd,life:3})}}},
+  k3:{n:"Vórtice de chimenea",cd:9,fn:(e,p)=>{PULL(p.x,p.y,{c:'#ff4a5a',R:200,core:44,nm:"Vórtice de chimenea"});for(let i=0;i<4;i++){const a=i*TAU/4;spawnEnemy('xginger',false,e.x+Math.cos(a)*50,e.y+Math.sin(a)*50)}}}},
+ xknight:{c:'#2f9ae8',
+  k1:{n:"Carga helada",cd:5,fn:(e,p)=>bkDash(e,p,{c:'#2f9ae8',L:600,sp:620,end:e2=>{const sd=bkSd();for(let i=0;i<12;i++){const a=i*TAU/12;G.B.push({x:e2.x,y:e2.y,vx:Math.cos(a)*185,vy:Math.sin(a)*185,r:7,dmg:Math.round(8*sd),life:3,ice:1})}}})},
+  k2:{n:"Triple tajo de hielo",cd:4.2,fn:(e,p)=>{const a=aimA(e,p);[0,.9,-.9].forEach((o,i)=>setTimeout0(i*.3,()=>{if(!e.dead)CONE(e,a+o,{c:'#2f9ae8',R:240,sp:.45,tel:.7,slow:1,nm:"Espada de hielo (cono)"})}))}},
+  k3:{n:"Dominio helado",cd:9,fn:(e,p)=>{WAVE(e.x,e.y,{c:'#2f9ae8',gaps:g2(),slow:1,nm:"Dominio helado (onda)"});for(let i=0;i<4;i++){const a=R(0,TAU),d=R(80,200);POOL(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d,56,{c:'#5ab0ee',act:6,tickP:.02,slow:1,nm:"Suelo helado"})}}}}};
+/* 世界魔王天狼: 四種形態共用爪擊, 第 2 招, 狂暴後第 3 招依形態不同 */
+const WCLAW={n:"Garra del Lobo Sirio",cd:3.2,fn:(e,p)=>CONE(e,aimA(e,p),{c:(G.wbVar||{}).c||'#fff',R:290,sp:.55,tel:.75,nm:"Garra del Lobo Sirio (cono)"})};
+BKIT.wolf_fire={c:'#ff6a2e',k1:WCLAW,k2:BKIT.lavagiant.k1,k3:BKIT.lavagiant.k3};
+BKIT.wolf_ice={c:'#7fd6ff',k1:WCLAW,k2:{n:"Carga helada",cd:5,fn:BKIT.xknight.k1.fn},k3:BKIT.xknight.k3};
+BKIT.wolf_thunder={c:'#fff27a',k1:WCLAW,k2:BKIT.thunderbird.k2,k3:BKIT.thunderbird.k3};
+BKIT.wolf_shadow={c:'#b06aff',k1:WCLAW,k2:{n:"Vórtice sombrío",cd:8,fn:(e,p)=>PULL(p.x,p.y,{c:'#b06aff',R:210,core:50,str:130,nm:"Vórtice sombrío"})},k3:{n:"Clones de sombra",cd:12,fn:(e,p)=>{const P=SG().pool;for(let i=0;i<2;i++){const a=R(0,TAU);const m=spawnEnemy(P[Math.floor(Math.random()*P.length)],true,e.x+Math.cos(a)*90,e.y+Math.sin(a)*90);m.minion=1}const g=R(0,TAU);WAVE(p.x,p.y,{c:'#b06aff',r:320,v:-170,gaps:[g,g+Math.PI],gw:.36,tel:1.2,nm:"Contracción sombría (onda que se encoge)"})}}};
+const bkitOf=e=>BKIT[e.bkt||e.xev||e.type];
+function bkitAI(e,dt){const K=bkitOf(e);if(!K)return false;if(!e.enr&&!e.wboss&&e!==G.boss&&e.hp<e.max*.5){e.enr=1;bkEnrBanner(e)}const sp=e.enr?1.3:1;e.kt=e.kt||{k1:2,k2:4.5,k3:2};
+  if(e.dash>0){e.dash-=dt;e.x+=e.dvx*dt;e.y+=e.dvy*dt;if(e.onDash)e.onDash(e,dt);if(e.dash<=0){e.onDash=null;if(e.endDash){const f=e.endDash;e.endDash=null;f(e)}}return true}
+  if(e.busy>0){e.busy-=dt;return true}
+  for(const k of ['k3','k1','k2']){if(k==='k3'&&!e.enr)continue;e.kt[k]-=dt*sp;if(e.kt[k]<=0){e.kt[k]=K[k].cd;K[k].fn(e,G.p,bkSd());txt(e.x,e.y-e.r-26,K[k].n+'! ',K.c,true);e.busy=Math.max(e.busy||0,.35);break}}
+  return false}
+
+function bkEnrBanner(e){const K=bkitOf(e);if(!K||!K.k3)return;const nm=e.xev&&XMB[e.xev]?XMB[e.xev].n:SG().boss;banner(`🔥 ¡${nm} se transforma! Nuevo ataque: ${K.k3.n}`);G.banner.life=2;G.shake=Math.max(G.shake,.5);sfx('bossin');fx({k:'ring',x:e.x,y:e.y,R:160,c:K.c,life:.6,max:.6,fill:1})}
 function bossAI(e,dt){if(G.bossArena&&!G.coop)duelTick(e,dt);
   if(e.ent>0){e.ent-=dt;return}
   if(e.wboss)wbAI(e,dt);
+  if(!G.coop&&!e.guard&&bkitOf(e)){bkitAI(e,dt);return}
   if(!G.coop&&!e.guard){e.bigT=(e.bigT===undefined?(G.stage<=4?4:5):e.bigT)-dt*(e.enr?1.4:1);if(e.bigT<=0){e.bigT=G.stage<=4?5.5:7;const p=G.p,Z=(x,y,R,life,pct,c,o)=>G.Z.push(Object.assign({k:'bz',x,y,R,life,max:life,dmg:0,pct,c:c||'#ff2a4a'},o||{})),n=(e.bigN=(e.bigN||0)+1);
     if(n%2===1&&BOSS_SIG[e.type]){BOSS_SIG[e.type](e,p,Z)}
     else if(n%4===2){Z(p.x,p.y,135,1.6,.42);banner("💥 ¡El jefe prepara un ataque especial! Sal del círculo rojo")}
@@ -2257,6 +2368,7 @@ function autoSteer(p){const low=p.hp<p.max*.4,ranged=(G.st&&G.st.rng||1)>(G.st&&
   for(const e of G.E){if(e.dead||e.flee||e.under||e.ally)continue;const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)+1,rr=(e.r||12)+p.r;const want=e.boss?(low||ranged?190:rr+40):keep;if(d<want){const w=(want-d)/want*(e.boss?3:1)*(d<rr+12?4:1);fx+=dx/d*w;fy+=dy/d*w}if(d<rr+18)danger++}
   for(const b of G.B||[]){const px=b.x+(b.vx||0)*.35,py=b.y+(b.vy||0)*.35,dx=p.x-px,dy=p.y-py,d=Math.hypot(dx,dy)+1;if(d<75){const w=(75-d)/75*3.5;fx+=dx/d*w;fy+=dy/d*w;if(d<30)danger+=2}}
   for(const z of G.Z||[]){if(z.k!=='bz'&&!z.warn)continue;const R0=z.R||z.r||60,dx=p.x-z.x,dy=p.y-z.y,d=Math.hypot(dx,dy)+1;if(d<R0+28){const w=4*(R0+28-d)/(R0+28)+1;fx+=dx/d*w;fy+=dy/d*w;danger+=2}}
+  for(const z of G.Z||[]){if(z.k!=='bk')continue;const [ax,ay,ad]=bkAvoid(z,p);fx+=ax;fy+=ay;danger+=ad}
   if(G.bossArena){const A=G.bossArena,dx=p.x-A.x,dy=p.y-A.y,d=Math.hypot(dx,dy)+1;if(d>A.R-50){fx-=dx/d*3;fy-=dy/d*3}}
   if(typeof G.arena==='number'){const d=Math.hypot(p.x,p.y)+1;if(d>G.arena-60){fx-=p.x/d*3;fy-=p.y/d*3}}
   let m=Math.hypot(fx,fy);
@@ -2378,6 +2490,7 @@ function updZones(dt){const p=G.p;
     else if(z.k==='pillar'){if(z.life<=0){fx({k:'beam',x:z.x,y:z.y,w:z.R*1.1,c:z.c,life:.45,max:.45});for(let i=0;i<8;i++)fx({k:'plus',x:z.x+R(-12,12),y:z.y,vy:-R(60,140),c:z.fire?'#ffcf4a':'#fff6c0',life:.6,max:.6});areaHit(z.x,z.y,z.R,z.dmg,60);continue}}
     else if(z.k==='shrine'){if(!z.used&&Math.hypot(G.p.x-z.x,G.p.y-z.y)<30){openShrine(z);continue}if(z.life<=0)continue}
     else if(z.k==='calt'){if(z.life>0&&Math.hypot(G.p.x-z.x,G.p.y-z.y)<32){touchCurse(z);continue}if(z.life<=0)continue}
+    else if(z.k==='bk'){if(!bkUpd(z,dt))continue}
     else if(z.k==='bz'){if(z.tp&&z.life>1.1&&!z.tp.down){z.x=z.tp.x;z.y=z.tp.y}if(z.life<=0){const pp=G.p;if(CO)coopZoneHit(z);if(Math.hypot(pp.x-z.x,pp.y-z.y)<z.R+pp.r&&!z.hitP){if(z.pct)z.hitP=1;if(z.web){pp.slow=2;txt(pp.x,pp.y-40,"¡Atrapado en una telaraña!",'#c8a8ff')}if(!(pp.inv>0))G.lastHit=z.pct?"Ataque especial del jefe (círculo rojo)":(G.boss?"Jefe":"Monstruo")+": ataque de área (círculo rojo)";damageP(z.pct?pp.max*z.pct:z.dmg)}fx({k:'ring',x:z.x,y:z.y,R:z.R,c:'#ff2a6a',life:.35,max:.35,fill:1});if(z.zap)lightning(z.x,z.y-320,z.x,z.y,'#d04aff',6);sparks(z.x,z.y,12,'#ff2a6a',220);sfx(z.zap?'zap':'boom',0,.1);continue}}
     else if(z.k==='coin'){if(z.life<=0){fx({k:'ring',x:z.x,y:z.y,R:z.R,c:'#f5c542',life:.35,max:.35,fill:1});for(let i=0;i<16;i++){const a=R(0,TAU),v=R(80,260);fx({k:'coinp',x:z.x,y:z.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:.6,max:.6})}areaHit(z.x,z.y,z.R,z.dmg,140);txt(z.x,z.y-30,'＄','#ffd35a',true);continue}}
     else if(z.k==='asura'){const pp=G.p;if(Math.random()<.8){const a=R(0,TAU),r=R(40,70);fx({k:'pt',x:pp.x+Math.cos(a)*r,y:pp.y+Math.sin(a)*r,vx:-Math.cos(a)*r*3,vy:-Math.sin(a)*r*3,s:3,c:z.c,life:.3,max:.3})}
@@ -2528,7 +2641,12 @@ function deathRecap(died){const out=[];const tips=[];
     out.push(`<b>☠️ Derrotado por «${esc(G.lastHit||"Ataque desconocido")}»</b>`);if(top.length)out.push(`Daño recibido en los últimos 5 s: ${top.map(k=>`${esc(k)} ${Math.round(by[k]/tot*100)}%`).join(', ')}`);
     const k0=top[0]||G.lastHit||'';
     if(/círculo rojo/.test(k0))tips.push("Los círculos rojos tardan un momento en explotar: sal en cuanto los veas o usa el esprint");
-    else if(/bala/.test(k0))tips.push("Las balas van rectas: moverte de lado funciona mejor que retroceder. En los abanicos, busca el hueco entre dos balas");
+    else if(/bala/.test(k0))tips.push("Las balas van en línea recta: muévete de lado, no hacia atrás; busca el hueco entre disparos");
+    else if(/rayo|Rayo/.test(k0))tips.push("📏 Rayo: franja de aviso → muévete de lado");
+    else if(/cono/.test(k0))tips.push("🔺 Cono: rodea al jefe por el lado o la espalda");
+    else if(/onda|Tsunami|Avalancha|Dominio|Cuenta atrás|Contracción/.test(k0))tips.push("⭕ Onda circular: cruza por el hueco verde");
+    else if(/Vórtice/.test(k0))tips.push("🌀 Los vórtices te atraen: corre hacia fuera, evita el centro; usa el impulso si hace falta");
+    else if(/Charco|Suelo|Telaraña|Nubarrón|Minas/.test(k0))tips.push("🟠 Las zonas del suelo dañan sin parar: no te quedes dentro");
     else if(/embestida/.test(k0))tips.push("El cuerpo del jefe hace daño: si eres cuerpo a cuerpo, golpea un poco, aléjate y vuelve tras su ataque especial");
     else if(/bombardero|xplosión/.test(k0))tips.push("Los monstruos con 💣 explotan: aléjate cuando brillen en rojo");
     else tips.push("Rodeado: sigue moviéndote hacia donde haya menos, usa el esprint para escapar; las habilidades de área despejan espacio");}
@@ -3179,7 +3297,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"Logros por reclamar","Reclama huesos en la pestaña <b>«Logros»</b>; gástalos en atuendos, pelajes o huevos de mascota.")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.87.1';
+const VERSION='0.88.0';
 /* 版本檢查: 只在主城, 沒有任何視窗開著時才提醒, 絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3193,6 +3311,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.88.0',d:'12/02',t:'魔王招式大改',items:[['新增','每隻魔王 2 招專屬招式＋半血變身第 3 招：🌳古樹王 根鬚光束／種子地雷／荊棘環｜🕷️巨蛛女王 蛛網漩渦／毒牙扇／蛛巢｜🌋熔岩巨人 熔岩池／旋轉噴流／熔岩海嘯｜🦣雪原猛獁 衝撞冰路／冰息／雪崩｜⚡雷鳥 追蹤雷光／雷雲／雷電十字｜🐱法老貓王 流沙漩渦／太陽光束／詛咒十字｜⏰時計魔王 時針分針／倒數收縮／齒輪地雷'],['新增','🎅聖誕老狗 雪橇衝刺／拐杖糖扇／煙囪漩渦｜❄️冰騎士 冰霜衝鋒／冰劍三連斬／冰封領域｜🐺天狼 4 種形態各有不同招式'],['新增','預警看形狀就知道怎麼閃：📏光束→橫移｜🔺扇形→繞側邊｜⭕圈圈波→找綠色缺口｜🌀漩渦→往外跑｜🟠地面區域→別站裡面'],['調整','拿掉所有魔王共用的十字斬、紅圈大招、扇形彈幕、定時召喚小弟'],['調整','自動戰鬥會閃這些新招式']]},
  {v:'0.87.1',d:'12/02',t:'聖誕魔王各自的音樂',items:[['新增','🎅 搗蛋聖誕老狗有自己的原創魔王曲：木琴踮腳尖、單簧管、低音號、雪橇鈴，頑皮搗蛋的感覺'],['調整','❄️ 哈士奇冰騎士維持原本的史詩銅管頌歌，兩隻王的音樂不再一樣']]},
  {v:'0.87.0',d:'12/02',t:'技能樹改成選流派',items:[['大改','技能樹第一頁改成 3 張流派卡：選一個就自動把點數全部點好，之後升級拿到的點數也會自動加上去'],['新增','流派卡直接寫：開場送的招式、大節點、終極節點、加成，各一行說明'],['調整','選了流派 → 全傷害 +10%'],['移除','屬性（火／冰／雷／毒／神聖）和奧義（玻璃大砲等）拿掉了，共鳴也一起拿掉'],['說明','想自己研究的人可以按「⚙️ 進階：自己點」，招式改造、路線、通用三頁都還在']]},
  {v:'0.86.2',d:'12/02',t:'介面改成看圖 2',items:[['調整','抽毛色、時裝扭蛋、本月限定：機率改成彩色條，保底改成進度條，規則收進 ⓘ'],['調整','卡片圖鑑、寵物、骨頭商店、團隊副本、狗屋、我的狗狗們：說明縮成圖示標籤，商品和寵物改成格子'],['調整','升級三選一：招式只顯示 ⚔️ 傷害、⏱ 冷卻 的數字變化'],['調整','結算畫面：經驗、金幣、骨頭、素材改成一排格子'],['調整','技能樹：點了之後說明固定在上方，不用捲到最下面；屬性、奧義點一下就看得到效果']]},
@@ -4340,6 +4459,7 @@ function drawGroundZ(z,t){const c=ctx,k=1-z.life/z.max;
   else if(z.k==='coin'){c.globalAlpha=dzOn()?.14:.3;ell(c,z.x,z.y,z.R*k,z.R*.6*k,0,'#f5c542');c.globalAlpha=1}
   else if(z.k==='calt'){const g=.5+.5*Math.sin(t*4);shadow(c,z.x,z.y+14,18,5);rr(c,z.x-12,z.y-4,24,18,3,'#4a2a5a');rr(c,z.x-14,z.y+10,28,5,2,'#3a1e48');c.globalAlpha=.35+.35*g;circ(c,z.x,z.y-18,18,'#b26aff');c.globalAlpha=1;circ(c,z.x,z.y-18,8,'#e8c8ff');c.font='700 12px "Noto Sans TC",sans-serif';c.textAlign='center';c.fillStyle='#e8c8ff';c.fillText("Altar maldito",z.x,z.y+28)}
   else if(z.k==='shrine'){const g=.5+.5*Math.sin(t*3);shadow(c,z.x,z.y+14,16,5);rr(c,z.x-11,z.y-6,22,20,3,'#8a8e96');rr(c,z.x-13,z.y+10,26,5,2,'#6a6e76');rr(c,z.x-8,z.y-22,16,18,3,'#a8acb4');c.globalAlpha=.4+.4*g;circ(c,z.x,z.y-30,14,'#fff6b0');c.globalAlpha=1;circ(c,z.x,z.y-30,7,'#ffe27a');c.globalAlpha=Math.min(1,z.life/5);c.font='700 12px "Noto Sans TC", sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText("Altar",z.x,z.y-48);c.fillStyle='#fff6b0';c.fillText("Altar",z.x,z.y-48);c.globalAlpha=1}
+  else if(z.k==='bk')bkDraw(z,t);
   else if(z.k==='bz'&&dzOn()){bzDoodle(z,t)}
   else if(z.k==='bz'){c.globalAlpha=.18+.25*k;circ(c,z.x,z.y,z.R*k,'#ff3a3a');c.globalAlpha=.9;c.strokeStyle='#ff3a3a';c.lineWidth=2.5;c.setLineDash([8,6]);c.beginPath();c.arc(z.x,z.y,z.R,0,TAU);c.stroke();c.setLineDash([]);c.globalAlpha=1}
 }
