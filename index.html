@@ -417,8 +417,9 @@ const SKM={},BASE={};for(const r of SKINS){SKM[r[0]]={id:r[0],b:r[1],n:r[2],rar:
 const SBK=['atk','crit','spd','hp','cd','area','exp','zeny'],SBV={atk:[0,1,2.5,5],crit:[0,1,2,4],spd:[0,1,2,4],hp:[0,10,25,50],cd:[0,1,2,3.5],area:[0,1.5,3,6],exp:[0,3,6,12],zeny:[0,4,8,15]};
 {const ctr=[0,0,0,0];for(const r of SKINS){const sk=SKM[r[0]];if(sk.rar&&!sk.lim){const k=SBK[(ctr[sk.rar]++ + sk.rar*3)%8];sk.bon=[k,SBV[k][sk.rar]]}}}
 const STAR_MAX=3,starMul=n=>1+.35*(n||0),SET_BONUS=1.5;
-function skinBonus(id){const sk=SKM[id];if(!sk.bon)return null;const v=sk.bon[1]*starMul((SV.star||{})[id]);return [sk.bon[0],Math.round(v*10)/10]}
-function collectionMods(){const m={};for(const id of SV.owned){const b=skinBonus(id);if(b)m[b[0]]=(m[b[0]]||0)+b[1]}const sets=Object.keys(B).filter(bk=>SKINS.filter(r=>r[1]===bk&&!r[8]).every(r=>owns(r[0])));if(sets.length)m.atk=(m.atk||0)+sets.length*SET_BONUS;if(SV.cown){for(const id of SV.cown)if(CSM[id]){const b=cosBonus(id);m[b[0]]=(m[b[0]]||0)+b[1]}const cs=cosSets();if(cs.length)m.atk=(m.atk||0)+cs.length*CSET_BONUS}for(const k in m)m[k]=Math.round(m[k]*10)/10;return{m,sets}}
+const COL_K=.3;
+function skinBonus(id){const sk=SKM[id];if(!sk.bon)return null;const v=sk.bon[1]*starMul((SV.star||{})[id])*COL_K;return [sk.bon[0],Math.round(v*10)/10]}
+function collectionMods(){const m={};for(const id of SV.owned){const b=skinBonus(id);if(b)m[b[0]]=(m[b[0]]||0)+b[1]}const sets=Object.keys(B).filter(bk=>SKINS.filter(r=>r[1]===bk&&!r[8]).every(r=>owns(r[0])));if(sets.length)m.atk=(m.atk||0)+sets.length*SET_BONUS*COL_K;if(SV.cown){for(const id of SV.cown)if(CSM[id]){const b=cosBonus(id);m[b[0]]=(m[b[0]]||0)+b[1]}const cs=cosSets();if(cs.length)m.atk=(m.atk||0)+cs.length*CSET_BONUS*COL_K}for(const k in m)m[k]=Math.round(m[k]*10)/10;return{m,sets}}
 const SRAR=[{n:'基本',c:'#a8a8a8'},{n:'R',c:'#3d8fe0'},{n:'SR',c:'#9a5ae0'},{n:'SSR',c:'#f08a1a'}];
 const FXC={sakura:['#ffb3cc','#ffffff'],gold:['#ffe27a','#fff6c0'],candy:['#ffb3d9','#a8d8ff','#fff27a'],star:['#ffffff','#bfcfff'],fiesta:['#ff5a5a','#5ad0ff','#fff27a','#7fe36b'],frost:['#c8ecff','#ffffff'],aurora:['#7fffd0','#b08aff']};
 
@@ -1400,7 +1401,7 @@ function cosReveal(id){const o=CSM[id],ov=$('cosrevov');if(!o||!ov)return;$('crN
     const e=Math.min(1,t/.5),sc=e<1?(1-Math.pow(1-e,3))*(1+Math.sin(e*Math.PI)*.18):1+Math.sin(t*3)*.02;c.save();c.translate(150,152+Math.sin(t*2)*4);c.scale(sc,sc);c.drawImage(pc,-125,-125,250,250);c.restore();requestAnimationFrame(step)};
   requestAnimationFrame(step)}
 
-function cosBonus(id){const o=CSM[id];return [o.bon[0],Math.round(o.bon[1]*starMul((SV.cstar||{})[id])*10)/10]}
+function cosBonus(id){const o=CSM[id];return [o.bon[0],Math.round(o.bon[1]*starMul((SV.cstar||{})[id])*COL_K*10)/10]}
 const cosOwn=id=>(SV.cown||[]).includes(id);
 function cosSets(){return CSETS.filter(s=>CSLOT.every(([slot])=>cosOwn('cs_'+s[0]+'_'+slot))).map(s=>s[1])}
 CSM.npc_sock={id:'npc_sock',slot:'face',d:'sock',a:'#f6f2e8',b:'#e05a5a',n:'臭襪子'};
@@ -1982,7 +1983,7 @@ function bossAI(e,dt){if(G.bossArena&&!G.coop)duelTick(e,dt);
   if(e.st<=0){e.st=7;for(let i=0;i<6;i++){const a=i*TAU/6;spawnEnemy('sprout',false,e.x+Math.cos(a)*70,e.y+Math.sin(a)*70)}}
 }
 
-function update(dt){if(G&&G.hitStop>0){G.hitStop-=dt;return}try{animTick(dt)}catch(e){}
+function update(dt){if(G&&G.hitStop>0){G.hitStop-=dt;return}try{animTick(dt);awkTrail(G.p,G.skin||curSkin(),dt)}catch(e){}
   G.snapT=(G.snapT||0)-dt;if(G.snapT<=0){G.snapT=5;snapRun()}
   if(G.coop&&G.coop.role==='client'){coopClient(dt);return}
   updPlayer(dt);
@@ -2898,7 +2899,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.69.0';
+const VERSION='0.70.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2912,6 +2913,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.70.0',d:'12/02',t:'骨頭商店・限定池・覺醒',items:[['調整','毛色／時裝收藏加成改成原本的 30%（全收集太強，會讓關卡變得太簡單）'],['調整','抽毛色、抽時裝：單抽 🦴5、十連 🦴45（十連打 9 折）'],['新增','🦴 骨頭商店（商店頁最上面）：精煉礦石、卡片碎片、升階石、保護卷、深淵結晶，還有每週輪換的 3 張指定卡片，每週有購買上限'],['新增','🌙 每月限定池（毛色頁）：每個月一款限定 SSR 毛色，只在當月抽得到；每抽 2%，80 抽保底，沒中時等於一般毛色抽'],['新增','✨ 造型覺醒：★3 的毛色可以用骨頭覺醒（最多 Lv3），身上會出現光點、走路留下發光腳印；只有外觀，不加能力']]},
  {v:'0.69.0',d:'12/02',t:'通行證・怪物新行為・打擊感',items:[['新增','🎫 免費成長通行證：每個月一季、30 級，打關卡就能累積經驗（每局最多 150），每級都有骨頭、金幣、礦石、碎片，10／20 級送史詩裝備，30 級送傳說裝備。在公告欄（任務）領取'],['新增','怪物有了自己的行為：蝙蝠、幽靈、雲會蛇行；甲蟲、蜘蛛、企鵝、齒輪精會先閃紅線再衝刺；貓頭鷹、小惡魔、石像鬼會繞著你轉再撲過來；雪怪、魔像、沙蟲會舉起來重擊地面（紅圈）；聖甲蟲、氣球、玩具箱死掉會分裂成兩隻小的'],['新增','打擊感：擊倒菁英和魔王、被重擊時畫面會停頓一下；被打、升級、打倒魔王時手機會震動（設定裡可以關）']]},
  {v:'0.68.0',d:'12/02',t:'出招動作',items:[['新增','每個招式都有自己的出招動作：揮劍會看到劍和刀光、突刺往前衝、開槍有後座力和槍口火光、拉弓有拉弦、施法頭上出現魔法陣、吼叫有聲波、丟東西會舉起肉球、連打拳一拳一拳打出去、蓄力氣功會先集氣再轟出，出招時狗狗也會轉向敵人']]},
  {v:'0.67.0',d:'12/02',t:'連線檢查・防作弊',items:[['新增','遊戲需要保持連線：斷線超過約 15 秒會暫停並顯示「連線中斷」，恢復連線後自動繼續'],['新增','登入雲端存檔的玩家：登入獎勵、掃蕩、每日副本、骨頭購買、挖寶的每日次數，以及巡邏收益的累積時間，改由伺服器記錄'],['新增','雲端存檔上傳時，伺服器會檢查金幣、等級、屬性點、裝備精煉等數值，不合理的會改回正常範圍']]},
@@ -3206,19 +3208,19 @@ function renderHub0(){
   }else if(tab==='skin'){
     const total=SKINS.filter(r=>r[3]>0).length,got=SV.owned.length;
     H.innerHTML=`<h3>抽毛色　<span class="note">🦴 狗骨頭 ${SV.bones}　碎片 ${SV.pieces}/10</span></h3>
-      <div class="box gacha"><p class="note">毛色只改狗狗的花色，一半的機率會抽到你現在這隻狗的毛色。機率：SSR 3%、SR 17%、R 80%。十連抽保底一個 SR 以上；連續 60 抽沒中 SSR，第 60 抽必中（目前已累積 ${SV.pity} 抽）。每抽到一款造型，就會永久增加一點能力，<b>不用穿上也有效</b>，收越多越強。抽到重複的會讓那款升星（最多 ★3，每顆星加成 +35%）；滿星後再重複才變成碎片，10 個碎片換 1 根骨頭。集滿同一隻狗的所有毛色，額外再加傷害 +1.5%。</p>
-      <p class="bonesnow">你現在有 <b>🦴 ${SV.bones}</b> 根骨頭</p><button class="btn" data-pull="1" ${SV.bones<1?'disabled':''}>單抽　🦴1</button><button class="btn" data-pull="10" ${SV.bones<10?'disabled':''}>十連抽　🦴10</button><button class="btn ghost" data-buybone="1" ${boneBuyN()>=BONE_DAY||SV.zeny<boneCost()?'disabled':''}>${boneBuyN()>=BONE_DAY?'今天換完了（明天再來）':`用 ${boneCost().toLocaleString()} 金幣換 1 根骨頭（今天還能換 ${BONE_DAY-boneBuyN()} 根）`}</button>
-      <p class="note">🦴 出戰 +1｜通關 +3｜首通 +10｜Base Lv +1｜轉職 +5</p></div>
-      ${(()=>{const cm=collectionMods(),ks=Object.keys(cm.m);return `<div class="box"><strong>收藏加成（已經算進角色能力）</strong><p style="margin:4px 0 0;font-size:14px">${ks.length?modTxt(ks.map(k=>[k,cm.m[k]])):'還沒有，抽到造型就會開始累積。'}${cm.sets.length?`<br><span class="note">集滿全套：${cm.sets.map(b=>B[b][0]).join('、')}（每套傷害 +${SET_BONUS}%）</span>`:''}</p></div>`})()}
+      <div class="box gacha"><p class="note">SSR 3%・SR 17%・R 80%｜十連保底 SR｜60 抽保底 SSR（${SV.pity}/60）｜50% 是你的品種<br>收藏加成：每款永久生效（不用穿）｜重複 → 升星 ★3（每星 +35%）→ 碎片（10 = 🦴1）｜品種全套 傷害 +${Math.round(SET_BONUS*COL_K*100)/100}%</p>
+      <p class="bonesnow">你現在有 <b>🦴 ${SV.bones}</b> 根骨頭</p><button class="btn" data-pull="1" ${SV.bones<PULL1?'disabled':''}>單抽　🦴${PULL1}</button><button class="btn" data-pull="10" ${SV.bones<PULL10?'disabled':''}>十連抽　🦴${PULL10}</button><button class="btn ghost" data-buybone="1" ${boneBuyN()>=BONE_DAY||SV.zeny<boneCost()?'disabled':''}>${boneBuyN()>=BONE_DAY?'今天換完了（明天再來）':`用 ${boneCost().toLocaleString()} 金幣換 1 根骨頭（今天還能換 ${BONE_DAY-boneBuyN()} 根）`}</button>
+      <p class="note">🦴 出戰 +1｜通關 +3｜首通 +10｜Base Lv +1｜轉職 +5</p></div>${mlimBox()}${awkBox()}
+      ${(()=>{const cm=collectionMods(),ks=Object.keys(cm.m);return `<div class="box"><strong>收藏加成（已經算進角色能力）</strong><p style="margin:4px 0 0;font-size:14px">${ks.length?modTxt(ks.map(k=>[k,cm.m[k]])):'還沒有，抽到造型就會開始累積。'}${cm.sets.length?`<br><span class="note">集滿全套：${cm.sets.map(b=>B[b][0]).join('、')}（每套傷害 +${Math.round(SET_BONUS*COL_K*100)/100}%）</span>`:''}</p></div>`})()}
       <h3>毛色收藏（${got}/${total}）　<span class="note">只能換自己品種的毛色，其他品種的毛色算收藏加成</span></h3>
       <div class="secs">${[['all','全部'],...(lastPull.skin.length?[['new','剛抽到']]:[]),...Object.keys(B).map(bk=>[bk,B[bk][0]])].map(([k,n])=>`<button class="btn sm ${skinSec===k?'':'ghost'}" data-ssec="${k}">${n}</button>`).join('')}</div>
-      ${skinSec==='new'?`<div class="skrow"><h4>剛抽到</h4><div class="skins">${[...new Set(lastPull.skin)].map(id=>SKINS.find(r=>r[0]===id)).map(r=>{const id=r[0],own=owns(id),on=curSkin()===id;return `<button class="sk2${on?' on':''}" data-skin="${id}"><canvas width="160" height="120" data-sk="${id}"></canvas><i style="background:${SRAR[r[3]].c}">${SRAR[r[3]].n}</i><small>${r[2]}${(SV.star||{})[id]?` ${'★'.repeat(SV.star[id])}`:''}</small><small class="note">${on?'<b>使用中</b>':'點一下換上'}</small></button>`}).join('')}</div></div>`:''}${Object.keys(B).sort((x,y)=>(y===SV.breed)-(x===SV.breed)).filter(bk=>skinSec==='all'||skinSec===bk).map(bk=>`<div class="skrow"><h4>${B[bk][0]}　<span class="note">${bk===SV.breed?'你的品種，點一下就換上':'其他品種：只算收藏加成，開這個品種的狗狗才能穿'}</span></h4><div class="skins">${SKINS.filter(r=>r[1]===bk).map(r=>{const id=r[0],own=owns(id),on=curSkin()===id;return `<button class="sk2${on?' on':''}${own?'':' no'}" data-skin="${id}" ${own?'':'disabled'}><canvas width="160" height="120" data-sk="${id}"></canvas><i style="background:${SRAR[r[3]].c}">${SRAR[r[3]].n}</i><small>${own?r[2]:'未取得'}${own&&(SV.star||{})[id]?` ${'★'.repeat(SV.star[id])}`:''}</small><small class="note">${SKM[id].bon?bonTxt(id):'基本款'}</small></button>`}).join('')}</div></div>`).join('')}`;
-    for(const pc of H.querySelectorAll('canvas[data-sk]')){portrait(pc,pc.dataset.sk,SV.job);if(!owns(pc.dataset.sk)){const c=pc.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(40,40,40,.85)';c.fillRect(0,0,pc.width,pc.height);c.globalCompositeOperation='source-over'}}
+      ${skinSec==='new'?`<div class="skrow"><h4>剛抽到</h4><div class="skins">${[...new Set(lastPull.skin)].map(id=>SKINS.find(r=>r[0]===id)).map(r=>{const id=r[0],own=owns(id),on=curSkin()===id;return `<button class="sk2${on?' on':''}" data-skin="${id}"><canvas width="160" height="120" data-sk="${id}"></canvas><i style="background:${SRAR[r[3]].c}">${SRAR[r[3]].n}</i><small>${r[2]}${(SV.star||{})[id]?` ${'★'.repeat(SV.star[id])}`:''}</small><small class="note">${on?'<b>使用中</b>':'點一下換上'}</small></button>`}).join('')}</div></div>`:''}${Object.keys(B).sort((x,y)=>(y===SV.breed)-(x===SV.breed)).filter(bk=>skinSec==='all'||skinSec===bk).map(bk=>`<div class="skrow"><h4>${B[bk][0]}　<span class="note">${bk===SV.breed?'你的品種，點一下就換上':'其他品種：只算收藏加成，開這個品種的狗狗才能穿'}</span></h4><div class="skins">${SKINS.filter(r=>r[1]===bk&&(!r[0].startsWith('mlim')||owns(r[0])||r[0]===mlimNow())).map(r=>{const id=r[0],own=owns(id),on=curSkin()===id;return `<button class="sk2${on?' on':''}${own?'':' no'}" data-skin="${id}" ${own?'':'disabled'}><canvas width="160" height="120" data-sk="${id}"></canvas><i style="background:${SRAR[r[3]].c}">${SRAR[r[3]].n}</i><small>${own?r[2]:'未取得'}${own&&(SV.star||{})[id]?` ${'★'.repeat(SV.star[id])}`:''}</small><small class="note">${SKM[id].bon?bonTxt(id):'基本款'}</small></button>`}).join('')}</div></div>`).join('')}`;
+    for(const pc of H.querySelectorAll('canvas[data-sk]')){portrait(pc,pc.dataset.sk,SV.job);if(!owns(pc.dataset.sk)&&!pc.dataset.pv){const c=pc.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='rgba(40,40,40,.85)';c.fillRect(0,0,pc.width,pc.height);c.globalCompositeOperation='source-over'}}
   }else if(tab==='cos'){
     const own=SV.cown||[],w=SV.wear||{},cs=cosSets();
     H.innerHTML=`<h3>時裝扭蛋　<span class="note">🦴 狗骨頭 ${SV.bones}　碎片 ${SV.pieces}/10</span></h3>
       <div class="box gacha"><p class="note">一共 <b>${COS.length}</b> 款時裝，分成頭飾、臉部、頸部、背部、特效五個部位，每個部位可以穿一件，打怪時也看得到。機率：SSR 3%、SR 17%、R 80%；十連抽保底一個 SR 以上；連續 60 抽沒中 SSR，第 60 抽必中（目前 ${SV.cpity||0} 抽）。跟造型一樣，<b>每收集一件就永久加一點能力，不用穿也有效</b>；重複的會升星（最多 ★3），集滿一整套五件再加傷害 +${CSET_BONUS}%。</p>
-      <p class="bonesnow">你現在有 <b>🦴 ${SV.bones}</b> 根骨頭</p><button class="btn" data-cpull="1" ${SV.bones<1?'disabled':''}>單抽　🦴1</button><button class="btn" data-cpull="10" ${SV.bones<10?'disabled':''}>十連抽　🦴10</button><button class="btn ghost" data-cwear="clear">全部脫掉</button>
+      <p class="bonesnow">你現在有 <b>🦴 ${SV.bones}</b> 根骨頭</p><button class="btn" data-cpull="1" ${SV.bones<PULL1?'disabled':''}>單抽　🦴${PULL1}</button><button class="btn" data-cpull="10" ${SV.bones<PULL10?'disabled':''}>十連抽　🦴${PULL10}</button><button class="btn ghost" data-cwear="clear">全部脫掉</button>
       </div>
       <div class="box"><strong>已收集 ${own.length}/${COS.length}　完成套裝 ${cs.length}/${CSETS.length}</strong><p class="note" style="margin:4px 0 0">${cs.length?'已集滿：'+cs.join('、'):'集滿同一套的五件（頭飾、臉部、頸部、背部、特效）就有套裝加成。'}</p></div>
       <div class="secs">${[['all','全部'],...(lastPull.cos.length?[['new','剛抽到']]:[]),...CSLOT,['own','只看已擁有']].map(([k,n])=>`<button class="btn sm ${cosSec===k?'':'ghost'}" data-csec="${k}">${n}</button>`).join('')}</div>
@@ -3236,13 +3238,45 @@ function renderHub0(){
   }else if(tab==='team'){H.innerHTML=teamHTML();setTimeout(paintFriends,0);
   }else if(tab==='shop'){
     const s=SV.stage,c1=Math.round(250*(1+s*1.8)),c2=Math.round(1800*(1+s*2.2));
-    H.innerHTML=`<h3>商店</h3><div class="slots"><div class="box"><strong>冒險寶箱</strong><p class="note">隨機一件「${MAT[s]}」等級的裝備，任何品質都可能。</p><button class="btn" data-buy="0" ${SV.zeny<c1?'disabled':''}>${c1} 金幣</button></div><div class="box"><strong>黃金寶箱</strong><p class="note">至少「稀有」品質，有機會開出史詩、傳說。</p><button class="btn" data-buy="1" ${SV.zeny<c2?'disabled':''}>${c2} 金幣</button></div></div><div id="shopRes"></div>${guildHTML()}${shopInfo(s)}`;
+    H.innerHTML=bshopHTML()+`<h3>商店</h3><div class="slots"><div class="box"><strong>冒險寶箱</strong><p class="note">隨機一件「${MAT[s]}」等級的裝備，任何品質都可能。</p><button class="btn" data-buy="0" ${SV.zeny<c1?'disabled':''}>${c1} 金幣</button></div><div class="box"><strong>黃金寶箱</strong><p class="note">至少「稀有」品質，有機會開出史詩、傳說。</p><button class="btn" data-buy="1" ${SV.zeny<c2?'disabled':''}>${c2} 金幣</button></div></div><div id="shopRes"></div>${guildHTML()}${shopInfo(s)}`;
   }
   paintItems($('hbody'));if(tab==='char')paintRoster();if($('eqDog'))portrait($('eqDog'),curSkin(),SV.job,0,false,SV.wear,true);portrait($('hubDog'),curSkin(),SV.job,0,false);auApply();
 }
 const bonTxt=id=>{const b=skinBonus(id);return b?modTxt([b]):''};
+
+/* ---------- 骨頭商店（每週輪換） ---------- */
+const BSHOP=[['ore','🪨 精煉礦石 ×5',10,5,()=>{m2().ore+=5}],['shard','🧩 卡片碎片 ×10',15,3,()=>{m2().shard+=10}],['asc','💎 升階石 ×1',25,3,()=>{m2().asc+=1}],['prot','📜 保護卷 ×1',15,5,()=>{m2().prot+=1}],['void','🔮 深淵結晶 ×1',60,1,()=>{m2().void+=1}]];
+function bshopData(){const k=weekKey();if(!SV.bshop||SV.bshop.k!==k)SV.bshop={k,b:{}};return SV.bshop}
+function bshopCards(){const k=weekKey();let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;const pool=CARDS.filter(r=>typeof r[4]!=='number'&&(STAGES.findIndex(st=>st.pool.includes(r[4]))<=(SV.stage||0))).map(r=>r[0]);const out=[];let x=h||1;while(out.length<3&&out.length<pool.length){x=(x*1103515245+12345)>>>0;const id=pool[x%pool.length];if(!out.includes(id))out.push(id)}return out}
+function bshopHTML(){const D=bshopData(),row=(id,n,c,lim)=>{const used=D.b[id]||0,left=lim-used;return `<div class="it" style="border-left-color:#e0a000"><div class="nm"><strong>${n}</strong><small>🦴 ${c}・本週剩 ${left}/${lim}</small></div><button class="btn sm" data-bshop="${id}" ${left<1||SV.bones<c?'disabled':''}>🦴 ${c}</button></div>`};
+  return `<h3>🦴 骨頭商店　<span class="note">每週一換新・你有 🦴 ${SV.bones}</span></h3><div class="items">${BSHOP.map(r=>row(r[0],r[1],r[2],r[3])).join('')}${bshopCards().map(cid=>row('card:'+cid,`🃏 ${CM[cid].n}（${SLOTN[CM[cid].slot]}・${modTxt(CM[cid].mods)}）`,40,1)).join('')}</div>`}
+function bshopBuy(id){const D=bshopData();let c,lim,f;if(id.startsWith('card:')){const cid=id.slice(5);if(!bshopCards().includes(cid))return;c=40;lim=1;f=()=>{SV.cards[cid]=(SV.cards[cid]||0)+1;SV.cardSeen=SV.cardSeen||{};SV.cardSeen[cid]=1}}else{const r=BSHOP.find(x=>x[0]===id);if(!r)return;c=r[2];lim=r[3];f=r[4]}
+  if((D.b[id]||0)>=lim||SV.bones<c)return;SV.bones-=c;D.b[id]=(D.b[id]||0)+1;f();sfx('drop');save();renderHub()}
+/* ---------- 造型覺醒（★3 之後，只有外觀） ---------- */
+const AWK_COST=[40,80,150],AWK_MAX=3;
+const awkLv=id=>((SV.awk||{})[id]||0);
+function awkBox(){const id=curSkin(),sk=SKM[id];if(!sk)return '';const st=(SV.star||{})[id]||0,lv=awkLv(id);
+  return `<div class="box"><strong>✨ 造型覺醒：${sk.n}　${lv?'覺醒 Lv '+lv:''}</strong><p class="note" style="margin:4px 0">★3 後可覺醒（最多 Lv ${AWK_MAX}）｜只有外觀：身上出現光點、走路留下腳印，等級越高越明顯｜不加能力</p>${lv>=AWK_MAX?'<small class="note">已經覺醒到最高</small>':st<3&&sk.rar>0?`<small class="note">需要 ★3（目前 ★${st}）</small>`:`<button class="btn sm" data-awk="${id}" ${SV.bones<AWK_COST[lv]?'disabled':''}>覺醒 Lv ${lv+1}　🦴 ${AWK_COST[lv]}</button>`}</div>`}
+function awkDo(id){const lv=awkLv(id),sk=SKM[id];if(!sk||lv>=AWK_MAX)return;if(sk.rar>0&&((SV.star||{})[id]||0)<3)return;if(SV.bones<AWK_COST[lv])return;SV.bones-=AWK_COST[lv];SV.awk=SV.awk||{};SV.awk[id]=lv+1;sfx('lvl');save();renderHub()}
+function awkDraw(c,x,y,id,t,mv){const lv=awkLv(id);if(!lv)return;const sk=SKM[id],col=sk.f2||'#fff',col2=sk.f||'#ffd35a';c.save();c.globalCompositeOperation='lighter';
+  const n=3+lv*3;for(let i=0;i<n;i++){const q=t*(1.2+i%3*.3)+i*TAU/n,R=20+6*Math.sin(t*2+i),yy=y-10+Math.sin(q)*R*.45-((t*.8+i/n)%1)*14*lv/3;c.globalAlpha=.55+.15*lv;circ(c,x+Math.cos(q)*R,yy,1.4+lv*.5,i%2?col:col2)}
+  if(lv>=2){c.globalAlpha=.12*lv;circ(c,x,y-4,26+lv*3,col2)}c.restore()}
+function awkTrail(p,id,dt){const lv=awkLv(id);if(!lv||!p.mv)return;p.awT=(p.awT||0)-dt;if(p.awT>0)return;p.awT=.22-lv*.03;const sk=SKM[id];if(G&&G.FX&&G.FX.length<220)fx({k:'pt',x:p.x+R(-6,6),y:p.y+20,vx:0,vy:-8,s:2+lv*.6,c:lv>=3?sk.f:sk.f2,life:.6+lv*.15,max:.6+lv*.15})}
+/* ---------- 每月限定池 ---------- */
+const MLIM=[['frost','#cfe8ff','#ffffff','冰晶'],['sakura','#ffc8d8','#fff0f4','櫻雪'],['aurora','#8affd2','#c8a8ff','極光'],['candy','#ffd0f0','#b8f0ff','糖霜'],['star','#2a3a6a','#ffe27a','夜空'],['fiesta','#ffb347','#ff5ab0','祭典'],
+ ['gold','#ffe08a','#fff6d0','烈陽'],['aurora','#5ad8ff','#ff8ad8','霓虹'],['frost','#b8c8d8','#e8f4ff','月光'],['star','#4a2a6a','#ffcf4a','星雲'],['candy','#ff9a5a','#ffe0b0','南瓜'],['frost','#d8f0ff','#ff6a6a','聖誕']];
+const MLIM_BREEDS=Object.keys(B);
+for(let m=0;m<12;m++){const L=MLIM[m],bk=MLIM_BREEDS[(m*7)%MLIM_BREEDS.length];const r=['mlim'+m,bk,L[3]+B[bk][0],3,L[1],L[2],'chest',L[0],1];SKINS.push(r);SKM[r[0]]={id:r[0],b:r[1],n:r[2],rar:3,f:r[4],f2:r[5],pat:r[6],fx:r[7],lim:true,bon:['atk',5]}}
+const mlimNow=()=>'mlim'+twLocal().getMonth();
+function lpull(n){if(SV.bones<pullCost(n))return;const lid=mlimNow(),k=bpKey();if(!SV.lpm||SV.lpm.k!==k)SV.lpm={k,p:0};let got=0;const extra=[];
+  for(let i=0;i<n;i++){SV.lpm.p++;if(!owns(lid)&&(Math.random()<.02||SV.lpm.p>=80)){SV.owned.push(lid);SV.lpm.p=0;got=1;break}}
+  if(got){SV.bones-=pullCost(n);save();renderHub();lastPull.skin=[lid];openPull('skin',1,`<div class="pr r3"><canvas width="160" height="120" data-pr="${lid}"></canvas><i style="background:${SRAR[3].c}">${SRAR[3].n}</i><small>${SKM[lid].n}</small><em>本月限定！</em><small class="note">${bonTxt(lid)}</small></div>`);return}
+  pull(n)}
+function mlimBox(){const lid=mlimNow(),sk=SKM[lid],own=owns(lid),k=bpKey(),pp=SV.lpm&&SV.lpm.k===k?SV.lpm.p:0;
+  return `<div class="box gacha" style="border-color:#e0a000"><strong>🌙 本月限定：${sk.n}</strong>${own?' <b style="color:#2f7a3e">已取得</b>':''}<p class="note" style="margin:4px 0">只在這個月抽得到｜每抽 2%（${pp}/80 保底）｜沒中時 = 一般毛色抽｜月底換下一款</p><canvas width="160" height="120" data-sk="${lid}" data-pv="1" style="display:block;margin:0 auto"></canvas>${own?'':`<button class="btn" data-lpull="1" ${SV.bones<PULL1?'disabled':''}>限定單抽　🦴${PULL1}</button><button class="btn" data-lpull="10" ${SV.bones<PULL10?'disabled':''}>限定十連　🦴${PULL10}</button>`}</div>`}
+const PULL1=5,PULL10=45,pullCost=n=>n>=10?PULL10:PULL1*n;
 function pull(n){
-  if(SV.bones<n)return;SV.bones-=n;const res=[];const pool=r=>SKINS.filter(x=>x[3]===r&&!x[8]);
+  if(SV.bones<pullCost(n))return;SV.bones-=pullCost(n);const res=[];const pool=r=>SKINS.filter(x=>x[3]===r&&!x[8]);
   for(let i=0;i<n;i++){SV.pity++;let r;const x=Math.random();if(SV.pity>=60)r=3;else r=x<.03?3:x<.2?2:1;
     if(n===10&&i===n-1&&r<2&&!res.some(o=>SKM[o.id].rar>=2))r=2;if(r===3)SV.pity=0;
     const ps0=pool(r),mine=ps0.filter(q=>q[1]===SV.breed),ps=mine.length&&Math.random()<.5?mine:ps0,id=ps[Math.floor(Math.random()*ps.length)][0];let dup=false;
@@ -3254,7 +3288,7 @@ function pull(n){
   for(const pc of $('pullB').querySelectorAll('canvas[data-pr]'))portrait(pc,pc.dataset.pr,SV.job);
 }
 function cosPull(n){
-  if(SV.bones<n)return;SV.bones-=n;SV.cown=SV.cown||[];SV.cstar=SV.cstar||{};const res=[];
+  if(SV.bones<pullCost(n))return;SV.bones-=pullCost(n);SV.cown=SV.cown||[];SV.cstar=SV.cstar||{};const res=[];
   for(let i=0;i<n;i++){SV.cpity=(SV.cpity||0)+1;let r;const x=Math.random();if(SV.cpity>=60)r=3;else r=x<.03?3:x<.2?2:1;
     if(n===10&&i===n-1&&r<2&&!res.some(o=>CSM[o.id].rar>=2))r=2;if(r===3)SV.cpity=0;
     const ps=COS.filter(o=>o.rar===r&&!o.lim),id=ps[Math.floor(Math.random()*ps.length)].id;let dup=false,star=0;
@@ -3287,7 +3321,7 @@ function hubClick(e){
   if(d.insx){insFor=null;renderHub();return}
   if(d.unc!==undefined){const it=[...SV.inv,...Object.values(SV.eq)].find(x=>x&&x.id===insFor);const i=+d.unc;if(it&&it.cards[i]&&SV.zeny>=UNCARD){SV.zeny-=UNCARD;const c=it.cards.splice(i,1)[0];SV.cards[c]=(SV.cards[c]||0)+1;sfx('drop')}save();renderHub();return}
   if(d.ins2){const it=[...SV.inv,...Object.values(SV.eq)].find(x=>x&&x.id===insFor);const c=d.ins2;if(it&&SV.cards[c]>0&&CM[c].slot===it.slot&&it.cards.length<it.slots){it.cards.push(c);SV.cards[c]--;if(!SV.cards[c])delete SV.cards[c];sfx('job')}insFor=null;save();renderHub();return}
-  if(d.pull){pull(+d.pull);return}
+  if(d.pull){pull(+d.pull);return}if(d.lpull){lpull(+d.lpull);return}if(d.bshop){bshopBuy(d.bshop);return}if(d.awk){awkDo(d.awk);return}
   if(d.cpull){cosPull(+d.cpull);return}
   if(d.fbuy){const o=FM[d.fbuy];if(o&&canPay(o.z,o.m)){pay(o.z,o.m);const h=homeData();h.inv[o.id]=(h.inv[o.id]||0)+1;sfx('coin');save();renderHub()}return}
   if(d.hup){const h=homeData(),nx=HOUSE_LV[h.lv+1];if(!nx)return;const m=Object.fromEntries(Object.entries(nx.cost).filter(([k])=>k!=='z'));if(canPay(nx.cost.z,m)){pay(nx.cost.z,m);h.lv++;sfx('job');save();renderHub()}return}
@@ -3695,7 +3729,7 @@ function animFx(c,p,an){const u=an.t/an.d,a=an.a,ca=Math.cos(a),sa=Math.sin(a),f
   }
   c.restore()}
 function drawPlayer(){const p=G.p,an=p.anim,fsave=p.face;if(an&&!p.dead){const B=animBody(an);if(Math.abs(Math.cos(an.a))>.25)p.face=Math.cos(an.a)<0?-1:1;ctx.save();ctx.translate(p.x+B[0],p.y+B[1]+20);ctx.rotate(B[2]);ctx.scale(B[3],B[4]);ctx.translate(-p.x,-p.y-20)}
-  ctx.globalAlpha=p.inv>0&&Math.floor(G.t*24)%2?.45:1;if(ART()&&QL.lvl<3){try{drawPlayerHD(p)}catch(e){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}}else{ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}ctx.globalAlpha=1;if(an&&!p.dead){ctx.restore();p.face=fsave;try{animFx(ctx,p,an)}catch(e){}}
+  ctx.globalAlpha=p.inv>0&&Math.floor(G.t*24)%2?.45:1;if(ART()&&QL.lvl<3){try{drawPlayerHD(p)}catch(e){ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}}else{ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.3,1.3);drawDog(ctx,G.skin,G.job,0,0,G.t,p.face,p.mv,SV.wear);ctx.restore()}ctx.globalAlpha=1;if(an&&!p.dead){ctx.restore();p.face=fsave;try{animFx(ctx,p,an)}catch(e){}}try{if(!G.coop||true)awkDraw(ctx,p.x,p.y,G.skin||curSkin(),G.t,p.mv)}catch(e){}
   rr(ctx,p.x-18,p.y+26,36,5,2,'rgba(0,0,0,.45)');rr(ctx,p.x-18,p.y+26,36*Math.max(0,p.hp/p.max),5,2,'#ff5a5a')}
 function drawGroundZ(z,t){const c=ctx,k=1-z.life/z.max;
   if(z.k==='pud'){const a=Math.min(1,z.life*2);c.globalAlpha=.32*a;if(z.paint){['#ff9ec4','#8ec5ff','#fff27a','#9be36b'].forEach((col,i)=>ell(c,z.x+Math.cos(i*1.6)*z.R*.35,z.y+Math.sin(i*1.6)*z.R*.2,z.R*.6,z.R*.38,0,col))}else ell(c,z.x,z.y,z.R,z.R*.62,0,z.c);c.globalAlpha=.7*a;for(let i=0;i<4;i++){const bt=(t*1.5+i*.25)%1;circ(c,z.x+Math.cos(i*2.1)*z.R*.5,z.y+Math.sin(i*2.1)*z.R*.3-bt*8,2.5*(1-bt),z.paint?'#fff':z.c)}c.globalAlpha=1}
@@ -4646,7 +4680,7 @@ function renderTown(){const c=ctx,t=townT;c.setTransform(DPR,0,0,DPR,0,0);const 
  if(TP.near&&!TP.near.exit){const a=TP.near;c.globalAlpha=.5+.3*Math.sin(t*6);c.strokeStyle='#fff6b0';c.lineWidth=3;c.beginPath();c.ellipse(a.x,a.y+(a.n?(a.r||0):0)+4,26,9,0,0,TAU);c.stroke();c.globalAlpha=1}
  if(TP.tgt){c.globalAlpha=.6;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.ellipse(TP.tgt[0],TP.tgt[1],10,4,0,0,TAU);c.stroke();c.globalAlpha=1}
  c.restore();if(state==='town'&&!inHouse&&SV.breed)drawTownMap(c)}
-function drawTownPlayer(c,t){if(NET.duo){const dp=duoPose(NET.duo,NET.duo.a===myId()?'a':'b');drawEmoteDog(c,curSkin(),SV.job,dp.x,dp.y,t,dp.face,dp.mv,SV.wear,null,1.2,{pose:dp.P})}else drawEmoteDog(c,curSkin(),SV.job,TP.x,TP.y,t,TP.face,TP.mv,SV.wear,NET.me.em,1.2,{nap:(NET.me.nap&&!inHouse)||(inHouse&&TP.idle>4),sit:NET.me.sit});if(NET.me.say)drawBubble(c,TP.x,TP.y-40,PHRASES[NET.me.say.k],Math.min(1,(4-NET.me.say.t)*2));
+function drawTownPlayer(c,t){if(NET.duo){const dp=duoPose(NET.duo,NET.duo.a===myId()?'a':'b');drawEmoteDog(c,curSkin(),SV.job,dp.x,dp.y,t,dp.face,dp.mv,SV.wear,null,1.2,{pose:dp.P})}else drawEmoteDog(c,curSkin(),SV.job,TP.x,TP.y,t,TP.face,TP.mv,SV.wear,NET.me.em,1.2,{nap:(NET.me.nap&&!inHouse)||(inHouse&&TP.idle>4),sit:NET.me.sit});try{awkDraw(c,TP.x,TP.y,curSkin(),t,TP.mv)}catch(e){}if(NET.me.say)drawBubble(c,TP.x,TP.y-40,PHRASES[NET.me.say.k],Math.min(1,(4-NET.me.say.t)*2));
  if(SV.pet&&PM[SV.pet]){TP.px=(TP.px===undefined?TP.x:TP.px)+((TP.x-TP.face*26)-(TP.px===undefined?TP.x:TP.px))*.08;TP.py=(TP.py===undefined?TP.y:TP.py)+((TP.y+8)-(TP.py===undefined?TP.y:TP.py))*.08;drawPet(c,SV.pet,TP.px,TP.py,t)}
  if(!VISIT||true){c.textAlign='center';c.font='900 12px "Noto Sans TC",sans-serif';const lb=dogName();c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(lb,TP.x,TP.y-30);c.fillStyle='#fff3a0';c.fillText(lb,TP.x,TP.y-30);drawHalo(c,TP.x,TP.y-46,t,SV.reb||0)}
  if(TP.heart>0){c.globalAlpha=Math.min(1,TP.heart);heart(c,TP.x,TP.y-34-(1.2-TP.heart)*10,4,'#ff5a7a');c.globalAlpha=1}
