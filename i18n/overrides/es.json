@@ -1118,5 +1118,10 @@
  "<div class=\"rrres\"><div><small>原本</small><b>{0}</b>{1}</div><b>→</b><div><small>洗出</small><b>{2}</b>{3}</div></div><div class=\"enbt\"><button class=\"btn\" data-rrk=\"new\">✅ 留新的</button><button class=\"btn ghost\" data-rrk=\"old\">↩️ 留原本</button></div><div class=\"enbt\"><button class=\"btn sm\" data-rrk=\"newA\" {4}>🔁 留新的＋再洗</button><button class=\"btn sm ghost\" data-rrk=\"oldA\" {5}>🔁 留原本＋再洗</button></div><p class=\"note\" style=\"text-align:center\">🔁 再洗一次 = 💰 {6}（有 {7}）</p>": "<div class=\"rrres\"><div><small>Antes</small><b>{0}</b>{1}</div><b>→</b><div><small>Nuevo</small><b>{2}</b>{3}</div></div><div class=\"enbt\"><button class=\"btn\" data-rrk=\"new\">✅ Quedar nuevo</button><button class=\"btn ghost\" data-rrk=\"old\">↩️ Quedar anterior</button></div><div class=\"enbt\"><button class=\"btn sm\" data-rrk=\"newA\" {4}>🔁 Nuevo + otra vez</button><button class=\"btn sm ghost\" data-rrk=\"oldA\" {5}>🔁 Anterior + otra vez</button></div><p class=\"note\" style=\"text-align:center\">🔁 Otra vez = 💰 {6} (tienes {7})</p>",
  "賣出 {0} 件，+{1} 金幣{2}": "Vendiste {0} objetos, +{1} oro{2}",
  "💎 升階成功！{0} 變成{1}（用掉了 {2}）{3}": "💎 ¡Ascendido! {0} ahora es {1} (gastado {2}){3}",
- "{0}<br>用掉了 {1}{2}": "{0}<br>Gastado {1}{2}"
+ "{0}<br>用掉了 {1}{2}": "{0}<br>Gastado {1}{2}",
+ "🔮 詛咒祭壇！碰它換 🎁遺物": "🔮 ¡Altar maldito! Tócalo por una 🎁 reliquia",
+ "🔮 碰祭壇：怪×1.5 撐35秒→🎁遺物": "🔮 Toca el altar: enemigos ×1,5, aguanta 35 s → 🎁",
+ "🔈 點一下畫面恢復聲音": "🔈 Toca la pantalla para recuperar el sonido",
+ "碰 → 怪×1.5・撐35秒 → 🎁": "Toca → ×1,5・35 s → 🎁",
+ "　撐住！→🎁": "　¡Aguanta! → 🎁"
 }

@@ -861,3 +861,7 @@
 ## V0.89.3
 - 洗鍊：留新的／留原本＋再洗（data-rrk newA/oldA），保留捲動位置。
 - cardBack()：升階／升星材料、單件賣、批次賣、賣掉低階 → 插的卡退回 SV.cards 並提示。精煉 +7 碎掉維持原設計（會提示卡片一起消失）。
+
+## V0.89.4
+- 詛咒祭壇：HUD 條、祭壇下方、出現時 banner 寫出「碰→怪×1.5 撐35秒→🎁遺物」；HUD 字太長自動縮。
+- 聲音：iOS 回前景後在 pointerdown 重建 AudioContext 會靜音 → 只在 touchend/click 重建；加 auProbe 檢查 currentTime 有沒有在走，沒走就下次點擊再重建。

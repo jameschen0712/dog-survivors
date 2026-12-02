@@ -2039,7 +2039,7 @@ function evStart(){G.evCount=(G.evCount||0)+1;const kinds=['rush','mimic','squad
   if(k==='rush'){const h=(G.kHist||[]).filter(t=>t>G.t-20).length/20;const need=Math.max(30,Math.round(h*20*1.3/5)*5);G.ev={k,t:20,max:20,have:0,need};banner(`⚔️ 撃破チャレンジ：20 秒以内に ${need} 体倒せ！`)}
   else if(k==='mimic'){const a=R(0,TAU),e=spawnEnemy(sg.pool[0],false,p.x+Math.cos(a)*320,p.y+Math.sin(a)*320);e.type='mimic';e.mimic=1;e.flee=1;e.spd=128;e.r=16;e.dmg=0;e.hp=e.max=e.hp*30;G.ev={k,t:18,max:18,e};banner("🎁 ミミックが出現！捕まえろ！")}
   else if(k==='squad'){const es=[];for(let i=0;i<3;i++){const a=R(0,TAU);const e=spawnEnemy(sg.pool[Math.floor(Math.random()*sg.pool.length)],true,p.x+Math.cos(a)*300,p.y+Math.sin(a)*300);e.hp=e.max=e.max*.5;es.push(e)}G.ev={k,t:45,max:45,es};banner("💀 エリート小隊が襲来！45 秒以内に全滅で報酬")}
-  else if(k==='curse'){const a=R(0,TAU);G.Z.push({k:'calt',x:p.x+Math.cos(a)*220,y:p.y+Math.sin(a)*220,life:25,max:25});G.ev={k,t:25,max:25,stage:0};banner("🔮 近くに呪いの祭壇が現れた…")}
+  else if(k==='curse'){const a=R(0,TAU);G.Z.push({k:'calt',x:p.x+Math.cos(a)*220,y:p.y+Math.sin(a)*220,life:25,max:25});G.ev={k,t:25,max:25,stage:0};banner("🔮 呪いの祭壇！触れて 🎁遺物");G.banner.life=Math.max(G.banner.life||0,3.5)}
   else if(k==='meteor'){G.ev={k,t:20,max:20,mt:0};banner("☄️ 流星雨！赤い円を避けて 20 秒耐えろ！")}
   sfx('bossin')}
 function evDone(ok,msg){const ev=G.ev;G.ev=null;G.evT=R(40,55);if(ev&&ev.k==='curse'&&ev.stage===1){G.cur.hp/=1.5;G.mul.dmg/=1.5}
@@ -2068,8 +2068,8 @@ function touchCurse(z){if(!G.ev||G.ev.k!=='curse'||G.ev.stage!==0)return;z.life=
   openPick("呪いの祭壇","呪いを受けますか？",[{n:"呪いを受ける",g:'🔮',bg:'#c9a0ff',bad:1,tag:"リスクあり",d:"これから 35 秒間、モンスターの HP と攻撃 ×1.5；耐え抜くと遺物を 1 つ選べる"},{n:"やめておく",g:'🚶',d:"何も起きない"}],o=>{if(o.n==="やめておく"){G.ev=null;G.evT=R(40,55);return}G.ev.stage=1;G.ev.t=35;G.ev.max=35;G.cur.hp*=1.5;G.mul.dmg*=1.5;banner("🔮 呪い開始！35 秒耐えろ！");G.shake=.3})}
 function drawRunHUD(c){if(!G)return;if(G.coop)return drawTeamEv(c);const ev=G.ev;
   if(ev&&!(ev.k==='curse'&&ev.stage===0&&false)){const E=EVENTS[ev.k],x=8,w=Math.min(320,W-x-118),y=(G.hudB||84)+2;let lab=`${E.g} ${E.n}`,fr=Math.max(0,ev.t/ev.max);
-    if(ev.k==='rush'){lab+=`　${ev.have}/${ev.need}`;fr=Math.min(1,ev.have/ev.need)}else if(ev.k==='squad')lab+=`　${ev.es.filter(e=>e.dead).length}/3`;else if(ev.k==='curse')lab+=ev.stage?"　耐えろ！":"　祭壇に触れよう";lab+=`　⏱${Math.ceil(ev.t)}`;
-    rr(c,x,y,w,30,15,'rgba(20,14,8,.72)');rr(c,x+4,y+22,(w-8)*fr,4,2,ev.k==='rush'?'#ffd35a':'#ff8a5a');c.font='800 14px "Noto Sans JP",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(lab,x+w/2,y+12);
+    if(ev.k==='rush'){lab+=`　${ev.have}/${ev.need}`;fr=Math.min(1,ev.have/ev.need)}else if(ev.k==='squad')lab+=`　${ev.es.filter(e=>e.dead).length}/3`;else if(ev.k==='curse')lab=ev.stage?lab+"　耐えて！→🎁":"🔮 祭壇に触る：敵×1.5 35秒耐える→🎁遺物";lab+=`　⏱${Math.ceil(ev.t)}`;
+    rr(c,x,y,w,30,15,'rgba(20,14,8,.72)');rr(c,x+4,y+22,(w-8)*fr,4,2,ev.k==='rush'?'#ffd35a':'#ff8a5a');let fs=14;c.font=`800 ${fs}px "Noto Sans JP",sans-serif`;while(fs>10&&c.measureText(lab).width>w-14){fs--;c.font=`800 ${fs}px "Noto Sans JP",sans-serif`}c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(lab,x+w/2,y+12);
     const tg=ev.k==='mimic'?ev.e:ev.k==='curse'&&!ev.stage?G.Z.find(z=>z.k==='calt'):null;if(tg&&!tg.dead){const sx=W/2+(tg.x-G.p.x)*S,sy=H/2+(tg.y-G.p.y)*S;if(sx<20||sx>W-20||sy<110||sy>H-20){const a=Math.atan2(sy-H/2,sx-W/2),ax=W/2+Math.cos(a)*(Math.min(W,H)/2-36),ay=H/2+Math.sin(a)*(Math.min(W,H)/2-36);c.save();c.translate(ax,ay);c.rotate(a);c.fillStyle=ev.k==='mimic'?'#ffd35a':'#c9a0ff';c.beginPath();c.moveTo(16,0);c.lineTo(-8,-11);c.lineTo(-3,0);c.lineTo(-8,11);c.closePath();c.fill();c.restore()}}}
   const rs=Object.keys(G.rel||{});if(rs.length){c.font='17px sans-serif';c.textAlign='left';c.textBaseline='top';rs.forEach((k,i)=>c.fillText(RELICS[k].g,10+i*22,(G.hudB||84)+(ev?38:4)))}
   if((G.combo||0)>=10){const sc=1+(G.comboP>0?G.comboP*1.2:0),hot=G.combo>=100;c.save();c.translate(W-14,SV.minimap!==false?(G.hudB||84)+Math.round(Math.min(104,W*.24))+20:(G.hudB||84)+14);c.scale(sc,sc);c.textAlign='right';c.textBaseline='middle';c.font=`900 ${hot?22:18}px Fredoka,"Noto Sans JP",sans-serif`;c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.55)';const t2=`${G.combo} ノーダメ連続撃破`;c.strokeText(t2,0,0);c.fillStyle=hot?'#ff8a3a':'#ffd35a';c.fillText(t2,0,0);c.globalAlpha=Math.max(0,G.comboT/2.5);rr(c,-70,13,70*Math.max(0,G.comboT/2.5),3,1.5,'#fff');c.restore()}}
@@ -3317,7 +3317,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"受け取れる実績がある","<b>「実績」</b>タブで犬の骨を受け取ろう。骨はコスチューム・毛色ガチャやペットの卵に使える。")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.89.3';
+const VERSION='0.89.4';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3331,6 +3331,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.89.4',d:'12/02',t:'修正',items:[['調整','詛咒祭壇加上說明：上方提示條、祭壇下方都寫「碰 → 怪×1.5・撐 35 秒 → 🎁遺物」'],['修正','手機切出去再回來，只有音樂沒有音效：回來後點一下畫面，音效也會恢復']]},
  {v:'0.89.3',d:'12/02',t:'洗鍊連洗・卡片退回',items:[['新增','洗鍊可以連續洗：🔁 留新的＋再洗／🔁 留原本＋再洗，不用每次重新選'],['修正','升階、升星用掉的材料裝備，或賣掉的裝備，上面插的卡片會自動退回卡片收藏，並跳提示告訴你']]},
  {v:'0.89.2',d:'12/02',t:'卡片調整',items:[['調整','👑 魔王卡不能再用 🧩 碎片兌換，只能打王掉落（一般怪的卡照常可以換）']]},
  {v:'0.89.1',d:'12/02',t:'修正',items:[['修正','手機切出去再回來（接續上一局）之後，升級時跳出「畫面出了點問題」']]},
@@ -4484,7 +4485,7 @@ function drawGroundZ(z,t){const c=ctx,k=1-z.life/z.max;
   else if(z.k==='met'){c.globalAlpha=.55;c.beginPath();c.arc(z.x,z.y,z.R,0,TAU);c.strokeStyle=z.c;c.lineWidth=2;c.stroke();c.globalAlpha=.12+.18*k;circ(c,z.x,z.y,z.R*k,z.c);c.globalAlpha=1}
   else if(z.k==='shower'){c.globalAlpha=.25;ell(c,z.x,z.y,z.R,z.R*.6,0,z.c);c.globalAlpha=1}
   else if(z.k==='coin'){c.globalAlpha=dzOn()?.14:.3;ell(c,z.x,z.y,z.R*k,z.R*.6*k,0,'#f5c542');c.globalAlpha=1}
-  else if(z.k==='calt'){const g=.5+.5*Math.sin(t*4);shadow(c,z.x,z.y+14,18,5);rr(c,z.x-12,z.y-4,24,18,3,'#4a2a5a');rr(c,z.x-14,z.y+10,28,5,2,'#3a1e48');c.globalAlpha=.35+.35*g;circ(c,z.x,z.y-18,18,'#b26aff');c.globalAlpha=1;circ(c,z.x,z.y-18,8,'#e8c8ff');c.font='700 12px "Noto Sans JP",sans-serif';c.textAlign='center';c.fillStyle='#e8c8ff';c.fillText("呪いの祭壇",z.x,z.y+28)}
+  else if(z.k==='calt'){const g=.5+.5*Math.sin(t*4);shadow(c,z.x,z.y+14,18,5);rr(c,z.x-12,z.y-4,24,18,3,'#4a2a5a');rr(c,z.x-14,z.y+10,28,5,2,'#3a1e48');c.globalAlpha=.35+.35*g;circ(c,z.x,z.y-18,18,'#b26aff');c.globalAlpha=1;circ(c,z.x,z.y-18,8,'#e8c8ff');c.font='700 12px "Noto Sans JP",sans-serif';c.textAlign='center';c.fillStyle='#e8c8ff';c.fillText("呪いの祭壇",z.x,z.y+28);c.font='800 11px "Noto Sans JP",sans-serif';c.fillStyle='#ffe27a';c.fillText("触る → 敵×1.5・35秒 → 🎁",z.x,z.y+43)}
   else if(z.k==='shrine'){const g=.5+.5*Math.sin(t*3);shadow(c,z.x,z.y+14,16,5);rr(c,z.x-11,z.y-6,22,20,3,'#8a8e96');rr(c,z.x-13,z.y+10,26,5,2,'#6a6e76');rr(c,z.x-8,z.y-22,16,18,3,'#a8acb4');c.globalAlpha=.4+.4*g;circ(c,z.x,z.y-30,14,'#fff6b0');c.globalAlpha=1;circ(c,z.x,z.y-30,7,'#ffe27a');c.globalAlpha=Math.min(1,z.life/5);c.font='700 12px "Noto Sans JP", sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText("祭壇",z.x,z.y-48);c.fillStyle='#fff6b0';c.fillText("祭壇",z.x,z.y-48);c.globalAlpha=1}
   else if(z.k==='bk')bkDraw(z,t);
   else if(z.k==='bz'&&dzOn()){bzDoodle(z,t)}
@@ -5042,20 +5043,24 @@ function sched(){if(!AU.ctx||!AU.T||AU.ctx.state!=='running')return;if(AU.T.orch
     if(T.drums){if(i===0||i===4||(T.drums>1&&i===6))drum('k',t,T.drums>1?.35:.28);if(i===2||i===6)drum('s',t,T.drums>1?.09:.06);drum('h',t,i%2?.02:.035)}
     AU.step++;AU.seqT+=e8}}
 /* 音檔改成用到才下載（見 musLoad） */
-addEventListener('pointerdown',auGesture,true);addEventListener('keydown',auGesture,true);addEventListener('touchend',auGesture,true);
+addEventListener('pointerdown',auGesture,true);addEventListener('keydown',auGesture,true);addEventListener('touchend',auGesture,true);addEventListener('click',auGesture,true);
 /* tab switching: silence while hidden, and make sure sound comes back afterwards (iOS can leave the context 'interrupted') */
 function auKick(){const c=AU.ctx;if(!c||c.state!=='running')return;const n=AU.want||AU.cur;if(n&&!AU.src&&!AU.T&&!AU.el)playMusic(n,true)}
-function auWake(){const c=AU.ctx;if(!c||document.hidden)return;if(AU.hidAt&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){AU.hidAt=0;AU.stale=true;auTip(true)}if(c.state!=='running')c.resume().then(auKick,()=>{});else auKick()}
+function auWake(){const c=AU.ctx;if(!c||document.hidden)return;AU.probeN=4;if(AU.hidAt&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){AU.hidAt=0;AU.stale=true;auTip(true)}if(c.state!=='running')c.resume().then(auKick,()=>{});else auKick()}
 /* 使用者點畫面：在「手勢」裡恢復聲音（iOS 只允許在手勢裡 resume／建立新的 AudioContext） */
-function auGesture(){if(document.hidden)return;if(!AU.ctx){auInit();return}if(AU.stale){AU.stale=false;auTip(false);auRebuild();return}const c=AU.ctx;
+const AU_IOS=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;
+/* iOS 只有 touchend／click 算「解鎖聲音」的手勢；pointerdown 裡重建的 AudioContext 會是靜音的 */
+function auGesture(e){if(document.hidden)return;const soft=AU_IOS&&e&&(e.type==='pointerdown'||e.type==='keydown');if(!AU.ctx){if(!soft)auInit();return}if(AU.stale){if(soft)return;AU.stale=false;auTip(false);auRebuild();auProbe();return}const c=AU.ctx;
   if(c.state==='closed'){auRebuild();return}
   if(c.state!=='running'){try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
     c.resume().then(()=>{AU.gFail=0;auKick()},()=>{});if((AU.gFail=(AU.gFail||0)+1)>=2){AU.gFail=0;auRebuild()}}
   else{AU.gFail=0;auKick()}
-  if(AU.el&&AU.el.paused&&AU.vol&&AU.vol.on)AU.el.play().catch(()=>{})}
+  if(AU.el&&AU.el.paused&&AU.vol&&AU.vol.on)AU.el.play().catch(()=>{});if(!soft&&AU.probeN>0)auProbe()}
+/* 回到前景後的前幾次點擊：檢查音效時鐘有沒有在走；顯示 running 卻沒在走 = 假的，下次點擊重建 */
+function auProbe(){const c=AU.ctx;if(!c)return;AU.probeN=Math.max(0,(AU.probeN||0)-1);const t0=c.currentTime;setTimeout(()=>{if(c===AU.ctx&&!document.hidden&&(c.state!=='running'||c.currentTime===t0)){AU.stale=true;AU.probeN=3}},500)}
 function auRebuild(){const old=AU.ctx,want=AU.want||AU.cur,os=AU.src;AU.src=null;try{os&&os.s.stop()}catch(e){}try{if(old&&old.state!=='closed')old.close().catch(()=>{})}catch(e){}AU.ctx=null;AU.bus=null;AU.cur=null;AU.ld={};AU.want=want;auInit()}
 /* iOS：切到背景再回來，AudioContext 常常顯示 running 但其實沒聲音 → 回來後第一次點畫面一律重建 */
-function auTip(on){let t=$('auTip');if(!on){if(t)t.remove();return}if(t||!AU.vol||!AU.vol.on||!(AU.want||AU.cur))return;t=document.createElement('div');t.id='auTip';t.textContent="🔈 画面をタップして音楽を再開";t.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);z-index:9999;background:rgba(20,16,12,.82);color:#fff;font:700 13px "Noto Sans JP",sans-serif;padding:6px 14px;border-radius:999px;pointer-events:none';document.body.appendChild(t)}
+function auTip(on){let t=$('auTip');if(!on){if(t)t.remove();return}if(t||!AU.vol||!AU.vol.on||!(AU.want||AU.cur))return;t=document.createElement('div');t.id='auTip';t.textContent="🔈 画面をタップして音を戻す";t.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);z-index:9999;background:rgba(20,16,12,.82);color:#fff;font:700 13px "Noto Sans JP",sans-serif;padding:6px 14px;border-radius:999px;pointer-events:none';document.body.appendChild(t)}
 function auHide(){if(AU.ctx)AU.hidAt=performance.now();if(AU.el)AU.el.pause();if(AU.ctx&&AU.ctx.state==='running')AU.ctx.suspend().catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)auHide();else auWake()});
 addEventListener('pagehide',auHide);addEventListener('pageshow',()=>auWake());
