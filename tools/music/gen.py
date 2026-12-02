@@ -31,7 +31,7 @@ def mel(s):
     return out
 
 class Song:
-    def __init__(s, name, bpm, beats, chords, melody, parts, drums=None, fill=None, crash=False):
+    def __init__(s, name, bpm, beats, chords, melody, parts, drums=None, fill=None, crash=False, dsec=None, dyn=None):
         s.name, s.bpm, s.beats = name, bpm, beats
         s.chords = [c.split() for c in chords]       # 每小節 1～2 個和弦
         s.melody = [mel(b) for b in melody]
@@ -39,7 +39,7 @@ class Song:
             t = sum(d for _, d in b)
             assert abs(t - beats) < 1e-6, f'{name} 第 {i+1} 小節長度 {t}'
         assert len(s.chords) == len(s.melody), (name, len(s.chords), len(s.melody))
-        s.parts, s.drums, s.fill, s.crash = parts, drums or {}, fill or {}, crash
+        s.parts, s.drums, s.fill, s.crash, s.dsec, s.dyn = parts, drums or {}, fill or {}, crash, dsec, dyn
 
     def chord_at(s, bar, beat):
         cs = s.chords[bar]
@@ -119,13 +119,14 @@ def render(song, loops=3):
         tr.append(mido.Message('control_change', control=7, value=part.get('cc7', 100), channel=c, time=0))
         tr.append(mido.Message('control_change', control=10, value=part.get('pan', 64), channel=c, time=0))
         tr.append(mido.Message('control_change', control=91, value=part.get('rev', 50), channel=c, time=0))
-        _flush(tr, ev, c)
+        _flush(tr, ev, c, song)
     # 鼓（第 10 軌）
     ev = []
     for L in range(loops):
         for b in range(bars):
             b0 = (L * bars + b) * song.beats
             pats = song.fill if (b % 8 == 7 and song.fill) else song.drums
+            if song.dsec is not None and b not in song.dsec: continue
             if song.crash and b % 8 == 0:
                 ev.append((T(b0), 1, 49, 100)); ev.append((T(b0 + .1), 0, 49, 0))
             for note, hits in pats.items():
@@ -134,12 +135,15 @@ def render(song, loops=3):
                     ev.append((T(b0 + at), 1, note, max(1, min(127, v + rnd.randint(-8, 6))))); ev.append((T(b0 + at + .1), 0, note, 0))
     tr = mido.MidiTrack(); mf.tracks.append(tr)
     tr.append(mido.Message('control_change', control=91, value=40, channel=9, time=0))
-    _flush(tr, ev, 9)
+    _flush(tr, ev, 9, song)
     loop_sec = bars * song.beats * 60 / song.bpm
     return mf, loop_sec
 
-def _flush(tr, ev, c):
+def _flush(tr, ev, c, song=None):
     ev.sort(key=lambda e: (e[0], e[1]))
+    if song is not None and song.dyn:
+        per = 8 * song.beats * PPQ; loopT = len(song.melody) * song.beats * PPQ
+        ev = [(t, on, p, max(1, min(127, int(v * song.dyn[min(len(song.dyn) - 1, (t % loopT) // per)]))) if on else 0) for t, on, p, v in ev]
     last = 0
     for t, on, p, v in ev:
         tr.append(mido.Message('note_on' if on else 'note_off', note=p, velocity=v if on else 0, channel=c, time=t - last)); last = t
