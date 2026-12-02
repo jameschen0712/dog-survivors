@@ -954,6 +954,8 @@ const affT=(it,k,v,f)=>Math.max(1,Math.min(AT_N,1+Math.floor(((typeof f==='numbe
 const atB=t=>`<i class="atb" style="background:${AT_C[t-1]}">${RAR[t-1].n}</i>`;
 const affRoll=(it,k,f)=>{let v=affBase(it,k)*f;return k==='regen'?Math.round(v*10)/10:Math.max(1,Math.round(v))};
 const affList=it=>it.aff.map(([k,v,f])=>`<li>${AFF[k][0]} ${k==='cd'?'-':'+'}${affV(it,v,k)}${AFF[k][1]} ${atB(affT(it,k,v,f))}</li>`).join('');
+/* 洗鍊: 這條詞條換成另一種 (身上沒有的), 強度照掉落機率重抽 */
+function rrRoll(s,it,i){const a=it.aff[i],has=new Set(it.aff.map(x=>x[0])),pool=Object.keys(AFF).filter(k=>!has.has(k)),nk=pool.length?pool[Math.floor(Math.random()*pool.length)]:a[0],f=affRollF();return {s,id:it.id,i,k:a[0],ov:a[1],of:a[2],nk,nv:affRoll(it,nk,f),nf:f}}
 const rrCost=it=>Math.round(400*(1+(it.stage||0)*1.5)*(1+it.rar*.4));let enhRR=null;
 const skbTxt=it=>{if(!it||!it.skb)return '';let n=it.skb[0];for(const j in JM){const f=(JM[j].sk||[]).find(x=>x&&x.id===it.skb[0]);if(f){n=f.n;break}}return `«${n}» daño +${it.skb[1]}%`};
 const affTxt=it=>it.aff.map(([k,v])=>`${AFF[k][0]} ${k==='cd'?'-':'+'}${affV(it,v,k)}${AFF[k][1]}`).join(', ');
@@ -3317,7 +3319,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"Logros por reclamar","Reclama huesos en la pestaña <b>«Logros»</b>; gástalos en atuendos, pelajes o huevos de mascota.")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.89.4';
+const VERSION='0.89.5';
 /* 版本檢查: 只在主城, 沒有任何視窗開著時才提醒, 絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3331,6 +3333,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.89.5',d:'12/03',t:'洗鍊改成換詞條',items:[['調整','洗鍊不只重抽數值：選的那條會 🎲 換成另一種詞條（裝備上沒有的），強度照掉落機率重抽；不喜歡可以留原本']]},
  {v:'0.89.4',d:'12/02',t:'修正',items:[['調整','詛咒祭壇加上說明：上方提示條、祭壇下方都寫「碰 → 怪×1.5・撐 35 秒 → 🎁遺物」'],['修正','手機切出去再回來，只有音樂沒有音效：回來後點一下畫面，音效也會恢復']]},
  {v:'0.89.3',d:'12/02',t:'洗鍊連洗・卡片退回',items:[['新增','洗鍊可以連續洗：🔁 留新的＋再洗／🔁 留原本＋再洗，不用每次重新選'],['修正','升階、升星用掉的材料裝備，或賣掉的裝備，上面插的卡片會自動退回卡片收藏，並跳提示告訴你']]},
  {v:'0.89.2',d:'12/02',t:'卡片調整',items:[['調整','👑 魔王卡不能再用 🧩 碎片兌換，只能打王掉落（一般怪的卡照常可以換）']]},
@@ -3617,10 +3620,10 @@ function enhHTML(s){const it=SV.eq[s];if(!it)return '';const M=m2(),T=enhTab,tab
      ${enhNeed(SV.zeny>=z,`Oro ${z.toLocaleString()} (tienes ${SV.zeny.toLocaleString()})`)}${enhNeed(fod.length>0,`Equipo material: 1 ${SLOTN[s]} (en la mochila: ${fod.length}; no sirven conjuntos ni exclusivos)`)}
      <div class="enbt"><button class="btn" data-star="${s}" ${SV.zeny<z||!fod.length?'disabled':''}>Subir ★${(it.star||0)+1}</button></div>`}}
   else if(T==='rr'){const z=rrCost(it),P=enhRR&&enhRR.s===s?enhRR:null,sign=k=>k==='cd'?'-':'+',vt=(k,v)=>`${AFF[k][0]} ${sign(k)}${affV(it,v,k)}${AFF[k][1]}`;
-    body=`<p class="note">Elige un afijo y vuelve a tirar su fuerza (el tipo no cambia) | ${z.toLocaleString()} oro cada vez | luego eliges el nuevo o el viejo</p>
+    body=`<p class="note">Elige un atributo → 🎲 cambia a otro atributo + nueva fuerza | 💰 ${z.toLocaleString()} cada vez | luego elige el nuevo o el anterior</p>
      <div class="rrp">${AT_P.map((p,i)=>`<span>${atB(i+1)} ${p}%</span>`).join('')}</div>
-     ${P?`<div class="rrres"><div><small>Antes</small><b>${vt(P.k,P.ov)}</b>${atB(affT(it,P.k,P.ov,P.of))}</div><b>→</b><div><small>Nuevo</small><b>${vt(P.k,P.nv)}</b>${atB(affT(it,P.k,P.nv,P.nf))}</div></div><div class="enbt"><button class="btn" data-rrk="new">✅ Quedar nuevo</button><button class="btn ghost" data-rrk="old">↩️ Quedar anterior</button></div><div class="enbt"><button class="btn sm" data-rrk="newA" ${SV.zeny<z?'disabled':''}>🔁 Nuevo + otra vez</button><button class="btn sm ghost" data-rrk="oldA" ${SV.zeny<z?'disabled':''}>🔁 Anterior + otra vez</button></div><p class="note" style="text-align:center">🔁 Otra vez = 💰 ${z.toLocaleString()} (tienes ${SV.zeny.toLocaleString()})</p>`
-     :`<ul class="rrl">${it.aff.map(([k,v,f],i)=>{const lo=affV(it,affRoll(it,k,.7),k),hi=affV(it,affRoll(it,k,AT_MAX),k);return `<li><span>${vt(k,v)} ${atB(affT(it,k,v,f))}<small>Rango ${lo}~${hi}${AFF[k][1]}</small></span><button class="btn sm" data-rr="${i}" ${SV.zeny<z?'disabled':''}>Rerollear</button></li>`}).join('')}</ul>${enhNeed(SV.zeny>=z,`Oro ${z.toLocaleString()} (tienes ${SV.zeny.toLocaleString()})`)}`}`}
+     ${P?`<div class="rrres"><div><small>Antes</small><b>${vt(P.k,P.ov)}</b>${atB(affT(it,P.k,P.ov,P.of))}</div><b>→</b><div><small>Nuevo</small><b>${vt(P.nk||P.k,P.nv)}</b>${atB(affT(it,P.nk||P.k,P.nv,P.nf))}</div></div><div class="enbt"><button class="btn" data-rrk="new">✅ Quedar nuevo</button><button class="btn ghost" data-rrk="old">↩️ Quedar anterior</button></div><div class="enbt"><button class="btn sm" data-rrk="newA" ${SV.zeny<z?'disabled':''}>🔁 Nuevo + otra vez</button><button class="btn sm ghost" data-rrk="oldA" ${SV.zeny<z?'disabled':''}>🔁 Anterior + otra vez</button></div><p class="note" style="text-align:center">🔁 Otra vez = 💰 ${z.toLocaleString()} (tienes ${SV.zeny.toLocaleString()})</p>`
+     :`<p class="note">🎲 Posibles: ${Object.keys(AFF).filter(k=>!it.aff.some(x=>x[0]===k)).map(k=>AFF[k][0]).join(' · ')||"(tiene todos → solo la fuerza)"}</p><ul class="rrl">${it.aff.map(([k,v,f],i)=>{return `<li><span>${vt(k,v)} ${atB(affT(it,k,v,f))}</span><button class="btn sm" data-rr="${i}" ${SV.zeny<z?'disabled':''}>Rerollear</button></li>`}).join('')}</ul>${enhNeed(SV.zeny>=z,`Oro ${z.toLocaleString()} (tienes ${SV.zeny.toLocaleString()})`)}`}`}
   return `<div class="box enh"><div class="enhd"><button class="btn sm ghost" data-enhx="1">← Volver</button><b>Mejorar ${SLOTN[s]}</b></div>${itemHTML(it,'')}
     <div class="secs">${tabs.map(([k,n])=>`<button class="btn sm ${T===k?'':'ghost'}" data-enht="${k}">${n}</button>`).join('')}</div>${T==='card'?'':`<div class="enbody">${body}</div>`}</div>`}
 /* ---------- 背包: 全部貨幣與素材 ---------- */
@@ -3814,9 +3817,9 @@ function hubClick(e){
   if(d.ch){charClick(d.ch);return}
   if(b.id==='autoEq'){const n=autoEquip();save();renderHub();if(!n){const h=$('hbody').querySelector('h3');if(h)h.insertAdjacentHTML('beforeend',"<span class=\"note\">　Ya llevas lo mejor</span>")}return}
   if(d.enh){enhSlot=d.enh;enhTab='ref';enhRR=null;insFor=null;renderHub();$('hbody').scrollTop=0;return}if(d.enht){enhTab=d.enht;enhRR=null;insFor=null;renderHub();return}if(d.enhx){enhSlot=null;enhRR=null;insFor=null;renderHub();return}
-  if(d.rr!==undefined&&enhSlot&&!enhRR){const it=SV.eq[enhSlot],a=it&&it.aff[+d.rr],z=it&&rrCost(it);if(!a||SV.zeny<z)return;SV.zeny-=z;const f=affRollF();enhRR={s:enhSlot,id:it.id,i:+d.rr,k:a[0],ov:a[1],of:a[2],nv:affRoll(it,a[0],f),nf:f};save();sfx('ui');const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
-  if(d.rrk){const P=enhRR,it=P&&SV.eq[P.s],ok=it&&it.id===P.id&&it.aff[P.i]&&it.aff[P.i][0]===P.k;if(ok&&d.rrk.startsWith('new')){it.aff[P.i]=[P.k,P.nv,P.nf];save()}enhRR=null;
-    if(ok&&d.rrk.endsWith('A')){const z=rrCost(it),a=it.aff[P.i];if(SV.zeny>=z){SV.zeny-=z;const f=affRollF();enhRR={s:P.s,id:it.id,i:P.i,k:a[0],ov:a[1],of:a[2],nv:affRoll(it,a[0],f),nf:f};save()}}
+  if(d.rr!==undefined&&enhSlot&&!enhRR){const it=SV.eq[enhSlot],a=it&&it.aff[+d.rr],z=it&&rrCost(it);if(!a||SV.zeny<z)return;SV.zeny-=z;enhRR=rrRoll(enhSlot,it,+d.rr);save();sfx('ui');const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
+  if(d.rrk){const P=enhRR,it=P&&SV.eq[P.s],ok=it&&it.id===P.id&&it.aff[P.i]&&it.aff[P.i][0]===P.k;if(ok&&d.rrk.startsWith('new')){it.aff[P.i]=[P.nk||P.k,P.nv,P.nf];save()}enhRR=null;
+    if(ok&&d.rrk.endsWith('A')){const z=rrCost(it);if(SV.zeny>=z){SV.zeny-=z;enhRR=rrRoll(P.s,it,P.i);save()}}
     sfx('ui');const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.ins){insFor=+d.ins;renderHub();$('hbody').scrollTop=0;return}
   if(d.insx){insFor=null;renderHub();return}

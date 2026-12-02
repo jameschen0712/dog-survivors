@@ -1123,5 +1123,9 @@
  "🔮 碰祭壇：怪×1.5 撐35秒→🎁遺物": "🔮 Toca el altar: enemigos ×1,5, aguanta 35 s → 🎁",
  "🔈 點一下畫面恢復聲音": "🔈 Toca la pantalla para recuperar el sonido",
  "碰 → 怪×1.5・撐35秒 → 🎁": "Toca → ×1,5・35 s → 🎁",
- "　撐住！→🎁": "　¡Aguanta! → 🎁"
+ "　撐住！→🎁": "　¡Aguanta! → 🎁",
+ "<p class=\"note\">選一條詞條 → 🎲 換成另一種詞條＋重抽強度｜每次 💰 {0}｜洗完可選留新的或原本的</p>\n     <div class=\"rrp\">{1}</div>\n     {2}": "<p class=\"note\">Elige un atributo → 🎲 cambia a otro atributo + nueva fuerza | 💰 {0} cada vez | luego elige el nuevo o el anterior</p>\n     <div class=\"rrp\">{1}</div>\n     {2}",
+ "<p class=\"note\">🎲 可能洗出：{0}</p><ul class=\"rrl\">{1}</ul>{2}": "<p class=\"note\">🎲 Posibles: {0}</p><ul class=\"rrl\">{1}</ul>{2}",
+ "（全部詞條都有了 → 只重抽強度）": "(tiene todos → solo la fuerza)",
+ "<li><span>{0} {1}</span><button class=\"btn sm\" data-rr=\"{2}\" {3}>洗這條</button></li>": "<li><span>{0} {1}</span><button class=\"btn sm\" data-rr=\"{2}\" {3}>Rerollear</button></li>"
 }
