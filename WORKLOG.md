@@ -671,3 +671,7 @@
 - 原因：iOS 回到頁面時 AudioContext 是 suspended／interrupted，只能在「點擊手勢」裡 resume。舊的 auWake 有 2.5 秒節流（剛回來馬上點會被擋掉），而且 600ms 後在手勢外重建 AudioContext，新的 context 在 iOS 一樣起不來。
 - 改法：pointerdown／touchend／keydown 改呼叫 `auGesture()`：不節流，在手勢裡播一個靜音 buffer＋resume；連續兩次還起不來就在手勢裡重建（重建時清掉已解碼的音檔重新解碼）。`auKick()` 確保 context 跑起來後有音樂在播。visibility 回來只嘗試 resume，不再自動重建。
 - 測試：Playwright 模擬 suspend、close 後點畫面，音樂都會恢復。
+
+## 2026-12-02 15:00　V0.76.3 iPhone 回來沒音樂（第二次修）
+- 0.76.2 只在 context 狀態不是 running 時才修，但 iOS 回到前景常常是「顯示 running、實際沒聲音」，所以沒效。
+- 改法：iOS（觸控＋iPhone/iPad UA）切到背景再回來就標記 `AU.stale` 並顯示「🔈 點一下畫面恢復音樂」；下一次點擊在手勢裡一律 `auRebuild()`（關掉舊 context、建新的、沿用已解碼的音檔）。

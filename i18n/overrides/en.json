@@ -43,5 +43,6 @@
  "素材": "Materials",
  "<p>🪨 精煉礦石：菁英 25%、魔王 {0} 個<br>💎 升階石：魔王 25%<br>📜 保護卷：魔王 8%<br>🧩 卡片碎片：菁英有機率 1 片、魔王 3 片</p>": "<p>🪨 Refine Ore: elite 25%, boss ×{0}<br>💎 Ascension Stone: boss 25%<br>📜 Protection Scroll: boss 8%<br>🧩 Card Shard: elite sometimes 1, boss 3</p>",
  "🃏 卡片改成專屬部位": "🃏 Cards now fit one slot",
- "<p>每張卡片現在只能插在一個部位（卡片上有寫）。</p><p>有 {0} 張插錯部位的卡片，已經免費退回收藏，可以到工匠犬・大熊那裡重新插上。</p>": "<p>Each card now fits only one slot (shown on the card).</p><p>{0} card(s) in the wrong slot were returned to your collection for free. Re-insert them at the smith.</p>"
+ "<p>每張卡片現在只能插在一個部位（卡片上有寫）。</p><p>有 {0} 張插錯部位的卡片，已經免費退回收藏，可以到工匠犬・大熊那裡重新插上。</p>": "<p>Each card now fits only one slot (shown on the card).</p><p>{0} card(s) in the wrong slot were returned to your collection for free. Re-insert them at the smith.</p>",
+ "🔈 點一下畫面恢復音樂": "🔈 Tap the screen to restore music"
 }

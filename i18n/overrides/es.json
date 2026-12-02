@@ -43,5 +43,6 @@
  "素材": "Materiales",
  "<p>🪨 精煉礦石：菁英 25%、魔王 {0} 個<br>💎 升階石：魔王 25%<br>📜 保護卷：魔王 8%<br>🧩 卡片碎片：菁英有機率 1 片、魔王 3 片</p>": "<p>🪨 Mineral de refinado: élite 25%, jefe ×{0}<br>💎 Piedra de ascenso: jefe 25%<br>📜 Pergamino protector: jefe 8%<br>🧩 Fragmento de carta: élite a veces 1, jefe 3</p>",
  "🃏 卡片改成專屬部位": "🃏 Cada carta tiene su ranura",
- "<p>每張卡片現在只能插在一個部位（卡片上有寫）。</p><p>有 {0} 張插錯部位的卡片，已經免費退回收藏，可以到工匠犬・大熊那裡重新插上。</p>": "<p>Cada carta ahora solo va en una ranura (indicada en la carta).</p><p>{0} carta(s) en la ranura equivocada volvieron gratis a tu colección. Vuelve a insertarlas en la herrería.</p>"
+ "<p>每張卡片現在只能插在一個部位（卡片上有寫）。</p><p>有 {0} 張插錯部位的卡片，已經免費退回收藏，可以到工匠犬・大熊那裡重新插上。</p>": "<p>Cada carta ahora solo va en una ranura (indicada en la carta).</p><p>{0} carta(s) en la ranura equivocada volvieron gratis a tu colección. Vuelve a insertarlas en la herrería.</p>",
+ "🔈 點一下畫面恢復音樂": "🔈 Toca la pantalla para recuperar la música"
 }
