@@ -765,3 +765,6 @@
 
 ## V0.81.3 (12/02)
 - 塗鴉模式打王畫面雜亂：fxDoodle 大 ring(r>70)/大 full swing(R>90) 改單條淡細線；pt 改小彩點；rays 減量；coin 地面區淡化。
+
+## V0.81.4 (12/02)
+- 聖誕雪鎮面板重做：難度改 XT_IC 圖示 ★1~7（xtLab），掉落改 dicons（🎅/❄️ 鈴鐺數、小怪鈴鐺、好裝備、8 張聖誕卡、素材，DTIP x:*），時裝改 portrait 預覽卡（data-xcs）。三語 overrides 已補。
