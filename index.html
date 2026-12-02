@@ -1567,7 +1567,7 @@ function drawEnemyBody(c,e,t){const bob=Math.sin(t*6+e.ph)*1.2;
   }
 }
 const ECACHE=new Map(),EC_RES=2.2,EC_SZ=30,EC_FR=12;
-function enemySprite(type,fr,stage){const hd=ART(),tn=hd&&DOOD(),k=type+'|'+fr+'|'+stage+(tn?'|dood':hd?'|hd':'');let cv2=ECACHE.get(k);if(cv2)return cv2;if(tn){cv2=DOODE[type]?enemySpriteDoodle(type,fr):enemySpriteDoodleAuto(type,fr);ECACHE.set(k,cv2);return cv2}if(hd){cv2=enemySpriteHD(type,fr,stage);ECACHE.set(k,cv2);return cv2}cv2=document.createElement('canvas');const n=Math.ceil(EC_SZ*2*EC_RES);cv2.width=cv2.height=n;const c2=cv2.getContext('2d');c2.translate(n/2,n/2);c2.scale(EC_RES,EC_RES);ell(c2,0,10.8,10.8,4.2,0,'rgba(0,0,0,.22)');drawEnemyBody(c2,{type,ph:0,face:1},fr/EC_FR*TAU/6);ECACHE.set(k,cv2);return cv2}
+function enemySprite(type,fr,stage){if(SV.art==='pixel'){const k=type+'|'+fr+'|'+stage+'|px';let cv2=ECACHE.get(k);if(!cv2){cv2=enemySpritePx(type,fr);ECACHE.set(k,cv2)}return cv2}const hd=ART(),tn=hd&&DOOD(),k=type+'|'+fr+'|'+stage+(tn?'|dood':hd?'|hd':'');let cv2=ECACHE.get(k);if(cv2)return cv2;if(tn){cv2=DOODE[type]?enemySpriteDoodle(type,fr):enemySpriteDoodleAuto(type,fr);ECACHE.set(k,cv2);return cv2}if(hd){cv2=enemySpriteHD(type,fr,stage);ECACHE.set(k,cv2);return cv2}cv2=document.createElement('canvas');const n=Math.ceil(EC_SZ*2*EC_RES);cv2.width=cv2.height=n;const c2=cv2.getContext('2d');c2.translate(n/2,n/2);c2.scale(EC_RES,EC_RES);ell(c2,0,10.8,10.8,4.2,0,'rgba(0,0,0,.22)');drawEnemyBody(c2,{type,ph:0,face:1},fr/EC_FR*TAU/6);ECACHE.set(k,cv2);return cv2}
 function enemySpriteF(type,fr,stage){const k=type+'|'+fr+'|'+stage+'|f'+(ART()?'|hd':'');let cv2=ECACHE.get(k);if(cv2)return cv2;const src=enemySprite(type,fr,stage);cv2=document.createElement('canvas');cv2.width=src.width;cv2.height=src.height;const c2=cv2.getContext('2d');c2.translate(src.width,0);c2.scale(-1,1);c2.drawImage(src,0,0);ECACHE.set(k,cv2);return cv2}
 function enemySpriteW(type,fr,stage,fl){const k=type+'|'+fr+'|'+stage+'|w'+(fl?'f':'')+(ART()?'|hd':'');let cv2=ECACHE.get(k);if(cv2)return cv2;const src=fl?enemySpriteF(type,fr,stage):enemySprite(type,fr,stage);cv2=document.createElement('canvas');cv2.width=src.width;cv2.height=src.height;const c2=cv2.getContext('2d');c2.drawImage(src,0,0);c2.globalCompositeOperation='source-atop';c2.fillStyle='#fffdf2';c2.fillRect(0,0,cv2.width,cv2.height);ECACHE.set(k,cv2);return cv2}
 function drawDie(f){const p=1-f.life/f.max,img=enemySpriteW(f.t,f.fr,f.st,f.fl),sc=f.s*(1+.5*Math.sin(Math.min(1,p*1.4)*Math.PI/2)),hw=EC_SZ*sc;ctx.globalAlpha=Math.max(0,1-p*p)*.95;ctx.drawImage(img,f.x-hw,f.y-hw,hw*2,hw*2);ctx.globalAlpha=1}
@@ -1577,6 +1577,7 @@ function drawEnemy(c,e,t){
   const s=e.r/12;
   const q=e.sq||0;
   if(cached){const ang=((t*6+e.ph)%TAU+TAU)%TAU,fr=Math.floor(ang/TAU*EC_FR)%EC_FR,st=G?G.stage:0,img=e.face<0?enemySpriteF(e.type,fr,st):enemySprite(e.type,fr,st),hw=EC_SZ*s*(1+q),hh=EC_SZ*s*(1-q*.7),cy=e.y+q*e.r*.5;c.drawImage(img,e.x-hw,cy-hh,hw*2,hh*2)}
+  else if(SV.art==='pixel'&&c===ctx){try{bigPixel(c,e,t,s,q)}catch(er){c.save();c.translate(e.x,e.y+q*e.r*.5);c.scale(s*e.face*(1+q),s*(1-q*.7));drawEnemyBody(c,e,t);c.restore()}}
   else if(DOOD()&&c===ctx){try{bigDoodle(c,e,t,s,q)}catch(er){c.save();c.translate(e.x,e.y+q*e.r*.5);c.scale(s*e.face*(1+q),s*(1-q*.7));drawEnemyBody(c,e,t);c.restore()}}
   else{c.save();c.translate(e.x,e.y+q*e.r*.5);c.scale(s*e.face*(1+q),s*(1-q*.7));drawEnemyBody(c,e,t);c.restore()}
   if(e.slow>0){c.globalAlpha=.25;circ(c,e.x,e.y,e.r,'#8ee8ff');c.globalAlpha=1}if(e.enr){c.globalAlpha=.18+.12*Math.sin(t*8);circ(c,e.x,e.y,e.r*1.45,'#ff2a2a');c.globalAlpha=1}if(e.bt>0){c.globalAlpha=.2+.08*Math.sin(t*14+e.ph);circ(c,e.x,e.y,e.r,'#ff7a3a');c.globalAlpha=1}if(e.ps>0){c.globalAlpha=Math.min(.45,.08+.03*e.ps);circ(c,e.x,e.y,e.r*.8,'#7fd65a');c.globalAlpha=1}
@@ -2926,7 +2927,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.81.1';
+const VERSION='0.81.2';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2940,6 +2941,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.81.2',d:'12/02',t:'像素畫風再清楚一點',items:[['修正','像素畫風：所有怪物和魔王都加上深色外框（至少一格），怪物再多也分得出來；地面調亮一點；拿掉在像素畫面上像雜訊的飄浮光點']]},
  {v:'0.81.1',d:'12/02',t:'像素畫風更清楚',items:[['修正','像素畫風太糊：縮小畫面時不再把顏色混在一起，格子也變細一點，邊緣和顏色都比較清楚；走路時地面不會閃']]},
  {v:'0.81.0',d:'12/02',t:'塗鴉、像素畫風完成',items:[['新增','塗鴉畫風：時裝、職業飾品、職業光環、毛色特效都會畫在塗鴉狗身上；主城的狗狗、建築、樹、噴水池也變成塗鴉；隊友、其他玩家、寵物、選單裡的狗狗頭像都是塗鴉版'],['新增','塗鴉畫風：進階招式特效（衝刺、十字斬、光束、閃電、光柱、拳擊）也改成手繪'],['新增','像素畫風：自己的狗狗改成手畫的像素圖（依犬種換耳朵、尾巴、花紋，會走路），時裝也一起變像素；主城、小屋也有像素版；新手提示和名字標籤保持清楚']]},
  {v:'0.80.0',d:'12/02',t:'四種畫風',items:[['新增','畫風可以四選一：⚙️ 設定 →「操作・顯示」→ 畫風：精緻／經典／塗鴉／像素'],['新增','像素畫風：整個戰鬥畫面變成像素格，所有地圖、怪物、魔王、特效、時裝都有；字和按鈕保持清楚'],['新增','塗鴉畫風擴大到全部 7 張地圖：每張地圖有自己的塗鴉地面（草、落葉、岩漿裂縫、雪花、雲朵、沙丘金字塔、齒輪星星），所有怪物和魔王都有塗鴉黑框，攻擊特效全地圖都是塗鴉']]},
@@ -3719,7 +3721,7 @@ function makeTilesHD(){return STAGES.map((st,si)=>{const cv2=document.createElem
   /* 細顆粒質感 */
   const im=c.getImageData(0,0,256,256),d=im.data;for(let i=0;i<d.length;i+=4){const n=(rnd()-.5)*7;d[i]+=n;d[i+1]+=n;d[i+2]+=n}c.putImageData(im,0,0);
   return cv2})}
-const tileSet=()=>{if(!ART())return tiles;if(!tilesHD)tilesHD=makeTilesHD();if(DOOD()){if(!tilesDood)tilesDood=STAGES.map((_,i)=>makeTileDoodle(i));return tilesDood}return tilesHD};
+const tileSet=()=>{if(SV.art==='pixel'){if(!tilesPx)tilesPx=makeTilesPx();return tilesPx}if(!ART())return tiles;if(!tilesHD)tilesHD=makeTilesHD();if(DOOD()){if(!tilesDood)tilesDood=STAGES.map((_,i)=>makeTileDoodle(i));return tilesDood}return tilesHD};
 
 /* ---------- 畫風：塗鴉（試做）——抖動粗黑線、顏色故意歪出線外、筆記本白底；線條每 0.14 秒微微重畫（手繪抖動感） ---------- */
 const DOOD=()=>SV.art==='doodle',DOL='#222',DOODE={sprout:1,shroom:1,bat:1,beetle:1,golem:1};
@@ -3893,6 +3895,16 @@ function drawPlayerPixel(p,sx,sy,cx,cy){const px=Math.max(2,Math.round(2.5*DPR))
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(l+3*px,t+h-2*px,w-8*px,px);
   if(p.face<0){ctx.translate(l+w,t);ctx.scale(-1,1);ctx.drawImage(spr,0,0,w,h)}else ctx.drawImage(spr,l,t,w,h);ctx.restore();ctx.imageSmoothingEnabled=true}
 
+/* 像素模式：每個怪物都加一圈「至少一格」的深色外框（像素遊戲的做法），在草地上才分得出來 */
+function outlineOf(src,px,col){const w=src.width,h=src.height,o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d'),t=document.createElement('canvas');t.width=w;t.height=h;const tc=t.getContext('2d');tc.drawImage(src,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle=col||'#120c16';tc.fillRect(0,0,w,h);
+  for(let a=0;a<16;a++)c.drawImage(t,Math.cos(a*TAU/16)*px,Math.sin(a*TAU/16)*px);c.drawImage(src,0,0);return o}
+function enemySpritePx(type,fr){const n=Math.ceil(EC_SZ*2*EC_RES),b=document.createElement('canvas');b.width=b.height=n;const bc=b.getContext('2d');bc.translate(n/2,n/2);bc.scale(EC_RES,EC_RES);drawEnemyBody(bc,{type,ph:0,face:1},fr/EC_FR*TAU/6);
+  const o=outlineOf(b,EC_RES*2.6),cv2=document.createElement('canvas');cv2.width=cv2.height=n;const c2=cv2.getContext('2d');c2.fillStyle='rgba(0,0,0,.28)';c2.beginPath();c2.ellipse(n/2,n/2+10.8*EC_RES,10.5*EC_RES,3*EC_RES,0,0,TAU);c2.fill();c2.drawImage(o,0,0);return cv2}
+const BIGP={c:null};
+function bigPixel(c,e,t,s,q){const k=Math.max(1,S*DPR),sz=Math.ceil(e.r*3.4),n=Math.ceil(sz*2*k);let b=BIGP.c;if(!b)b=BIGP.c=document.createElement('canvas');if(b.width!==n||b.height!==n){b.width=n;b.height=n}const bc=b.getContext('2d');bc.setTransform(1,0,0,1,0,0);bc.clearRect(0,0,n,n);
+  bc.setTransform(k*s*e.face*(1+q),0,0,k*s*(1-q*.7),n/2,n/2);drawEnemyBody(bc,e,t);const o=outlineOf(b,Math.max(3,2.6*DPR));shadow(c,e.x,e.y+e.r*.9,e.r*.9,e.r*.35);c.drawImage(o,e.x-sz,e.y+q*e.r*.5-sz,sz*2,sz*2)}
+let tilesPx=null;
+function makeTilesPx(){return tiles.map(t=>{const cv2=document.createElement('canvas');cv2.width=t.width;cv2.height=t.height;const c=cv2.getContext('2d');c.drawImage(t,0,0);c.fillStyle='rgba(255,255,240,.16)';c.fillRect(0,0,cv2.width,cv2.height);return cv2})}
 let tilesDood=null;
 const DTILE=[{bg:'#fbfaf4',ln:'rgba(120,170,230,.32)',m:'grass',c:'#5aa24a',f:['#ff7a9a','#ffc93c','#8f7cff']},
  {bg:'#f1f4ea',ln:'rgba(110,150,120,.3)',m:'leaf',c:'#3f7a4a',f:['#8fd0a0','#c8a0e0']},
@@ -4070,7 +4082,7 @@ function glowSpr(col){col=hexN(col);let g=GLOW[col];if(g)return g;g=document.cre
 function glow(c,x,y,r,col,a){if(r<=0||a<=0||QL.lvl>1||dzOn())return;const ga=c.globalAlpha;c.globalAlpha=Math.min(1,a);c.drawImage(glowSpr(col),x-r,y-r,r*2,r*2);c.globalAlpha=ga}
 function star4(c,x,y,R,rot,col){c.save();c.translate(x,y);c.rotate(rot);c.beginPath();for(let i=0;i<8;i++){const r=i%2?R*.22:R,a=i*Math.PI/4;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fillStyle=col;c.fill();c.restore()}
 const AMB=[{c:'#e8ffb0',n:26,vy:-8,vx:6,tw:1},{c:'#c8ff7a',n:30,vy:-4,vx:8,tw:3},{c:'#ff9a3a',n:40,vy:-38,vx:6,tw:2},{c:'#ffffff',n:46,vy:26,vx:-10,tw:.5,snow:1},{c:'#fffbe0',n:30,vy:-6,vx:14,tw:2},{c:'#f2d9a0',n:36,vy:2,vx:30,tw:.5},{c:'#e8c8ff',n:34,vy:-12,vx:4,tw:3}];
-function drawAmbient(c,dt){if(DOOD())return;if(!G||QL.lvl>0||FXLOW)return;const A=AMB[G.stage]||AMB[0];if(!G.amb||G.ambS!==G.stage){G.ambS=G.stage;G.amb=[];for(let i=0;i<A.n;i++)G.amb.push({x:Math.random()*W,y:Math.random()*H,s:R(.6,1.6),ph:R(0,TAU)})}
+function drawAmbient(c,dt){if(DOOD()||SV.art==='pixel')return;if(!G||QL.lvl>0||FXLOW)return;const A=AMB[G.stage]||AMB[0];if(!G.amb||G.ambS!==G.stage){G.ambS=G.stage;G.amb=[];for(let i=0;i<A.n;i++)G.amb.push({x:Math.random()*W,y:Math.random()*H,s:R(.6,1.6),ph:R(0,TAU)})}
   const t=G.t;c.save();c.globalCompositeOperation='lighter';
   for(const m of G.amb){m.x+=(A.vx*m.s+Math.sin(t*.8+m.ph)*6)*dt;m.y+=A.vy*m.s*dt;if(m.y<-10)m.y=H+10;if(m.y>H+10)m.y=-10;if(m.x<-10)m.x=W+10;if(m.x>W+10)m.x=-10;
     const tw=.45+.55*Math.abs(Math.sin(t*A.tw+m.ph));if(A.snow){c.globalAlpha=.7*tw;circ(c,m.x,m.y,1.6*m.s,'#ffffff')}else{glow(c,m.x,m.y,7*m.s,A.c,.55*tw);c.globalAlpha=.9*tw;circ(c,m.x,m.y,1.1*m.s,'#ffffff')}}
