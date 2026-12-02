@@ -106,3 +106,8 @@
 1. **環境準備**：`git clone https://github.com/jameschen0712/dog-survivors` 當工作目錄；`cd i18n && npm i acorn`；確認 `node i18n/chk.js c08` 正常。先用部署流程第 3 步確認 index.html 語法 OK（目前多了未發版的 `bigN`）。
 2. **翻完英文**：依序讀 `i18n/chunks/c09.json`、`c10.json`、`c11.json`，寫 `c09.en.json`～`c11.en.json`（同長度、佔位符與 HTML 標籤一致，每份跑 `node i18n/chk.js cNN`）。然後寫合併腳本產 `i18n/dict/en.json`，處理 regex key，`node i18n/build.js index.html en en.html`，把 missing 補到 0。
 3. **測試與上線英文版**：用 Playwright 截圖英文版（手機＋桌機：選狗、主城、出戰頁、戰鬥、升級選擇、強化畫面、背包、設定），修爆版；確認後打開 `ON`/`LANG_ON`，發 V0.73.0（NEWS：新增英文版；也包含 bigN 數字單位），照部署流程 push。完成後回報使用者並詢問是否接著做其他 9 種語言，以及要不要先查背包超過 120 件的 bug。
+
+
+## 配樂
+- 原創曲譜在 `tools/music/songs.py`，用 `python3 tools/music/gen.py [曲名]` 產生 `audio/*.mp3`，再把印出的長度貼回 index.html 的 MLEN，並把 musLoad 的 `?v=` 加 1。
+- 不可模仿楓之谷／RO 的旋律；只參考「每張地圖一聽就知道在哪」的配器思路。

@@ -2926,7 +2926,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"Logros por reclamar","Reclama huesos en la pestaña <b>«Logros»</b>; gástalos en atuendos, pelajes o huevos de mascota.")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.76.0';
+const VERSION='0.76.1';
 /* 版本檢查: 只在主城, 沒有任何視窗開著時才提醒, 絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2940,6 +2940,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.76.1',d:'12/02',t:'新配樂・音量',items:[['改動','音樂音量調大（原本太小聲）'],['新增','7 張地圖和主城換上新的原創配樂，每張地圖有自己的風格：草原用長笛、森林用雙簧管和豎琴、熔岩用銅管和大鼓、冰原用音樂盒、天空之城用弦樂、金字塔用嗩吶和手鼓、時計塔用音樂盒和木琴、主城是手風琴華爾滋']]},
  {v:'0.76.0',d:'12/02',t:'卡片專屬部位・介面整理',items:[['改動','每張卡片只能插在一個部位（卡片上有寫）：武器、身體、頭飾、眼鏡、嘴巴、披風、鞋子、飾品各有自己的卡'],['新增','9 張新卡片：寶箱怪卡，以及 8 張聖誕怪物卡（聖誕活動才會掉）'],['改動','插錯部位的舊卡片會免費退回收藏'],['改動','關卡掉落資訊改成圖示，點圖示看詳細'],['改動','撿到裝備的提示變小，移到左上角'],['修正','戰鬥結束後「自動」按鈕還留在畫面上'],['修正','切換狗狗後一直跳出「存檔已修正」']]},
  {v:'0.75.0',d:'12/02',t:'日文版・西班牙文版',items:[['新增','日文版（日本語）和西班牙文版（Español）上線：第一次打開時依瀏覽器語言自動選擇，也可以在 ⚙️ 設定 →「🌐 語言 Language」切換'],['修正','無限之塔說明裡的加速改成 ×1／×2']]},
  {v:'0.74.0',d:'12/02',t:'自動戰鬥',items:[['新增','自動戰鬥：戰鬥畫面右下角按「手動／🤖 自動」切換，狗狗會自己走位、閃紅圈和子彈、撿寶石，升級強化和遺物也會自動選；獎勵跟自己打一樣，自己按方向或拖曳時會暫時改回手動操作'],['調整','加速改成 ×1／×2 兩段，切換比較快']]},
@@ -4005,12 +4006,12 @@ function auInit(){
   if(AU.ctx){auWake();return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{AU.ctx=new AC()}catch(e){return}
-  const c=AU.ctx;AU.master=c.createGain();AU.master.connect(c.destination);AU.mg=c.createGain();AU.sg=c.createGain();AU.mg.connect(AU.master);AU.sg.connect(AU.master);
+  const c=AU.ctx;AU.master=c.createGain();try{const L=c.createDynamicsCompressor();L.threshold.value=-8;L.knee.value=6;L.ratio.value=8;L.attack.value=.003;L.release.value=.25;AU.master.connect(L);L.connect(c.destination)}catch(e){AU.master.connect(c.destination)}AU.mg=c.createGain();AU.sg=c.createGain();AU.mg.connect(AU.master);AU.sg.connect(AU.master);
   const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=b;
   auApply();if(AU.want)playMusic(AU.want,true);
 }
 function auApply(){
-  if(AU.ctx){AU.master.gain.value=AU.vol.on?1:0;AU.mg.gain.value=AU.vol.m*.55;AU.sg.gain.value=AU.vol.s*.5}
+  if(AU.ctx){AU.master.gain.value=AU.vol.on?1:0;AU.mg.gain.value=AU.vol.m*.95;AU.sg.gain.value=AU.vol.s*.5}
   if(AU.el)AU.el.volume=AU.vol.on?AU.vol.m:0;
   try{localStorage.setItem('dog-audio',JSON.stringify(AU.vol))}catch(e){}
   const b=$('sbtn');if(b){b.textContent=AU.vol.on?'♪':'×';b.setAttribute('aria-label',AU.vol.on?"Silenciar":"Activar sonido")}
@@ -4278,14 +4279,14 @@ function voice(f,t,d,kind,v){const c=AU.ctx,g=c.createGain(),lp=c.createBiquadFi
 function drum(kind,t,v){const c=AU.ctx;
   if(kind==='k'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.22);o.connect(g);g.connect(AU.mg);o.start(t);o.stop(t+.25)}
   else{const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type=kind==='h'?'highpass':'bandpass';f.frequency.value=kind==='h'?8000:1700;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+(kind==='h'?.04:.14));s.connect(f);f.connect(g);g.connect(kind==='h'?AU.mg:AU.bus);s.start(t,Math.random()*.5);s.stop(t+.2)}}
-const MLEN={"xmas":55.6522,"xboss":28.4211,"boss0":57.6,"boss1":54.0,"boss2":56.8421,"boss3":60.0,"boss5":56.1039,"boss6":52.0482,"boss":58.3784,"s1":65.4545,"s2":57.6,"s3":65.4545,"s4":65.4545,"s5":67.5,"s6":58.3784,"town":86.4,"s0":61.7143,"boss4":55.3846};
+const MLEN={"xmas":55.6522,"xboss":28.4211,"boss0":57.6,"boss1":54.0,"boss2":56.8421,"boss3":60.0,"boss5":56.1039,"boss6":52.0482,"boss":58.3784,"s1":51.4286,"s2":54.8571,"s3":53.3333,"s4":65.0847,"s5":64.0,"s6":60.9524,"town":62.6087,"s0":58.1818,"boss4":55.3846};
 /* 真實樂器錄好的音檔 (audio/*.mp3): 用到才下載, 無縫循環；下載失敗才退回即時合成 */
 AU.buf={};AU.ld={};
 function musLoad(name){if(!AU.ctx||!MLEN[name])return Promise.resolve(null);if(AU.buf[name])return Promise.resolve(AU.buf[name]);if(AU.ld[name])return AU.ld[name];
-  return AU.ld[name]=fetch('audio/'+name+'.mp3?v=4').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>AU.ctx.decodeAudioData(b,res,rej))).then(buf=>{AU.buf[name]=buf;const keep=new Set(['town',AU.cur,AU.want,AU.pre]);for(const k in AU.buf)if(!keep.has(k)){delete AU.buf[k];delete AU.ld[k]}return buf}).catch(()=>{delete AU.ld[name];return null})}
+  return AU.ld[name]=fetch('audio/'+name+'.mp3?v=5').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>AU.ctx.decodeAudioData(b,res,rej))).then(buf=>{AU.buf[name]=buf;const keep=new Set(['town',AU.cur,AU.want,AU.pre]);for(const k in AU.buf)if(!keep.has(k)){delete AU.buf[k];delete AU.ld[k]}return buf}).catch(()=>{delete AU.ld[name];return null})}
 function musPrefetch(name){AU.pre=name;musLoad(name)}
 function musStopSrc(){const o=AU.src;if(!o)return;AU.src=null;try{const c=AU.ctx,t=c.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(.0001,t+.7);o.s.stop(t+.75)}catch(e){}}
-function musStartBuf(name,buf){musStopSrc();const c=AU.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=buf;s.loop=true;s.loopStart=0;s.loopEnd=Math.min(buf.duration,MLEN[name]||buf.duration);g.gain.setValueAtTime(.0001,c.currentTime);g.gain.linearRampToValueAtTime(.62,c.currentTime+.5);s.connect(g);g.connect(AU.mg);s.start(c.currentTime+.02);AU.src={s,g,name}}
+function musStartBuf(name,buf){musStopSrc();const c=AU.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=buf;s.loop=true;s.loopStart=0;s.loopEnd=Math.min(buf.duration,MLEN[name]||buf.duration);g.gain.setValueAtTime(.0001,c.currentTime);g.gain.linearRampToValueAtTime(1,c.currentTime+.5);s.connect(g);g.connect(AU.mg);s.start(c.currentTime+.02);AU.src={s,g,name}}
 function playMusic(name,force){if(typeof G!=='undefined'&&G&&G.xmasRun&&name&&/^(s|boss)\d/.test(name))name=(/^boss/.test(name)||(G.E||[]).some(e=>e.xev&&!e.dead))?'xboss':'xmas';AU.want=name;if(!AU.ctx)return;if(AU.cur===name&&!force)return;AU.cur=name;
   if(AU.el){AU.el.pause();AU.el=null}AU.T=null;musStopSrc();
   if(name&&name[0]==='s'){const b='boss'+name.slice(1);if(MLEN[b])setTimeout(()=>musPrefetch(b),4000)}
