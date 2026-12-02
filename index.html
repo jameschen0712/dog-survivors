@@ -245,7 +245,7 @@ kbd{font:700 13px Fredoka,sans-serif;background:#24452d;border-radius:6px;paddin
 @keyframes lcglow{from{filter:brightness(1)}to{filter:brightness(1.12)}}
 .dinfo{margin:4px 0;background:rgba(0,0,0,.28);border-radius:8px;padding:4px 8px;font-size:12px;color:#fff}.dinfo summary{cursor:pointer;font-weight:900}.dinfo div{line-height:1.5;margin-top:4px}.tags,.tagu{font-size:11px;border-radius:6px;padding:1px 5px;margin-left:4px;color:#fff;vertical-align:middle}.tags{background:#2a8a9a}.tagu{background:linear-gradient(90deg,#f08a1a,#e0407a)}
 .npcpop{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(92%,420px);background:rgba(16,38,26,.92);border-radius:16px;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;z-index:7}.npcpop .npch{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:900;padding:0 4px}.npcpop .btn{margin:0;display:flex;flex-direction:column;align-items:center;padding:6px 2px;background:#fff8e6;color:#5a3a10;border-color:#fff8e6}.npcpop .btn small{font-size:10px;opacity:.7;font-weight:600}.npcpop .npch .btn{display:inline-block;padding:2px 10px}
-#statBody h4{margin:10px 0 4px;color:#8a5a20;font-size:14px;border-bottom:1px solid #eadfc8;padding-bottom:2px}#statBody .sr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px;border-bottom:1px dashed #f0e6d0}#statBody .sr span small{display:block;font-size:11px;color:#9a8a70}#statBody .sr b{text-align:right}#statBody .srh{font-size:18px;font-weight:900}#statBody .srh small{font-size:12px;font-weight:600;color:#8a7a5a}
+#statBody h4{margin:10px 0 4px;color:#8a5a20;font-size:14px;border-bottom:1px solid #eadfc8;padding-bottom:2px}#statBody .sr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px;border-bottom:1px dashed #f0e6d0}#statBody .sr span small{display:block;font-size:11px;color:#9a8a70}#statBody .sr b{text-align:right;white-space:nowrap}#statBody .srh{font-size:18px;font-weight:900}#statBody .srh small{font-size:12px;font-weight:600;color:#8a7a5a}
 .cmp{display:block;font-size:12px;font-weight:700;margin:2px 0;color:#8a7a5a}.cmp.up{color:#2f7a3e}.cmp.dn{color:#c0392b}.cxr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}.cxr b{width:5.5em;font-size:13px}.cx{font-size:12px;padding:2px 6px;border-radius:6px;background:#eee;color:#aaa}.cx.on{background:#2a8a9a;color:#fff}.cx.uq.on{background:linear-gradient(90deg,#f08a1a,#e0407a)}
 .eqwin{display:grid;grid-template-columns:76px 1fr 76px;gap:6px;align-items:start;background:linear-gradient(180deg,#f8efd8,#efe0bf);border:2px solid #d8c49a;border-radius:16px;padding:10px;margin:6px 0 10px}
 .eqcol{display:flex;flex-direction:column;gap:6px}.eqc{position:relative;width:76px;height:76px;border:3px solid #cbbd9c;border-radius:14px;background:#fffaf0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;cursor:pointer;font:inherit}
@@ -268,7 +268,7 @@ kbd{font:700 13px Fredoka,sans-serif;background:#24452d;border-radius:6px;paddin
 @keyframes rfsp{0%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.3);opacity:0}}
 .rfcard .rfbig{font:900 46px Fredoka,sans-serif;color:#e08a10;text-shadow:0 3px 0 #fff,0 0 18px #ffd35a}
 .rfcard small.tap{display:block;margin-top:10px;color:#a8987a}
-.smithhd{background:#fff3dc;border-color:#e0b46a}.statfull .srh{font-weight:800;font-size:17px}.statfull h4{margin:12px 0 4px}.statfull .sr{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #e8dcc0}.statfull .sr small{display:block;color:#9a8a6a;font-size:12px}body.app #newsBtn,body.app #acctBtn{display:none}@media(max-width:560px){.tab .tic{display:block}}
+.smithhd{background:#fff3dc;border-color:#e0b46a}.statfull .srh{font-weight:800;font-size:17px}.statfull h4{margin:12px 0 4px}.statfull .sr{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #e8dcc0}.statfull .sr small{display:block;color:#9a8a6a;font-size:12px}.sr.fx small{display:none}.sr.fx.op small{display:block}.sr .fi{font-style:normal;color:#b8a27a;font-size:13px;cursor:pointer}.sr.fx>span{cursor:pointer}body.app #newsBtn,body.app #acctBtn{display:none}@media(max-width:560px){.tab .tic{display:block}}
 
 @media(prefers-reduced-motion:reduce){.ch,.jb,.br{transition:none}.ch:hover,.jb:hover,.br:hover{transform:none}}
 </style>
@@ -488,11 +488,11 @@ const kids=id=>JOBS.filter(r=>r[4]===id).map(r=>r[0]);
 function chain(id){const a=[];while(id){a.unshift(id);id=JM[id].p}return a}
 /* 流派 builds */
 const BCAT={melee:['bash','burst','combo','asura','flurry','aura','breath','cross','orb'],ranged:['wave','pierce','arrow','boomer','bolt','coin','ball','falcon'],area:['rain','storm','meteor','shower','nova','trap','flask','holy','sanct','lov']};
-const BUILDS={balance:{n:'均衡',d:'所有招式傷害 +20%；升級時每次多一個選項（四選一），什麼招式都會出現'},
- melee:{n:'近戰',d:'近戰招式傷害 +35%、冷卻 -20%；其他招式傷害 -25%。生命上限 +20%、受到傷害 -10%、擊倒怪物回血。開場送流派招式，升級時幾乎只出近戰招式',dm:1.35,cd:.8,perk:g=>{g.p.max=Math.round(g.p.max*1.2);g.p.hp=g.p.max;g.st.dr+=.1;g.st.leech+=1}},
- ranged:{n:'遠程',d:'遠程招式傷害 +30%、冷卻 -30%；其他招式傷害 -25%。移動速度 +18%、撿東西範圍 +40%。開場送流派招式，升級時幾乎只出遠程招式',dm:1.3,cd:.7,perk:g=>{g.st.spd+=.18;g.st.mag*=1.4}},
- area:{n:'範圍',d:'範圍招式傷害 +30%、冷卻 -15%；其他招式傷害 -25%。所有招式範圍 +25%。開場送流派招式，升級時幾乎只出範圍招式',dm:1.3,cd:.85,perk:g=>{g.st.area+=.25}},
- crit:{n:'會心',d:'爆擊率 +20%、爆擊傷害 +100%，但沒爆擊時傷害 -10%；招式出現機率和均衡一樣',perk:g=>{g.st.crit+=.2;g.st.critD+=1;g.critOnly=1}}};
+const BUILDS={balance:{n:'均衡',d:'全招式 +20%｜升級 4 選 1'},
+ melee:{n:'近戰',d:'近戰招式 +35%・冷卻 −20%｜其他招式 −25%｜生命 +20%・受傷 −10%・擊倒回血 +1｜開場送流派招式',dm:1.35,cd:.8,perk:g=>{g.p.max=Math.round(g.p.max*1.2);g.p.hp=g.p.max;g.st.dr+=.1;g.st.leech+=1}},
+ ranged:{n:'遠程',d:'遠程招式 +30%・冷卻 −30%｜其他招式 −25%｜移速 +18%・撿取範圍 +40%｜開場送流派招式',dm:1.3,cd:.7,perk:g=>{g.st.spd+=.18;g.st.mag*=1.4}},
+ area:{n:'範圍',d:'範圍招式 +30%・冷卻 −15%｜其他招式 −25%｜範圍 +25%｜開場送流派招式',dm:1.3,cd:.85,perk:g=>{g.st.area+=.25}},
+ crit:{n:'會心',d:'爆擊率 +20%・爆擊傷害 +100%｜未爆擊 −10%',perk:g=>{g.st.crit+=.2;g.st.critD+=1;g.critOnly=1}}};
 const BNF=.75;
 const BNAME={nov:{melee:'撲咬流',ranged:'丟骨頭流',area:'打滾流',crit:'幸運流'},sw:{melee:'猛撲流',ranged:'飛盤盾流',area:'怒吼流',crit:'一口必殺流'},mg:{melee:'魔力毛圈流',ranged:'魔彈流',area:'流星雨流',crit:'奧術會心流'},ar:{melee:'撲殺流',ranged:'神射流',area:'陷阱流',crit:'狙殺流'},ac:{melee:'肉球拳流',ranged:'聖光彈流',area:'結界流',crit:'天罰流'},me:{melee:'暴衝流',ranged:'金條砸人流',area:'藥水流',crit:'暴富流'},th:{melee:'連咬流',ranged:'飛襪流',area:'臭襪流',crit:'暗殺流'},sn:{melee:'野性流',ranged:'萬能流',area:'奇蹟流',crit:'幸運流'},gs:{melee:'近身散射流',ranged:'神槍流',area:'爆破流',crit:'神準流'}};
 /* 流派招式: every line has one skill for each build, given at the start of a run */
@@ -522,28 +522,28 @@ const buildName=(jid,b)=>b==='balance'||!BUILDS[b]?'均衡流':(BNAME[JM[jid].li
 const buildCount=(jid,b)=>BCAT[b]?chain(jid).filter(id=>id==='novice'?jid==='novice':1).reduce((a,id)=>a+JM[id].sk.filter(s=>BCAT[b].includes(s.k)).length,0)+1:99;
 function curBuild(jid){jid=jid||SV.job;const b=(SV.builds||{})[JM[jid].line]||'balance';return BUILDS[b]?b:'balance'}
 /* ---------- 流派 2.0：屬性、奧義、共鳴、熟練度 ---------- */
-const ELEM={fire:{n:'火焰',g:'🔥',c:'#ff7a3a',d:'命中讓怪物燃燒 3 秒，總共再受到這一下傷害 30% 的灼燒（同時只算最痛的那一次）'},
- ice:{n:'冰霜',g:'❄️',c:'#7fd6ff',d:'命中讓怪物緩速 1.5 秒；同一隻怪被打 6 下就冰凍 1 秒（冰凍中受到傷害 +50%）；魔王不會被冰凍，改成長時間緩速'},
- thunder:{n:'雷電',g:'⚡',c:'#ffe45a',d:'命中有 20% 機率放出閃電，連鎖打到附近 2 隻怪，造成這一下傷害的 50%'},
- poison:{n:'劇毒',g:'☠️',c:'#9be36a',d:'命中疊 1 層毒（最多 10 層、持續 4 秒），每層每秒造成這一下傷害的 3%；疊滿 10 層的怪受到的所有傷害 +15%'},
- holy:{n:'神聖',g:'✨',c:'#f5d76e',d:'對菁英怪和魔王傷害 +20%；每擊倒一隻怪回復 0.5 生命；每擊倒 40 隻放出一次聖光，對周圍造成大量傷害'}};
-const KEYS={glass:{n:'玻璃大砲',g:'💥',d:'傷害 +35%，生命上限 -35%',f:g=>{g.st.dmg*=1.35;g.p.max=Math.round(g.p.max*.65);g.p.hp=g.p.max}},
- iron:{n:'鋼鐵之軀',g:'🛡️',d:'受到傷害 -25%，但移動速度 -15%、傷害 -10%',f:g=>{g.st.dr+=.25;g.st.spd-=.15;g.st.dmg*=.9}},
- bers:{n:'背水一戰',g:'❤️‍🔥',d:'每少 1% 生命，傷害 +1%（最多 +60%）；自然回復減半',f:g=>{g.st.regen*=.5}},
- grow:{n:'越戰越勇',g:'📈',d:'開場 60 秒傷害 -15%，之後每 30 秒傷害 +4%（最多 +40%）'},
- vamp:{n:'嗜血',g:'🩸',d:'擊倒怪物回復 +3 生命，但自然回復歸零',f:g=>{g.st.leech+=3;g.st.regen=0}},
- swift:{n:'疾風',g:'💨',d:'移動速度 +25%、冷卻 -10%，生命上限 -15%',f:g=>{g.st.spd+=.25;g.st.cd*=.9;g.p.max=Math.round(g.p.max*.85);g.p.hp=g.p.max}},
- exe:{n:'處決者',g:'🪓',d:'對生命低於 30% 的怪傷害 +80%；對生命高於 70% 的怪傷害 -10%'},
- giant:{n:'巨像',g:'🗿',d:'招式範圍 +35%，冷卻 +15%',f:g=>{g.st.area+=.35;g.st.cd*=1.15}},
- lucky:{n:'幸運星',g:'🍀',d:'爆擊率 +10%、經驗和金幣 +15%，傷害 -10%',f:g=>{g.st.crit+=.1;g.st.exp*=1.15;g.st.zeny*=1.15;g.st.dmg*=.9}},
- reso:{n:'元素共振',g:'🌀',d:'屬性效果全部 ×2（要先選屬性才有用），傷害 -10%',f:g=>{g.st.dmg*=.9}},
- magnet:{n:'磁力核心',g:'🧲',d:'撿東西範圍 ×2、金幣 +25%，傷害 -5%',f:g=>{g.st.mag*=2;g.st.zeny*=1.25;g.st.dmg*=.95}},
- undying:{n:'不屈之魂',g:'👼',d:'每局多一次原地復活，生命上限 -10%',f:g=>{g.revive=(g.revive||0)+1;g.p.max=Math.round(g.p.max*.9);g.p.hp=g.p.max}}};
-const SYN={melee_fire:['爆炎拳','擊倒燃燒中的怪會爆炸，對周圍造成 4 倍灼燒傷害（可以連鎖）'],area_fire:['燎原','燃燒時間變 2 倍，灼燒傷害 +30%'],
- ranged_ice:['冰晶箭','打緩速中的怪傷害 +25%'],melee_ice:['霜鎧','受到傷害 -10%；冰凍只要打 4 下'],
- area_thunder:['雷暴','閃電機率 ×2，而且連鎖 3 隻'],crit_thunder:['閃雷','爆擊一定會放出閃電'],
- crit_poison:['毒刃','爆擊一次疊 3 層毒'],ranged_poison:['淬毒','毒最多疊到 20 層'],
- balance_holy:['聖光','神聖的所有效果 ×2'],melee_holy:['聖騎士','擊倒回血再 +1，每秒回復 +1 生命']};
+const ELEM={fire:{n:'火焰',g:'🔥',c:'#ff7a3a',d:'燃燒 3 秒：總傷 = 該擊 × 30%（取最高一次）'},
+ ice:{n:'冰霜',g:'❄️',c:'#7fd6ff',d:'緩速 1.5 秒｜6 擊 → 冰凍 1 秒（受傷 +50%）｜魔王：長緩速'},
+ thunder:{n:'雷電',g:'⚡',c:'#ffe45a',d:'20%：閃電連鎖 2 隻 = 該擊 × 50%'},
+ poison:{n:'劇毒',g:'☠️',c:'#9be36a',d:'每擊 +1 層（≤10，4 秒）｜每層每秒 = 該擊 × 3%｜10 層：受傷 +15%'},
+ holy:{n:'神聖',g:'✨',c:'#f5d76e',d:'菁英/魔王 +20%｜擊倒回血 +0.5｜每 40 擊倒：聖光爆發'}};
+const KEYS={glass:{n:'玻璃大砲',g:'💥',d:'傷害 ×1.35｜生命 ×0.65',f:g=>{g.st.dmg*=1.35;g.p.max=Math.round(g.p.max*.65);g.p.hp=g.p.max}},
+ iron:{n:'鋼鐵之軀',g:'🛡️',d:'受傷 −25%｜移速 −15%・傷害 ×0.9',f:g=>{g.st.dr+=.25;g.st.spd-=.15;g.st.dmg*=.9}},
+ bers:{n:'背水一戰',g:'❤️‍🔥',d:'傷害 + 失去生命%（≤60%）｜回復 ×0.5',f:g=>{g.st.regen*=.5}},
+ grow:{n:'越戰越勇',g:'📈',d:'0～60 秒 −15%｜之後每 30 秒 +4%（≤40%）'},
+ vamp:{n:'嗜血',g:'🩸',d:'擊倒回血 +3｜回復 = 0',f:g=>{g.st.leech+=3;g.st.regen=0}},
+ swift:{n:'疾風',g:'💨',d:'移速 +25%・冷卻 −10%｜生命 ×0.85',f:g=>{g.st.spd+=.25;g.st.cd*=.9;g.p.max=Math.round(g.p.max*.85);g.p.hp=g.p.max}},
+ exe:{n:'處決者',g:'🪓',d:'目標 <30% 血 +80%｜>70% 血 −10%'},
+ giant:{n:'巨像',g:'🗿',d:'範圍 +35%｜冷卻 ×1.15',f:g=>{g.st.area+=.35;g.st.cd*=1.15}},
+ lucky:{n:'幸運星',g:'🍀',d:'爆擊 +10%・經驗/金幣 ×1.15｜傷害 ×0.9',f:g=>{g.st.crit+=.1;g.st.exp*=1.15;g.st.zeny*=1.15;g.st.dmg*=.9}},
+ reso:{n:'元素共振',g:'🌀',d:'屬性效果 ×2（需選屬性）｜傷害 ×0.9',f:g=>{g.st.dmg*=.9}},
+ magnet:{n:'磁力核心',g:'🧲',d:'撿取 ×2・金幣 ×1.25｜傷害 ×0.95',f:g=>{g.st.mag*=2;g.st.zeny*=1.25;g.st.dmg*=.95}},
+ undying:{n:'不屈之魂',g:'👼',d:'復活 +1｜生命 ×0.9',f:g=>{g.revive=(g.revive||0)+1;g.p.max=Math.round(g.p.max*.9);g.p.hp=g.p.max}}};
+const SYN={melee_fire:['爆炎拳','擊倒燃燒怪 → 爆炸 = 灼燒 × 4（可連鎖）'],area_fire:['燎原','燃燒時間 ×2・灼燒 ×1.3'],
+ ranged_ice:['冰晶箭','對緩速 +25%'],melee_ice:['霜鎧','受傷 −10%｜冰凍 6 → 4 擊'],
+ area_thunder:['雷暴','閃電機率 ×2・連鎖 3 隻'],crit_thunder:['閃雷','爆擊 → 必定閃電'],
+ crit_poison:['毒刃','爆擊 → +3 層毒'],ranged_poison:['淬毒','毒層上限 10 → 20'],
+ balance_holy:['聖光','神聖效果 ×2'],melee_holy:['聖騎士','擊倒回血 +1・回復 +1/秒']};
 const elemOK=()=>SV.blv>=15||(SV.reb||0)>0;
 const ksSlots=()=>((SV.blv>=30||SV.reb>0)?1:0)+((SV.blv>=60||SV.reb>0)?1:0)+((SV.reb||0)>=1?1:0);
 const activeKeys=()=>(SV.keys||[]).filter(k=>KEYS[k]).slice(0,ksSlots());
@@ -575,14 +575,14 @@ function openStyle(t){styTab=t||styTab;$('bldov').classList.remove('hide');rende
 function renderStyle(){const bk=curBuild(),el=SV.elem||'',ks=activeKeys(),sl=ksSlots(),sy=synKey(bk,elemOK()?el:'');
   const tabs=[['main','主流派'],['elem','屬性'],['keys','奧義'],['syn','共鳴'],['mast','熟練度']];
   let h='';
-  if(styTab==='main')h=`<p class="note">同一個職業可以選不同打法，出戰前隨時可以換。流派會決定開場招式、升級時出現的招式和主打加成。</p><div class="builds">${bldButtons()}</div>`;
-  else if(styTab==='elem')h=!elemOK()?'<p class="note">Base Lv 15 解鎖屬性。</p>':`<p class="note">讓所有招式帶上一種屬性。每隻狗狗只能選一種，出戰前隨時可以換。屬性和主流派配對會觸發「共鳴」。</p><div class="builds"><button class="bld${!ELEM[el]?' on':''}" data-elem=""><b>無屬性</b><small>不附加任何效果</small></button>${Object.entries(ELEM).map(([k,v])=>`<button class="bld${el===k?' on':''}" data-elem="${k}"><b>${v.g} ${v.n}</b><small>${v.d}</small><small class="note">共鳴：${Object.keys(SYN).filter(x=>x.endsWith('_'+k)).map(x=>`${buildName(SV.job,x.split('_')[0])}→「${SYN[x][0]}」`).join('、')}</small></button>`).join('')}</div>`;
+  if(styTab==='main')h=`<p class="note">流派 → 開場招式・升級招式池・主打加成（出戰前可換）</p><div class="builds">${bldButtons()}</div>`;
+  else if(styTab==='elem')h=!elemOK()?'<p class="note">Base Lv 15 解鎖屬性。</p>':`<p class="note">全招式附加 1 種屬性（出戰前可換）・主流派 + 屬性 = 共鳴</p><div class="builds"><button class="bld${!ELEM[el]?' on':''}" data-elem=""><b>無屬性</b><small>不附加任何效果</small></button>${Object.entries(ELEM).map(([k,v])=>`<button class="bld${el===k?' on':''}" data-elem="${k}"><b>${v.g} ${v.n}</b><small>${v.d}</small><small class="note">共鳴：${Object.keys(SYN).filter(x=>x.endsWith('_'+k)).map(x=>`${buildName(SV.job,x.split('_')[0])}→「${SYN[x][0]}」`).join('、')}</small></button>`).join('')}</div>`;
   else if(styTab==='keys')h=`<p class="note">奧義是有好有壞的強力特性。已裝備 <b>${ks.length} / ${sl}</b> 個（Base Lv 30、Lv 60、1 轉各開一格；轉生過的狗狗三格全開）。點一下裝上或拿下。</p><div class="builds">${Object.entries(KEYS).map(([k,v])=>`<button class="bld${ks.includes(k)?' on':''}" data-ks="${k}"><b>${v.g} ${v.n}</b><small>${v.d}</small>${k==='reso'&&!ELEM[el]?'<small class="note" style="color:#c0392b">你還沒選屬性，裝了沒效果</small>':''}</button>`).join('')}</div>`;
-  else if(styTab==='syn')h=`<p class="note">主流派 + 屬性剛好配對時，會觸發額外的共鳴效果。每個流派都有自己的名字，下面用你現在的職業顯示。</p>${Object.entries(SYN).map(([k,v])=>{const [b,e2]=k.split('_');return `<div class="synrow${sy===k?' on':''}"><b>${ELEM[e2].g} ${v[0]}</b><small>需要：${buildName(SV.job,b)} + ${ELEM[e2].n}</small><span>${v[1]}</span>${sy===k?'<em>生效中</em>':''}</div>`}).join('')}`;
-  else h=`<p class="note">用某個流派出戰，就會累積那個流派的熟練度（撐越久越多，通關 ×1.5，難度越高越多）。每隻狗狗分開算。</p>${['balance','melee','ranged','area','crit'].map(b=>{const m=bmInfo(b);return `<div class="synrow${b===bk?' on':''}"><b>${buildName(SV.job,b)}　Lv ${m.l} / 10${m.l>=10?' 🏅 大師':''}</b><div class="bmbar"><i style="width:${m.l>=10?100:Math.round(m.x/m.need*100)}%"></i></div><small>${b==='balance'?'每級所有傷害 +1%':b==='crit'?'每級爆擊傷害 +5%':'每級主打招式傷害 +2%'}　目前 +${b==='crit'?m.l*5:b==='balance'?m.l:m.l*2}%</small></div>`}).join('')}<div class="synrow"><b>里程碑</b><span>Lv 3：流派招式開場多 1 級（均衡：經驗 +5%；會心：爆擊率 +3%）<br>Lv 6：屬性效果 +25%<br>Lv 10：屬性效果再 +25%、所有傷害 +5%、得到「大師」稱號</span></div>`;
+  else if(styTab==='syn')h=`<p class="note">共鳴 = 主流派 + 指定屬性</p>${Object.entries(SYN).map(([k,v])=>{const [b,e2]=k.split('_');return `<div class="synrow${sy===k?' on':''}"><b>${ELEM[e2].g} ${v[0]}</b><small>需要：${buildName(SV.job,b)} + ${ELEM[e2].n}</small><span>${v[1]}</span>${sy===k?'<em>生效中</em>':''}</div>`}).join('')}`;
+  else h=`<p class="note">熟練度 += 存活秒數(≤600) × 通關 1.5 × (1 + 0.25 × 難度)</p>${['balance','melee','ranged','area','crit'].map(b=>{const m=bmInfo(b);return `<div class="synrow${b===bk?' on':''}"><b>${buildName(SV.job,b)}　Lv ${m.l} / 10${m.l>=10?' 🏅 大師':''}</b><div class="bmbar"><i style="width:${m.l>=10?100:Math.round(m.x/m.need*100)}%"></i></div><small>${b==='balance'?'每級所有傷害 +1%':b==='crit'?'每級爆擊傷害 +5%':'每級主打招式傷害 +2%'}　目前 +${b==='crit'?m.l*5:b==='balance'?m.l:m.l*2}%</small></div>`}).join('')}<div class="synrow"><b>里程碑</b><span>Lv 3：流派招式開場多 1 級（均衡：經驗 +5%；會心：爆擊率 +3%）<br>Lv 6：屬性效果 +25%<br>Lv 10：屬性效果再 +25%、所有傷害 +5%、得到「大師」稱號</span></div>`;
   $('styHead').innerHTML=`目前：${styleSum()}`;
   $('styTabs').innerHTML=tabs.map(([k,n])=>`<button class="btn sm${styTab===k?'':' ghost'}" data-st="${k}">${n}</button>`).join('');
-  $('styBody').innerHTML=h+'<p class="note" style="margin-top:8px">屬性、奧義和熟練度只在單人模式生效；組隊副本只看主流派。</p>'}
+  $('styBody').innerHTML=h+'<p class="note" style="margin-top:8px">屬性・奧義・熟練度：僅單人模式</p>'}
 function bldButtons(){return ['balance','melee','ranged','area','crit'].map(b=>{const n=buildCount(SV.job,b),on=curBuild()===b,bs=buildSkill(SV.job,b);return `<button class="bld${on?' on':''}" data-build="${b}"><b>${buildName(SV.job,b)}</b><small>${BUILDS[b].d}</small>${bs?`<small class="note">流派招式：<b style="color:#3a2a10"><span style="display:inline-block;width:.8em;height:.8em;border-radius:50%;background:${bs.c};box-shadow:0 0 0 1.5px #0004;margin-right:3px;vertical-align:-1px"></span>${bs.n}</b>（${MECH[bs.k].d(skDmg(bs,1),1,bs.x).replace(/，?傷害.*$/,'')}）・這一類招式共 ${n} 招${n<4?`（招式少，主打傷害再 +${8*(4-n)}%）`:''}</small>`:''}</button>`}).join('')}
 function styleClick(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='styClose'){$('bldov').classList.add('hide');if(state==='hub')renderHub();return}
@@ -970,7 +970,7 @@ function drawCard(pc,cid){const c=pc.getContext('2d'),w=pc.width,h=pc.height,cd=
   c.font='700 11px "Noto Sans TC", sans-serif';c.fillStyle='#8a6a3a';c.fillText(SLOTN[cd.slot]+'卡',w/2,h*.91)}
 function paintItems(root){for(const pc of (root||document).querySelectorAll('canvas[data-card]'))drawCard(pc,pc.dataset.card);for(const pc of (root||document).querySelectorAll('canvas[data-it]')){const it=ITEMREF[pc.dataset.it];if(it)drawItemIcon(pc,it)}}
 /* ---------- base stats ---------- */
-const STATS=[['str','力量','STR','物理招式傷害 +0.8%'],['agi','敏捷','AGI','移動速度 +0.25%、閃避 +0.15%、冷卻 -0.1%'],['vit','體力','VIT','生命 +3 和 +0.6%、受到傷害 -0.1%'],['int','智力','INT','魔法招式傷害 +0.8%、範圍 +0.3%'],['dex','靈巧','DEX','遠程招式傷害 +0.8%、冷卻 -0.15%'],['luk','幸運','LUK','爆擊率 +0.2%、爆擊傷害 +0.4%、金幣 +0.3%']];
+const STATS=[['str','力量','STR','物理 +0.8%'],['agi','敏捷','AGI','移速 +0.25%・閃避 +0.15%・冷卻 −0.1%'],['vit','體力','VIT','生命 +3 & +0.6%・受傷 −0.1%'],['int','智力','INT','魔法 +0.8%・範圍 +0.3%'],['dex','靈巧','DEX','遠程 +0.8%・冷卻 −0.15%'],['luk','幸運','LUK','爆擊 +0.2%・爆傷 +0.4%・金幣 +0.3%']];
 const STAT_MAX=99,REB_MAX=10,REB_PTS=60;
 const statCost=x=>Math.floor((x-1)/10)+2;
 const stv=k=>Math.max(1,Math.min(STAT_MAX,((SV.stats||{})[k])|0||1));
@@ -1054,7 +1054,7 @@ function jstAuto(){SV.jst=SV.jst||{};const pages=jtPages(),cur=pages[pages.lengt
 let jtSel=null,jtPg=null;
 const JPN={sw:{atk:'劍術修練',hp:'騎士體魄',crit:'弱點看破'},mg:{atk:'魔力修練',hp:'魔法護盾',crit:'元素共感'},ar:{atk:'弓術修練',hp:'野外求生',crit:'鷹之眼'},ac:{atk:'信仰之力',hp:'祝福',crit:'神聖洞察'},me:{atk:'推車熟練',hp:'粗壯手臂',crit:'精明眼光'},th:{atk:'匕首修練',hp:'閃避本能',crit:'背刺'},sn:{atk:'見習之心',hp:'努力不懈',crit:'好運氣'},gs:{atk:'槍械熟練',hp:'牛仔精神',crit:'神槍手'}};
 const jpName=pk=>((JPN[JM[SV.job].line]||{})[pk])||JP[pk][0];
-function styleAllHTML(){const keep=styTab;let out='';for(const [t,n] of [['main','主流派（選一條路，隨時可換）'],['elem','屬性'],['keys','奧義'],['syn','共鳴'],['mast','熟練度']]){styTab=t;try{renderStyle()}catch(e){}out+=`<h4 class="jth">${n}</h4>`+$('styBody').innerHTML.replace(/<p class="note" style="margin-top:8px">屬性、奧義和熟練度只在單人模式生效[^<]*<\/p>/,'')}styTab=keep;return `<div class="jtsty"><p class="note">流派是技能樹的分支：主流派決定開場招式和主打加成；屬性、奧義是額外特性，主流派＋屬性配對會觸發共鳴。屬性、奧義和熟練度只在單人模式生效。</p>${out}</div>`}
+function styleAllHTML(){const keep=styTab;let out='';for(const [t,n] of [['main','主流派（選一條路，隨時可換）'],['elem','屬性'],['keys','奧義'],['syn','共鳴'],['mast','熟練度']]){styTab=t;try{renderStyle()}catch(e){}out+=`<h4 class="jth">${n}</h4>`+$('styBody').innerHTML.replace(/<p class="note" style="margin-top:8px">屬性・奧義・熟練度：僅單人模式[^<]*<\/p>/,'')}styTab=keep;return `<div class="jtsty"><p class="note">主流派 → 開場招式・主打加成｜主流派 + 屬性 = 共鳴｜屬性・奧義・熟練度僅單人</p>${out}</div>`}
 function jstHTML(){jstMigrate();const pages=jtPages(),left=SV.tpe-jtSpent();if(jtPg!=='sty'&&(jtPg===null||jtPg>=pages.length))jtPg=pages.length-1;const pg=pages[jtPg==='sty'?pages.length-1:jtPg];
   let h=`<div class="jt"><div class="jthead"><b>技能樹</b><span class="note">剩餘 <b style="color:${left>0?'#c0392b':'inherit'}">${left}</b> 點（每升 1 Job Lv 得 1 點）・重置免費</span><span class="jtbtns"><button class="btn sm" id="jtAuto" ${left>0?'':'disabled'}>自動幫我點</button><button class="btn sm ghost" id="jtReset">全部重置</button></span></div>`;
   if(SV.jstNote)h+=`<p class="lvtip">🌟 「天賦」改成每個職業自己的<b>技能樹</b>了！你原本的天賦點數已經全部退還，可以重新點，或按「自動幫我點」。</p>`;
@@ -1090,7 +1090,7 @@ function calcStats0(){
   st.lo=Math.min(.95,.72+(stv('dex')-1)*.0015+(JM[SV.job]?JM[SV.job].tier:0)*.035);
   st.exp+=comfortExp()/100;
   if(SV.pet&&PM[SV.pet]){const [k,v]=petBon(SV.pet);applyMod(st,k,v)}
-  {const r=1-st.cd;if(r>.3)st.cd=1-(.3+(r-.3)*.45)}st.drRaw=st.dr;st.dr=DR_CAP*(1-Math.exp(-Math.max(0,st.dr)/DR_CAP));st.dodgeRaw=st.dodge;st.dodge=DG_CAP*(1-Math.exp(-Math.max(0,st.dodge)/DG_CAP));st.hp=Math.round(st.hp*(1+st.hpPct));st.hp=Math.round(st.hp*(JHP[SV.job]||1));return st;
+  {const r=1-st.cd;st.cdRaw=r;if(r>.3)st.cd=1-(.3+(r-.3)*.45)}st.drRaw=st.dr;st.dr=DR_CAP*(1-Math.exp(-Math.max(0,st.dr)/DR_CAP));st.dodgeRaw=st.dodge;st.dodge=DG_CAP*(1-Math.exp(-Math.max(0,st.dodge)/DG_CAP));st.hp=Math.round(st.hp*(1+st.hpPct));st.hp=Math.round(st.hp*(JHP[SV.job]||1));return st;
 }
 
 /* ---------- drawing helpers ---------- */
@@ -2845,7 +2845,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.65.0';
+const VERSION='0.65.1';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2859,6 +2859,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.65.1',d:'12/02',t:'說明精簡',items:[['調整','屬性頁只顯示數字，點 ⓘ 才看公式（冷卻、受傷減少、閃避會顯示堆疊值和實際值）'],['調整','流派、屬性、共鳴、奧義、精煉、屬性點、骨頭來源的說明改成簡短的公式寫法']]},
  {v:'0.65.0',d:'12/02',t:'冷卻與卡片平衡',items:[['調整','技能冷卻縮短的幅度變小：技能每升一級冷卻 -3%（原本 -6%），職業「專注」每級 -2%，冷卻相關的增益、遺物、祝福、巔峰點數也一起降低，招式不會再快到連續施放'],['調整','冷卻卡片的效果降低（3%～6%）'],['調整','卡片插槽數量調整：武器最多 2 個插槽（神話以上 3 個），防具和飾品最多 1 個。超出的卡片已經自動拆下並放回卡冊，不會不見'],['調整','精煉加成調整：武器每 +1 增加 4%，防具和飾品每 +1 增加 2%']]},
  {v:'0.64.0',d:'12/02',t:'隱私權政策・防作弊',items:[['新增','隱私權政策與使用條款：說明遊戲收集哪些資料、怎麼申請刪除帳號，以及遊戲規則（設定頁、登入畫面都有連結）'],['新增','世界魔王成績改由伺服器檢查：開打和結束時間、傷害上限都會核對，造假的成績不會上排行榜'],['新增','排行榜加上防灌資料和無限之塔層數合理性檢查']]},
  {v:'0.63.2',d:'12/02',t:'聖誕老狗加強',items:[['調整','中途魔王「搗蛋聖誕老狗」的血量和撞擊傷害改成跟該地圖的最終魔王一樣強']]},
@@ -3124,7 +3125,7 @@ function renderHub0(){
       ${(()=>{const s=eqSel,it=SV.eq[s];const lst=SV.inv.filter(x=>x.slot===eqType(s)).sort((a,b)=>itemScore(b)-itemScore(a));
         return `<h3>${SLOTG[s]} ${SLOTN[s]}${s==='acc'?'（左）':s==='acc2'?'（右）':''}</h3>${it?itemHTML(it,`${smithMode?`${canIns(it)||it.cards.length?`<button class="btn sm" data-ins="${it.id}">${canIns(it)?'插卡':'卡片'}</button>`:''}<button class="btn sm" data-ref="${s}" ${SV.zeny<refCost(it)||it.ref>=10||m2().ore<refOre(it)?'disabled':''}>精煉 ${it.ref>=10?'MAX':`+${it.ref+1}（成功率 ${Math.round(REF_P[it.ref+1]*100)}%）・${refCost(it)} 金幣＋🪨${refOre(it)}`}</button>${it.rar<RAR.length-1&&!it.uq?`<button class="btn sm" data-asc="${s}" ${m2().asc<ASC_COST[it.rar]||(m2().void||0)<(VOID_COST[it.rar]||0)||SV.zeny<ascZeny(it)||!SV.inv.some(x=>x.slot===eqType(s)&&ascFod(x,it))?'disabled':''}>升階→${RAR[it.rar+1].n}・💎${ASC_COST[it.rar]}${VOID_COST[it.rar]?`＋🔮${VOID_COST[it.rar]}`:''}＋${ascZeny(it)} 金幣＋1 件${it.rar>=4?RAR[it.rar>=6?5:4].n+'以上的':''}${SLOTN[s]}</button>`:''}<button class="btn sm" data-star="${s}" ${(it.star||0)>=5||SV.zeny<starCost(it)||!SV.inv.some(x=>x.slot===eqType(s)&&!x.uq&&x.set===undefined)?'disabled':''}>升星 ${(it.star||0)>=5?'MAX':`★${(it.star||0)+1}・${starCost(it)} 金幣＋1 件${SLOTN[s]}`}</button>`:`<button class="btn sm" data-smith="${s}">🔨 精煉・升階・升星・插卡</button>`}<button class="btn sm ghost" data-uneq="${s}">卸下</button>`):`<div class="it"><div class="nm"><strong>${SLOTN[s]}</strong><small>空的，打倒菁英怪或到商店開寶箱拿裝備</small></div></div>`}
         <h3>可以換上的${SLOTN[s]}（${lst.length}）</h3><div class="items">${lst.length?lst.map(x=>itemHTML(x,`${cmpTxt(x)}<button class="btn sm" data-eq="${x.id}" data-to="${s}" ${canWear(x)?'':'disabled'}>換上</button>`)).join(''):'<p class="note">背包裡沒有這個部位的裝備。</p>'}</div>`})()}
-      ${smithMode?`<div class="box" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center"><b>素材</b>${Object.entries(M2N).map(([k,[n,g]])=>`<span>${g} ${n} <b>${m2()[k]||0}</b></span>`).join('')}<button class="btn sm ghost" data-buyore="1" ${SV.zeny<oreCost()?'disabled':''} style="margin:0">買礦石（${oreCost()} 金幣）</button><button class="btn sm ghost" data-buyprot="1" ${SV.bones<15?'disabled':''} style="margin:0">買保護卷（🦴15）</button><label class="note" style="margin:0"><input type="checkbox" id="useProt" ${SV.useProt?'checked':''}> 精煉 +7 以上時使用保護卷（失敗不會碎）</label>${SV.refMsg?`<p class="note" style="width:100%;margin:2px 0 0;font-weight:900;color:${SV.refMsg[1]}">${SV.refMsg[0]}</p>`:''}<p class="note" style="width:100%;margin:0">精煉 +1～+4 必定成功，+5 起會失敗：失敗退 1 級，目前 +7 以上失敗有 40% 機率讓裝備碎掉（插的卡片也會一起消失）。</p></div>`:`<p class="note">🔨 精煉、升階、升星、插卡要到「工匠犬・大熊」的工坊；點裝備格的「精煉・升階・升星・插卡」，狗狗會自己走過去。</p>`}
+      ${smithMode?`<div class="box" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center"><b>素材</b>${Object.entries(M2N).map(([k,[n,g]])=>`<span>${g} ${n} <b>${m2()[k]||0}</b></span>`).join('')}<button class="btn sm ghost" data-buyore="1" ${SV.zeny<oreCost()?'disabled':''} style="margin:0">買礦石（${oreCost()} 金幣）</button><button class="btn sm ghost" data-buyprot="1" ${SV.bones<15?'disabled':''} style="margin:0">買保護卷（🦴15）</button><label class="note" style="margin:0"><input type="checkbox" id="useProt" ${SV.useProt?'checked':''}> 精煉 +7 以上時使用保護卷（失敗不會碎）</label>${SV.refMsg?`<p class="note" style="width:100%;margin:2px 0 0;font-weight:900;color:${SV.refMsg[1]}">${SV.refMsg[0]}</p>`:''}<p class="note" style="width:100%;margin:0">+1～+4：100%｜+5 起失敗 −1 級｜+7 起失敗 40% 碎裝（含卡）</p></div>`:`<p class="note">🔨 精煉・升階・升星・插卡 → 工匠犬・大熊</p>`}
       <h3>背包（${SV.inv.length}/${BAG}）　<button class="btn sm ghost" id="sellLow">賣掉所有普通、精良</button></h3><div class="items">${inv.length?inv.map(it=>itemHTML(it,`${cmpTxt(it)}${smithMode&&(canIns(it)||it.cards.length)?`<button class="btn sm ghost" data-ins="${it.id}">${canIns(it)?'插卡':'卡片'}</button>`:''}<button class="btn sm" data-eq="${it.id}" ${canWear(it)?'':'disabled'}>裝備</button><button class="btn sm ghost" data-sto="${it.id}" ${SV.stor.length>=STOR?'disabled':''}>放倉庫</button><button class="btn sm ghost" data-sell="${it.id}">賣 ${sellVal(it)}</button>`)).join(''):'<p class="note">背包是空的。</p>'}</div>
       <h3 data-anchor="stor">倉庫（${SV.stor.length}/${STOR}）　<span class="note">所有狗狗共用：把裝備放進來，換另一隻狗就能拿出來用</span></h3>${SV.invMoved?`<p class="note" style="color:#b86a10;font-weight:700">背包改成每隻狗各自一個，原本背包裡的 ${SV.invMoved} 件裝備都先放進倉庫了，要用的拿出來就好。</p>`:''}<div class="items">${SV.stor.length?SV.stor.slice().sort((a,b)=>b.rar-a.rar||b.stage-a.stage).map(it=>itemHTML(it,`<button class="btn sm" data-wd="${it.id}" ${SV.inv.length>=BAG?'disabled':''}>拿到背包</button>`)).join(''):'<p class="note">倉庫是空的。</p>'}</div>`;
   }else if(tab==='card'){
@@ -3146,7 +3147,7 @@ function renderHub0(){
     H.innerHTML=`<h3>抽毛色　<span class="note">🦴 狗骨頭 ${SV.bones}　碎片 ${SV.pieces}/10</span></h3>
       <div class="box gacha"><p class="note">毛色只改狗狗的花色，一半的機率會抽到你現在這隻狗的毛色。機率：SSR 3%、SR 17%、R 80%。十連抽保底一個 SR 以上；連續 60 抽沒中 SSR，第 60 抽必中（目前已累積 ${SV.pity} 抽）。每抽到一款造型，就會永久增加一點能力，<b>不用穿上也有效</b>，收越多越強。抽到重複的會讓那款升星（最多 ★3，每顆星加成 +35%）；滿星後再重複才變成碎片，10 個碎片換 1 根骨頭。集滿同一隻狗的所有毛色，額外再加傷害 +1.5%。</p>
       <p class="bonesnow">你現在有 <b>🦴 ${SV.bones}</b> 根骨頭</p><button class="btn" data-pull="1" ${SV.bones<1?'disabled':''}>單抽　🦴1</button><button class="btn" data-pull="10" ${SV.bones<10?'disabled':''}>十連抽　🦴10</button><button class="btn ghost" data-buybone="1" ${boneBuyN()>=BONE_DAY||SV.zeny<boneCost()?'disabled':''}>${boneBuyN()>=BONE_DAY?'今天換完了（明天再來）':`用 ${boneCost().toLocaleString()} 金幣換 1 根骨頭（今天還能換 ${BONE_DAY-boneBuyN()} 根）`}</button>
-      <p class="note">骨頭來源：每次出戰 +1、通關 +3、第一次通關一個關卡 +10、每升 1 Base Lv +1、轉職 +5。</p></div>
+      <p class="note">🦴 出戰 +1｜通關 +3｜首通 +10｜Base Lv +1｜轉職 +5</p></div>
       ${(()=>{const cm=collectionMods(),ks=Object.keys(cm.m);return `<div class="box"><strong>收藏加成（已經算進角色能力）</strong><p style="margin:4px 0 0;font-size:14px">${ks.length?modTxt(ks.map(k=>[k,cm.m[k]])):'還沒有，抽到造型就會開始累積。'}${cm.sets.length?`<br><span class="note">集滿全套：${cm.sets.map(b=>B[b][0]).join('、')}（每套傷害 +${SET_BONUS}%）</span>`:''}</p></div>`})()}
       <h3>毛色收藏（${got}/${total}）　<span class="note">只能換自己品種的毛色，其他品種的毛色算收藏加成</span></h3>
       <div class="secs">${[['all','全部'],...(lastPull.skin.length?[['new','剛抽到']]:[]),...Object.keys(B).map(bk=>[bk,B[bk][0]])].map(([k,n])=>`<button class="btn sm ${skinSec===k?'':'ghost'}" data-ssec="${k}">${n}</button>`).join('')}</div>
@@ -3457,9 +3458,9 @@ function openRebirth(){const r=(SV.reb||0)+1;$('rebT').textContent=`第 ${r} 次
 function doRebirth(){if(SV.blv<99||(SV.reb||0)>=REB_MAX)return;SV.reb=(SV.reb||0)+1;if(SV.reb===1)SV.tpe++;SV.blv=1;SV.bxp=0;SV.stats={};save();$('rebov').classList.add('hide');sfx('win');try{netRetrack()}catch(e){}renderHub();showTip('reb'+SV.reb,'轉生成功！',`你現在是 <b>${SV.reb} 轉</b>的狗狗了，多了 ${REB_PTS*SV.reb} 點屬性點。<br>記得到「角色」分頁重新分配屬性！`,true)}
 function statBox(){const left=statLeft(),reb=SV.reb||0;
   return `<div class="box statbox"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><strong>基礎屬性${reb?`<span class="rebb">${reb} 轉</span>`:''}</strong><span class="note">這個職業主要是 ${dtTag({dt:jobDT(SV.job)})} 傷害（吃${DTN[jobDT(SV.job)][2]}）　剩餘點數 <b style="font-size:18px;color:${left?'#c0392b':'#5a4a34'}">${left}</b></span></div>
-   <div class="sgrid">${STATS.map(([k,n,en,d])=>{const v=stv(k),c=statCost(v),can=v<STAT_MAX&&left>=c;return `<div class="srow"><b class="sn">${n}<small>${en}</small></b><b class="sv">${v}</b><span class="sd">每點 ${d}</span><span class="sb"><button class="btn sm" data-st="${k}" data-n="1" ${can?'':'disabled'} aria-label="${n} 加 1 點">+1</button><button class="btn sm ghost" data-st="${k}" data-n="10" ${can?'':'disabled'} aria-label="${n} 加 10 點">+10</button></span><small class="sc">下一點要 ${v>=STAT_MAX?'—':c} 點</small></div>`}).join('')}</div>
+   <div class="sgrid">${STATS.map(([k,n,en,d])=>{const v=stv(k),c=statCost(v),can=v<STAT_MAX&&left>=c;return `<div class="srow"><b class="sn">${n}<small>${en}</small></b><b class="sv">${v}</b><span class="sd">/點：${d}</span><span class="sb"><button class="btn sm" data-st="${k}" data-n="1" ${can?'':'disabled'} aria-label="${n} 加 1 點">+1</button><button class="btn sm ghost" data-st="${k}" data-n="10" ${can?'':'disabled'} aria-label="${n} 加 10 點">+10</button></span><small class="sc">花費 ${v>=STAT_MAX?'—':c}</small></div>`}).join('')}</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="stAuto" ${left>=2?'':'disabled'}>依職業推薦自動配點</button><button class="btn sm ghost" id="stReset">全部重置（免費）</button>${SV.blv>=99&&reb<REB_MAX?`<button class="btn sm" id="rebBtn" style="background:linear-gradient(90deg,#ff9a9a,#ffd36b,#9be36b,#6bc8ff,#c9a2ff)">轉生</button>`:''}</div>
-   ${(()=>{const c=calcStats(),lo=c.lo||.75;return `<p class="note" style="margin:6px 0 0">⚔️ <b>傷害浮動</b>：每一下會在 <b>${Math.round(lo*DMG_NORM*100)}%～${Math.round(DMG_NORM*100)}%</b> 之間隨機，爆擊一定打最大值。靈巧越高、轉職越多，最低傷害越高、越穩定。</p>`})()}<p class="note" style="margin:6px 0 0">每升一級都會拿到屬性點，等級越高拿越多；屬性越高，加一點要花的點數越多（最高 ${STAT_MAX}）。${reb<REB_MAX?`Base Lv 99 可以<b>轉生</b>：等級回到 1，但永久多 ${REB_PTS} 點屬性點（最多 ${REB_MAX} 轉）。`:'已經是最高轉生次數了！'}${SV.reb?` 目前 ${SV.reb} 轉加成：經驗 +${Math.round((.2+.1*(SV.reb-1))*100)}%${SV.reb>=3?'、開場多一次升級':''}${SV.reb>=5?'、招式傷害 +10%':''}${SV.reb>=7?'、生命 +10%':''}${SV.reb>=10?'、傷害再 +10%':''}。`:''}</p></div>${paraBox()}`}
+   ${(()=>{const c=calcStats(),lo=c.lo||.75;return `<p class="note" style="margin:6px 0 0">⚔️ <b>傷害浮動</b>：每一下會在 <b>${Math.round(lo*DMG_NORM*100)}%～${Math.round(DMG_NORM*100)}%</b> 之間隨機，爆擊一定打最大值。靈巧越高、轉職越多，最低傷害越高、越穩定。</p>`})()}<p class="note" style="margin:6px 0 0">每級點數 = 3 + ⌊Lv ÷ 5⌋｜加 1 點花費 = 2 + ⌊(屬性 − 1) ÷ 10⌋｜上限 ${STAT_MAX}<br>${reb<REB_MAX?`轉生（Base Lv 99）：Lv → 1，屬性點 +${REB_PTS}（最多 ${REB_MAX} 轉）`:'已達最高轉生'}${SV.reb?`<br>${SV.reb} 轉：經驗 +${Math.round((.2+.1*(SV.reb-1))*100)}%${SV.reb>=3?'、開場多一次升級':''}${SV.reb>=5?'、招式傷害 +10%':''}${SV.reb>=7?'、生命 +10%':''}${SV.reb>=10?'、傷害再 +10%':''}`:''}</p></div>${paraBox()}`}
 function paraBox(){const lv=SV.para||0;if(SV.blv<99&&!lv)return '';const left=paraLeft(),A=SV.pAlloc||{};return `<div class="box"><strong>巔峰等級 ★${lv}</strong>　<span class="note">Base Lv 99 之後的經驗會累積成巔峰等級，每升一級得 1 點，可以加在下面任一項（沒有上限）　剩餘 <b style="font-size:16px;color:${left?'#c0392b':'#5a4a34'}">${left}</b></span><div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,(SV.pxp||0)/pNeed(lv)*100)}%"></i></div><div class="sgrid">${PARA.map(([k,n,d,per,u,cap])=>{const c=A[k]||0,v=cap?Math.min(cap,c*per):c*per;return `<div class="srow"><b class="sn">${n}<small>${d}</small></b><b class="sv">${c}</b><span class="sd">${d} +${Math.round(v*10)/10}${u}${cap?`（最多 ${cap}${u}）`:''}</span><span class="sb"><button class="btn sm" data-para="${k}" ${left>0&&!(cap&&c*per>=cap)?'':'disabled'}>+1</button></span></div>`}).join('')}</div><button class="btn sm ghost" data-para="reset">重置巔峰點（免費）</button></div>`}
 const RNAMES=['麻糬','布丁','豆花','小米','芝麻','湯圓','可樂','奶茶','饅頭','團子','波波','餅乾','肉鬆','花生','黑糖','雪球','阿福','球球','嘟嘟','皮皮','旺財','咖啡','起司','布朗尼'];
 let nameAfter=null;
@@ -4243,6 +4244,7 @@ function hbScroll(el,blk){const H=$('hbody');if(!H||!el)return;const r=el.getBou
 function backToTown(){blurActive();show(null);state=inHouse?'house':'town';last=performance.now();renderTownUI()}
 function goTown(){G=null;inHouse=false;state='town';show(null);document.body.classList.add('app');document.body.classList.remove('playing');TP.x=0;TP.y=110;TP.go=TP.tgt=null;playMusic('town');renderTownUI();blurActive();{let n=0;const tryL=()=>{if(state!=='town')return;if([...document.querySelectorAll('.ov')].some(o=>!o.classList.contains('hide'))){if(++n<20)setTimeout(tryL,1500);return}loginCheck()};setTimeout(tryL,900)}
   if((SV.runs||0)>=1)showTip('town2','主城操作','・<b>走路</b>：電腦用方向鍵／WASD；手機按住畫面拖曳，或點一下想去的地方<br>・<b>使用功能</b>：直接<b>點 NPC</b>，狗狗會自己走過去打開；或走到 NPC 旁邊按下方黃色按鈕（電腦可按 E／空白鍵／Enter）<br>・NPC 頭上的<b>黃色標籤</b>是他負責的功能，有紅色 <b>!</b> 代表有事要處理<br>・不想走路也可以按下方「出戰」「選單」<br>・按 <kbd>Esc</kbd> 可以關掉視窗')}
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.sr.fx');if(t)t.classList.toggle('op')});
 function blurActive(){try{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}catch(e){}}
 const MODALS=['loginov','bldov','rankov','stlogov','rebov','nameov','moveov','acctov','newsov','tipov','pullov','resumeov','breedov','jobov','chestov','shrineov'];
 const modalOpen=()=>MODALS.some(id=>{const el=$(id);return el&&!el.classList.contains('hide')});
@@ -4254,18 +4256,17 @@ function leaveHouse(){const wasVisit=!!VISIT;VISIT=null;closeEmoteBar();inHouse=
 const capV=(v,c)=>`${v>c+.0005?'<span style="color:#ff6b6b">':''}${Math.round(Math.min(v,99)*1000)/10}%${v>c+.0005?'</span>':''}<small style="opacity:.6">／${Math.round(c*100)}%</small>`;
 function statSheet(){openPanel('stat')}
 function statSheetHTML(){const st=calcStats(),j=JM[SV.job],pc=v=>(Math.round(v*1000)/10)+'%',sc=setCount();
-  const row=(n,v,tip)=>`<div class="sr"><span>${n}${tip?`<small>${tip}</small>`:''}</span><b>${v}</b></div>`;
+  const row=(n,v,f)=>`<div class="sr${f?' fx':''}"><span>${n}${f?' <i class="fi">ⓘ</i><small>'+f+'</small>':''}</span><b>${v}</b></div>`;
   const eq=EQK.map(s=>{const it=SV.eq[s];return `<div class="sr"><span>${SLOTN[s]}</span><b style="color:${it?RAR[it.rar].c:'#999'}">${it?`${RAR[it.rar].n} ${it.n}${it.ref?' +'+it.ref:''}${it.star?' '+'★'.repeat(it.star):''}${(it.cards||[]).length?`（卡 ${it.cards.length}）`:''}`:'（空）'}</b></div>`}).join('');
-  const sets=Object.entries(sc).filter(([k,n])=>n>=2).map(([k,n])=>`<div class="sr"><span>${SETS[k].n}套裝 ${n}/3</span><b style="font-size:12px">${n>=3?'2、3 件效果都生效':'2 件效果生效'}</b></div>`).join('');
-  const base=STATS.map(([k,n,ab])=>`${ab} ${stv(k)}`).join('　');
+  const sets=Object.entries(sc).filter(([k,n])=>n>=2).map(([k,n])=>`<div class="sr"><span>${SETS[k].n}套裝</span><b style="font-size:12px">${n}/3</b></div>`).join('');
+  const base=STATS.map(([k,n,ab])=>`${ab} ${stv(k)}`).join('　'),bn=(BNAME[JM[SV.job].line]||{})[curBuild()]||BUILDS[curBuild()].n+'流';
   return `<div class="srh">${dogName()}　<small>${j.n}・Base Lv ${SV.blv}${SV.para?` ★${SV.para}`:''}・Job Lv ${SV.jlv}${SV.reb?`・轉生 ${SV.reb}`:''}</small></div>
    <p class="note" style="margin:2px 0 8px">${base}</p>
-   <p class="note" style="margin:-4px 0 8px">流派：<b>${(BNAME[JM[SV.job].line]||{})[curBuild()]||BUILDS[curBuild()].n+'流'}</b>　${BUILDS[curBuild()].d}（出戰時才套用，下面的數字不含流派）</p>
-   <h4>戰鬥</h4>${row('傷害 %','×'+st.dmg.toFixed(2),'等級、技能樹、裝備、卡片、公會等全部相加')}${row('最終傷害','×'+(st.fdm||1).toFixed(2),'專屬裝、轉生：彼此相乘，很稀有')}${row('爆擊率',capV(st.crit,CRIT_CAP),st.crit>CRIT_CAP?`多出的 ${Math.round((st.crit-CRIT_CAP)*100)}% 沒有效果，可以換掉一些爆擊詞條`:'')}${row('爆擊傷害','×'+st.critD.toFixed(2))}${row('招式冷卻縮短',capV(1-st.cd,.62),1-st.cd>.3?'超過 30% 的部分效果打折':'')}${row('招式範圍','×'+st.area.toFixed(2))}${row('傷害浮動',Math.round((st.lo||.75)*100)+'%～100%','DEX、轉職越高越穩定')}${st.bossDmg?row('對菁英/魔王傷害','+'+pc(st.bossDmg)):''}${row('物理／遠程／魔法招式','×'+st.phy.toFixed(2)+'／×'+st.rng.toFixed(2)+'／×'+st.mgc.toFixed(2),'STR／DEX／INT')}
-   <h4>生存</h4>${row('最大生命',Math.round(st.hp))}${row('每秒回復',(Math.round(st.regen*10)/10))}${row('受到傷害減少',capV(st.dr,.6),st.drRaw>st.dr+.005?`越堆越少：堆了 ${pc(st.drRaw)}，實際 ${pc(st.dr)}`:'')}${row('閃避',capV(st.dodge||0,.35),(st.dodgeRaw||0)>(st.dodge||0)+.005?`越堆越少：堆了 ${pc(st.dodgeRaw)}，實際 ${pc(st.dodge)}`:'')}${st.leech?row('擊倒回血','+'+Math.round(st.leech*10)/10):''}${st.revive?row('復活次數',st.revive):''}
+   ${row('流派',bn,BUILDS[curBuild()].d+'<br>（出戰時套用，下方數值不含）')}
+   <h4>戰鬥</h4>${row('傷害 %','×'+st.dmg.toFixed(2),'1 + Σ(等級, 技能樹, 裝備, 卡片, 公會…)')}${row('最終傷害','×'+(st.fdm||1).toFixed(2),'Π(專屬裝 ×1.02/件, 轉生 5・10 轉 ×1.03)')}${row('爆擊率',capV(st.crit,CRIT_CAP),'上限 100%，超過無效')}${row('爆擊傷害','×'+st.critD.toFixed(2))}${row('招式冷卻縮短',capV(1-st.cd,.62),`實際 = 30% + (堆疊 − 30%) × 0.45<br>堆疊 ${pc(st.cdRaw||0)}`)}${row('招式範圍','×'+st.area.toFixed(2))}${row('傷害浮動',Math.round((st.lo||.75)*100)+'%～100%','下限 = 72% + DEX × 0.15% + 轉職 × 3.5%（≤95%）')}${st.bossDmg?row('對菁英/魔王傷害','+'+pc(st.bossDmg)):''}${row('物理／遠程／魔法','×'+st.phy.toFixed(2)+'／×'+st.rng.toFixed(2)+'／×'+st.mgc.toFixed(2),'1 + (STR／DEX／INT − 1) × 0.8%')}
+   <h4>生存</h4>${row('最大生命',Math.round(st.hp))}${row('每秒回復',(Math.round(st.regen*10)/10))}${row('受到傷害減少',capV(st.dr,.6),`實際 = 60% × (1 − e^(−堆疊 ÷ 60%))<br>堆疊 ${pc(st.drRaw||0)}`)}${row('閃避',capV(st.dodge||0,.35),`實際 = 35% × (1 − e^(−堆疊 ÷ 35%))<br>堆疊 ${pc(st.dodgeRaw||0)}`)}${st.leech?row('擊倒回血','+'+Math.round(st.leech*10)/10):''}${st.revive?row('復活次數',st.revive):''}
    <h4>其他</h4>${row('移動速度','×'+st.spd.toFixed(2))}${row('撿取範圍',Math.round(st.mag))}${row('經驗加成','×'+st.exp.toFixed(2))}${row('金幣加成','×'+st.zeny.toFixed(2))}
-   <h4>裝備</h4>${eq}${sets}
-   <p class="note" style="margin-top:8px">這是出戰前的基礎數值；進入關卡後，升級時選的強化、遺物和流派加成會再往上加。</p>`}
+   <h4>裝備</h4>${eq}${sets}`}
 function renderTownUI(){const tu=$('townui');if(!tu||!SV.breed)return;const h=homeData();
   {let gc=$('guideBox');if(!gc){gc=document.createElement('div');gc.id='guideBox';$('townui').appendChild(gc);gc.addEventListener('click',guideClick)}gc.innerHTML=(VISIT||inHouse)?'':guideHTML()}
   $('tinfo').innerHTML=`<b>${esc(dogName())}${SV.reb?`<span class="rebb">${SV.reb} 轉</span>`:''}</b><small>${JM[SV.job].n} · Base Lv ${SV.blv}</small><small>${SV.zeny.toLocaleString()} 金幣　🦴 ${SV.bones}</small>`;

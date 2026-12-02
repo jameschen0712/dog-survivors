@@ -553,3 +553,9 @@
 - 插槽：武器 ≤2（rar≥5 ≤3），其他 ≤1；fitSlots 於 fixNames 遷移（跳過 SV.chars[SV.slot]），多餘卡片退回卡冊
 - 精煉：武器 REF_STEP、其他 REF_STEP/2
 - 各關卡小怪血量對照表已量測（Lv/職業對應 bot，t=60/200 秒）
+
+## V0.65.1 (12/02) 說明精簡
+- 使用者要求：說明改成公式、少解釋（選「只有數字，點 ⓘ 看公式」、全部一起改）
+- statSheet row(n,v,f)：.sr.fx + ⓘ，document click 委派 toggle .op；st.cdRaw 新增
+- BUILDS/ELEM/SYN/KEYS/STATS 文案與流派頁、精煉、屬性點、骨頭說明改成公式寫法
+- 用使用者的 Lv42 快槍牛仔犬神槍流配置模擬：玩具級小怪 4k～10k 血，平均每擊 ~100、最高 ~380，沒有一擊殺（待使用者提供實戰截圖）
