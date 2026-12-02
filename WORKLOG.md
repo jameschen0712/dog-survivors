@@ -817,3 +817,10 @@
 
 ## V0.85.3 (12/02)
 - 詞條品質 6→8 級：AT_N=8、AT_W 維持 .55/6、AT_MAX=.7+8W≈1.433；AT_P=[34,27,18,11,6,3,.7,.3]；深淵/虹光徽章用漸層；舊詞條 f≤1.25 品質不變。
+
+## V0.86.0 (12/02) 技能樹 2.0
+- 三頁：招式(sk)／路線(rt)／通用(gen)。節點 id：k:<skill>(0~5) m:<skill>(1~3 改造, 花 1 點) r:<route>(1) rs:<route>:<i>(0~5) rk:<route>(1|2 二選一, 花 1 點) rc:<route>(1) p:<JP>。
+- SKMOD[mech] = [名,圖,說明,{x,xadd,dm,cd,ar,rep,rk,hit:{burn,poison,slow,stun,chain,leech,exe,crit,vuln},kill:{boom}}]；RT[line][route] = {st,ka,kb,c}；KST 效果類型。
+- 戰鬥 hook：jtRunInit(開場) smApply/smCd/smAr/smRep(updWeapons) smDm(skDmg) jtHitMul/jtCrit/jtProc(hurt) jtKill(kill) jtTick(每幀) G.shV(damageP 護盾)；tickDots 也吃 G.mdot。
+- curBuild() 改看 SV.jst 的 r:；crit 流派移除（共鳴 crit_* 改 melee_*）。SV.jstV=2 遷移：全部退點，舊流派自動選路線。
+- 注意：MODS 名稱已被挑戰詞綴用掉，招式改造叫 SKMOD。
