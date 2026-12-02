@@ -64,3 +64,101 @@ end $$;
 drop trigger if exists saves_bp_guard on public.saves;
 create trigger saves_bp_guard before update on public.saves
   for each row execute function public.bp_guard();
+
+-- 修正：裝備升星上限是 ★5（v3 誤寫成 ★3），重新定義存檔檢查
+create or replace function public.saves_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  o jsonb := case when tg_op = 'UPDATE' then old.data else null end;
+  d jsonb := new.data;
+  mins numeric := case when tg_op = 'UPDATE' then greatest(1, least(1440, extract(epoch from now() - old.updated_at) / 60)) else 0 end;
+  fixes jsonb := '[]'::jsonb;
+  k text; cap numeric; ov numeric; nv numeric;
+  it jsonb; bad int := 0; arr jsonb; i int;
+begin
+  -- 4a) 數值增加上限（每次上傳相對上一份）
+  if o is not null then
+    for k, cap in select * from (values
+        ('zeny',    2000000 + 3000000 * mins),
+        ('bones',   300 + 40 * mins),
+        ('blv',     3 + mins / 3),
+        ('jlv',     5 + mins / 2),
+        ('reb',     1),
+        ('para',    5 + mins),
+        ('xbell',   100 + 40 * mins),
+        ('raidTok', 30 + 6 * mins),
+        ('pieces',  50 + 10 * mins)
+      ) v(k, cap)
+    loop
+      ov := public.jnum(o, k); nv := public.jnum(d, k);
+      if nv - ov > cap then
+        d := jsonb_set(d, array[k], to_jsonb(ov + floor(cap)));
+        fixes := fixes || jsonb_build_object('k', k, 'old', ov, 'new', nv, 'cap', floor(cap));
+      end if;
+    end loop;
+  else
+    -- 第一次上傳（訪客註冊）：絕對上限
+    if public.jnum(d, 'zeny') > 20000000 then
+      fixes := fixes || jsonb_build_object('k', 'zeny', 'new', public.jnum(d, 'zeny'), 'cap', 20000000);
+      d := jsonb_set(d, '{zeny}', to_jsonb(20000000));
+    end if;
+    if public.jnum(d, 'bones') > 20000 then
+      fixes := fixes || jsonb_build_object('k', 'bones', 'new', public.jnum(d, 'bones'), 'cap', 20000);
+      d := jsonb_set(d, '{bones}', to_jsonb(20000));
+    end if;
+  end if;
+
+  -- 4b) 等級和轉生的絕對上限
+  if public.jnum(d, 'blv') > 99 then d := jsonb_set(d, '{blv}', '99'); fixes := fixes || '{"k":"blv>99"}'; end if;
+  if public.jnum(d, 'reb') > 10 then d := jsonb_set(d, '{reb}', '10'); fixes := fixes || '{"k":"reb>10"}'; end if;
+  if public.jnum(d, 'jlv') > 60 then d := jsonb_set(d, '{jlv}', '60'); fixes := fixes || '{"k":"jlv>60"}'; end if;
+
+  -- 4c) 屬性點不能超過等級給的總數：超過就全部退回（重新配點）
+  if public.stat_spent(d -> 'stats') > public.stat_total(public.jnum(d, 'blv')::int, public.jnum(d, 'reb')::int) then
+    fixes := fixes || jsonb_build_object('k', 'stats', 'spent', public.stat_spent(d -> 'stats'),
+      'total', public.stat_total(public.jnum(d, 'blv')::int, public.jnum(d, 'reb')::int));
+    d := jsonb_set(d, '{stats}', '{}'::jsonb);
+  end if;
+
+  -- 4d) 裝備：精煉 ≤ 10、星 ≤ 5、稀有度 ≤ 7、插槽 ≤ 3；背包 ≤ 120 件
+  for arr in select x from (values (d -> 'inv')) v(x) loop
+    if jsonb_typeof(arr) = 'array' then
+      if jsonb_array_length(arr) > 120 then
+        d := jsonb_set(d, '{inv}', (select jsonb_agg(e) from (select e from jsonb_array_elements(arr) e limit 120) q));
+        fixes := fixes || jsonb_build_object('k', 'inv', 'n', jsonb_array_length(arr));
+      end if;
+    end if;
+  end loop;
+  select count(*) into bad from (
+    select e from jsonb_array_elements(case when jsonb_typeof(d -> 'inv') = 'array' then d -> 'inv' else '[]' end) e
+    union all
+    select value from jsonb_each(case when jsonb_typeof(d -> 'eq') = 'object' then d -> 'eq' else '{}' end)
+  ) a(e)
+  where jsonb_typeof(e) = 'object' and (public.jnum(e, 'ref') > 10 or public.jnum(e, 'star') > 5
+     or public.jnum(e, 'rar') > 7 or public.jnum(e, 'slots') > 3);
+  if bad > 0 then
+    fixes := fixes || jsonb_build_object('k', 'items', 'bad', bad);
+    -- 壓回上限
+    d := jsonb_set(d, '{inv}', coalesce((select jsonb_agg(
+           case when jsonb_typeof(e) = 'object' then e
+             || jsonb_build_object('ref', least(10, public.jnum(e, 'ref')), 'star', least(5, public.jnum(e, 'star')),
+                                   'rar', least(7, public.jnum(e, 'rar')), 'slots', least(3, public.jnum(e, 'slots')))
+           else e end)
+         from jsonb_array_elements(case when jsonb_typeof(d -> 'inv') = 'array' then d -> 'inv' else '[]' end) e), '[]'::jsonb));
+    if jsonb_typeof(d -> 'eq') = 'object' then
+      d := jsonb_set(d, '{eq}', coalesce((select jsonb_object_agg(key,
+             case when jsonb_typeof(value) = 'object' then value
+               || jsonb_build_object('ref', least(10, public.jnum(value, 'ref')), 'star', least(5, public.jnum(value, 'star')),
+                                     'rar', least(7, public.jnum(value, 'rar')), 'slots', least(3, public.jnum(value, 'slots')))
+             else value end) from jsonb_each(d -> 'eq')), '{}'::jsonb));
+    end if;
+  end if;
+
+  if jsonb_array_length(fixes) > 0 then
+    perform public.cheat(new.user_id, 'save_fix', jsonb_build_object('op', tg_op, 'mins', mins, 'fixes', fixes, 'ver', new.game_version));
+    d := jsonb_set(d, '{_fix}', to_jsonb(extract(epoch from now())::bigint));
+  end if;
+  new.data := d;
+  return new;
+end $$;
+

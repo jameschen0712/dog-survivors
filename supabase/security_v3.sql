@@ -174,7 +174,7 @@ begin
     d := jsonb_set(d, '{stats}', '{}'::jsonb);
   end if;
 
-  -- 4d) 裝備：精煉 ≤ 10、星 ≤ 3、稀有度 ≤ 7、插槽 ≤ 3；背包 ≤ 120 件
+  -- 4d) 裝備：精煉 ≤ 10、星 ≤ 5、稀有度 ≤ 7、插槽 ≤ 3；背包 ≤ 120 件
   for arr in select x from (values (d -> 'inv')) v(x) loop
     if jsonb_typeof(arr) = 'array' then
       if jsonb_array_length(arr) > 120 then
@@ -188,21 +188,21 @@ begin
     union all
     select value from jsonb_each(case when jsonb_typeof(d -> 'eq') = 'object' then d -> 'eq' else '{}' end)
   ) a(e)
-  where jsonb_typeof(e) = 'object' and (public.jnum(e, 'ref') > 10 or public.jnum(e, 'star') > 3
+  where jsonb_typeof(e) = 'object' and (public.jnum(e, 'ref') > 10 or public.jnum(e, 'star') > 5
      or public.jnum(e, 'rar') > 7 or public.jnum(e, 'slots') > 3);
   if bad > 0 then
     fixes := fixes || jsonb_build_object('k', 'items', 'bad', bad);
     -- 壓回上限
     d := jsonb_set(d, '{inv}', coalesce((select jsonb_agg(
            case when jsonb_typeof(e) = 'object' then e
-             || jsonb_build_object('ref', least(10, public.jnum(e, 'ref')), 'star', least(3, public.jnum(e, 'star')),
+             || jsonb_build_object('ref', least(10, public.jnum(e, 'ref')), 'star', least(5, public.jnum(e, 'star')),
                                    'rar', least(7, public.jnum(e, 'rar')), 'slots', least(3, public.jnum(e, 'slots')))
            else e end)
          from jsonb_array_elements(case when jsonb_typeof(d -> 'inv') = 'array' then d -> 'inv' else '[]' end) e), '[]'::jsonb));
     if jsonb_typeof(d -> 'eq') = 'object' then
       d := jsonb_set(d, '{eq}', coalesce((select jsonb_object_agg(key,
              case when jsonb_typeof(value) = 'object' then value
-               || jsonb_build_object('ref', least(10, public.jnum(value, 'ref')), 'star', least(3, public.jnum(value, 'star')),
+               || jsonb_build_object('ref', least(10, public.jnum(value, 'ref')), 'star', least(5, public.jnum(value, 'star')),
                                      'rar', least(7, public.jnum(value, 'rar')), 'slots', least(3, public.jnum(value, 'slots')))
              else value end) from jsonb_each(d -> 'eq')), '{}'::jsonb));
     end if;

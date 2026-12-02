@@ -611,3 +611,10 @@
 - 新帳號實測（/tmp/pt/newbie.py）：12 頁序章→選狗→取名→intro→8 行主城說明→出戰頁最上面是聖誕活動→6 行怎麼玩
 - 使用者全選：pro 縮成 4 頁（原版改名 prof 放故事紀錄）；取名→intro→直接 newRun(0)；'run'／'town2' 視窗停用，改 G.hint 畫面提示（hintTick/hintDraw 三階段）；出戰頁 nb（cleared<1）隱藏流派/活動/世界魔王/星星/本週魔王/副本，nb2（<2）隱藏團隊/塔；首通時結算顯示解鎖
 - 修正：pullAgain 顯示／判斷改用 pullCost
+
+## V0.72.0 (12/02) 貨幣整理＋強化畫面
+- 使用者選：合併＋統一背包頁、獨立強化畫面。結果 14 → 10 種（造型碎片隱藏、家具 4 → 1）
+- homeData() 把 wood/cloth/stone/shine 併入 mat.m（homeData0 為原本）；canPay/pay/costTxt 用 matSum
+- enhSlot/enhTab：eq 分頁內顯示 enhHTML（精煉／升階／升星／插卡），沿用 data-ref/asc/star/ins2/unc 處理；openPanel 重設
+- CHAR_TABS 加 'bag' → bagHTML()
+- 發現 security_v3 存檔檢查把裝備 ★ 上限寫成 3（實際 5）→ security_v3.sql 已改，v4_stats_pass.sql 末尾重新定義 saves_guard（使用者跑 v4 就修好）
