@@ -790,3 +790,11 @@
 - 批量賣出一鍵勾選改成 RAR 全部等級（背包裡有的才顯示，名稱用稀有度顏色）＋比身上差的
 - 倉庫批量取出：stoSel(Set)、stoBarHTML（選各稀有度／全選／全部取消／取消）、data-swd 依稀有度高→低取出，背包滿就停
 - i18n overrides en/ja/es 補齊
+
+## V0.84.0 (12/02) 裝備資訊改版＋出戰頁從頭開始
+- 使用者：要有基本數值（一個數字）＋詞條一條一條；全部地方一起改。選「攻擊力＝傷害%」（平衡不動）
+- baseNum：atk/hp = mainVal，crit = mainVal×10；BASEL 圖示＋名稱；baseParts 拆 基本／精煉／升星；baseHTML 大數字＋拆解＋（＝傷害/爆擊率%）
+- itemHTML 重寫：標題、Lv・部位、基本數值區、iaff 詞條清單（一條一行）、ispec（招式加成／深淵／專屬／套裝）、卡槽；.it2 允許按鈕換行
+- mainTxt 改成「⚔️ 攻擊力 90」（強化畫面前後比較跟著變）
+- openPanel('go') 不再自動捲到推薦關卡（使用者：一律從開頭開始）
+- i18n overrides en/ja/es 補齊

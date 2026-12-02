@@ -102,5 +102,14 @@
  "<div class=\"isort\"><button class=\"btn sm ghost\" data-sb=\"1\" style=\"margin-left:auto\">批量取出</button></div>": "<div class=\"isort\"><button class=\"btn sm ghost\" data-sb=\"1\" style=\"margin-left:auto\">Sacar varios</button></div>",
  "<div class=\"isel\"><div class=\"isq\">{0}<button class=\"btn sm ghost\" data-sq=\"all\">全選</button><button class=\"btn sm ghost\" data-sq=\"none\">全部取消</button><button class=\"btn sm ghost\" data-sb=\"1\">取消</button></div><button class=\"btn\" data-swd=\"1\" {1}>取出 {2} 件到背包</button><small class=\"note\">背包剩 {3} 格{4}</small></div>": "<div class=\"isel\"><div class=\"isq\">{0}<button class=\"btn sm ghost\" data-sq=\"all\">Elegir todo</button><button class=\"btn sm ghost\" data-sq=\"none\">Quitar todo</button><button class=\"btn sm ghost\" data-sb=\"1\">Cancelar</button></div><button class=\"btn\" data-swd=\"1\" {1}>Sacar {2} a la mochila</button><small class=\"note\">Mochila: {3} libres{4}</small></div>",
  "，只會取出前 {0} 件": ", solo se sacarán los primeros {0}",
- "取出 {0} 件到背包": "Sacaste {0} objetos a la mochila"
+ "取出 {0} 件到背包": "Sacaste {0} objetos a la mochila",
+ "攻擊力": "ATQ",
+ "<small>基本 {0}{1}{2}</small>": "<small>Base {0}{1}{2}</small>",
+ "＋精煉 {0}": " + refinado {0}",
+ "＋升星 {0}": " + estrellas {0}",
+ "<small>＝爆擊率 +{0}%</small>": "<small>= crítico +{0}%</small>",
+ "<small>＝傷害 +{0}%</small>": "<small>= daño +{0}%</small>",
+ "<span style=\"color:#c0392b;font-weight:900\">需要 Lv {0}{1}</span>": "<span style=\"color:#c0392b;font-weight:900\">Requiere Nv {0}{1}</span>",
+ "<li class=\"uq\">專屬效果：每局開場自動獲得遺物「{0} {1}」</li>": "<li class=\"uq\">Exclusivo: da la reliquia \"{0} {1}\" al empezar cada partida</li>",
+ "<li class=\"st\">{0}套裝（{1}/3 穿上）・{2}</li>": "<li class=\"st\">Conjunto {0} ({1}/3 equipado) · {2}</li>"
 }
