@@ -768,3 +768,10 @@
 
 ## V0.81.4 (12/02)
 - 聖誕雪鎮面板重做：難度改 XT_IC 圖示 ★1~7（xtLab），掉落改 dicons（🎅/❄️ 鈴鐺數、小怪鈴鐺、好裝備、8 張聖誕卡、素材，DTIP x:*），時裝改 portrait 預覽卡（data-xcs）。三語 overrides 已補。
+
+## V0.82.0 (12/02) 拿掉經典畫風＋畫風切換
+- 使用者：拿掉經典、切換要簡單。選：主城按鈕＋新玩家選一次＋設定預覽圖
+- ARTS 剩 hd/doodle/pixel；SV.art==='classic' 載入時與 fixNames 轉 'hd'（像素模式仍用經典平塗當底圖，經典繪圖程式碼保留）
+- artPickHTML/artPreviews（portrait 畫狗；像素預覽縮 1/4 nearest 放大）/artSet/openArtPick；主城右下 #artb「🎨 畫風」（⚙️ 上方）；面板標題列也有 #artBtn
+- 第一次回主城（runs≥1、SV.tut.artpk 未設）跳選擇視窗
+- i18n：設定大模板 key 改了，overrides/{en,ja,es} 重建；en missing 0、ja/es 只剩單字圖示
