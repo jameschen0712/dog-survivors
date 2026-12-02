@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>(function(){var ON=1,ME='en',M={'zh-TW':'index.html',en:'en.html'};try{if(!ON||/[?&]nolang/.test(location.search))return;var s=localStorage.getItem('wwLang');if(!s&&ME==='zh-TW'&&localStorage.getItem('dog-save-v1')){s='zh-TW';localStorage.setItem('wwLang',s)}if(!s&&ME==='zh-TW'){var L=String((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();s=/^zh/.test(L)?'zh-TW':'en'}if(s&&s!==ME&&M[s]){var f=location.pathname.replace(/[^/]*$/,'')+M[s];location.replace(f+location.search+location.hash)}}catch(e){}})();</script>
+<script>(function(){var ON=1,ME='en',M={'zh-TW':'index.html',en:'en.html',ja:'ja.html',es:'es.html'};try{if(!ON||/[?&]nolang/.test(location.search))return;var s=localStorage.getItem('wwLang');if(!s&&ME==='zh-TW'&&localStorage.getItem('dog-save-v1')){s='zh-TW';localStorage.setItem('wwLang',s)}if(!s&&ME==='zh-TW'){var L=String((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();s=/^zh/.test(L)?'zh-TW':/^ja/.test(L)?'ja':/^es/.test(L)?'es':'en'}if(s&&s!==ME&&M[s]){var f=location.pathname.replace(/[^/]*$/,'')+M[s];location.replace(f+location.search+location.hash)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -789,7 +789,7 @@ const achReady=()=>ACH.filter(a=>!(SV.ach||{})[a[0]]&&a[2]());
 
 /* ---------- save ---------- */
 const LANG_ON=true,LANG='en',SP=/^(zh|ja)/.test(LANG)?'':' ';
-const LANG_LIST=[['zh-TW',"繁體中文",'index.html'],['en','English','en.html']];
+const LANG_LIST=[['zh-TW',"繁體中文",'index.html'],['en','English','en.html'],['ja',"日本語",'ja.html'],['es','Español','es.html']];
 const SAVE_KEY='dog-save-v1';
 function defSave(){return{v:1,cown:[],wear:{},cstar:{},cpity:0,petMode:'auto',autoSell:true,pets:{},pet:null,ach:{},st:{},cardSeen:{},tut:{},seen:0,star:{},cards:{},autoEq:true,breed:null,skin:{},owned:[],bones:10,pieces:0,pity:0,job:'novice',blv:1,bxp:0,jlv:1,jxp:0,tpe:0,tal:{},zeny:0,inv:[],eq:{weapon:null,armor:null,acc:null},stage:0,best:{},runs:0,nid:1}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1){const o=Object.assign(defSave(),s);if(o.breed&&!B[o.breed])o.breed='shiba';for(const it of [...o.inv,...Object.values(o.eq)])if(it)fixItem(it);o.owned=o.owned.filter(id=>SKM[id]);for(const k in o.skin)if(!SKM[o.skin[k]])delete o.skin[k];return o}}catch(e){}return defSave()}
@@ -2927,7 +2927,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"Achievements to claim","Claim Dog Bones in the <b>\"Achievements\"</b> tab; spend them on outfits, coats or pet eggs.")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.74.0';
+const VERSION='0.75.0';
 /* 版本檢查: 只在主城, 沒有任何視窗開著時才提醒, 絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2941,6 +2941,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.75.0',d:'12/02',t:'日文版・西班牙文版',items:[['新增','日文版（日本語）和西班牙文版（Español）上線：第一次打開時依瀏覽器語言自動選擇，也可以在 ⚙️ 設定 →「🌐 語言 Language」切換'],['修正','無限之塔說明裡的加速改成 ×1／×2']]},
  {v:'0.74.0',d:'12/02',t:'自動戰鬥',items:[['新增','自動戰鬥：戰鬥畫面右下角按「手動／🤖 自動」切換，狗狗會自己走位、閃紅圈和子彈、撿寶石，升級強化和遺物也會自動選；獎勵跟自己打一樣，自己按方向或拖曳時會暫時改回手動操作'],['調整','加速改成 ×1／×2 兩段，切換比較快']]},
  {v:'0.73.1',d:'12/02',t:'背包修正',items:[['修正','背包有時會超過 120 件上限：現在背包滿了，新撿到的裝備（包含魔王三選一）會自動放進倉庫，結算畫面會提醒；原本超過的部分會移到倉庫，不會不見']]},
  {v:'0.73.0',d:'12/02',t:'English 英文版',items:[['新增','英文版上線：第一次打開時會依瀏覽器語言自動選擇，也可以在 ⚙️ 設定 →「🌐 語言 Language」切換；已經在玩的玩家維持中文'],['調整','非中文語系的大數字改用 K／M／B 顯示']]},
@@ -3218,7 +3219,7 @@ ${nb?'':`      <h3 style="margin-top:18px" data-anchor="weekly">Weekly Boss　<s
       <div class="stages">${Object.entries(DUNG).map(([k,d])=>`<div class="stg" style="background:linear-gradient(160deg,${k==='gold'?'#e8b84a,#a8741a':k==='card'?'#e88ab8,#9a3a6a':'#7ab8e8,#2a5a9a'})"><strong>${d.n}</strong><small>${d.d}</small><small>Difficulty: a bit harder than ${STAGES[dungStage()].n} · boss after 6 waves</small><button class="btn sm" data-dung="${k}" ${dailyLeft()<=0?'disabled':''}>Challenge</button></div>`).join('')}</div>
 `}${nb2?'':`      <h3 style="margin-top:18px">Team Raids　<span class="note">${SV.raidTok||0} badges</span></h3><div class="box" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><p class="note" style="margin:0;flex:1;min-width:200px">Team up with friends or random players (2/4/6) for the "Grey Mist Overlord Raid" or "Defend the Rainbow Bridge"; AI dogs fill empty spots.</p><button class="btn sm" data-tab="team">Go to Team Raids</button></div>
       <h3 style="margin-top:18px" data-anchor="tower">Endless Tower　<span class="note">Best: floor ${SV.towerBest||0}</span></h3>
-      <div class="box"><p class="note" style="margin-top:0">Keep climbing: survive 40s on each floor and defeat the guardian to go up. Skills and upgrades carry over; every 10 floors is a new, harder area. +1 bone every 5 floors. Every 10 floors is a checkpoint you can start from.</p><div class="tcp">${(()=>{const cps=[1];for(let f=11;f<=(SV.towerBest||0)+1;f+=10)cps.push(f);return cps.reverse().map((f,i)=>`<button class="btn sm${i?' ghost':''}" data-tower="${f}">Floor ${f}<small>${STAGES[towerStage(f)].n}${i===0?" · best":''}</small></button>`).join('')})()}</div><p class="note">Every 10 floors cleared unlocks a new starting point. Any stage can be sped up with "×1/×2/×3" at the bottom right.</p></div>
+      <div class="box"><p class="note" style="margin-top:0">Keep climbing: survive 40s on each floor and defeat the guardian to go up. Skills and upgrades carry over; every 10 floors is a new, harder area. +1 bone every 5 floors. Every 10 floors is a checkpoint you can start from.</p><div class="tcp">${(()=>{const cps=[1];for(let f=11;f<=(SV.towerBest||0)+1;f+=10)cps.push(f);return cps.reverse().map((f,i)=>`<button class="btn sm${i?' ghost':''}" data-tower="${f}">Floor ${f}<small>${STAGES[towerStage(f)].n}${i===0?" · best":''}</small></button>`).join('')})()}</div><p class="note">Every 10 floors cleared unlocks a new starting point. Any stage can be sped up with "×1/×2" at the bottom right.</p></div>
 `}      <p class="note" style="margin-top:12px">Every run starts at Lv1 with fresh upgrades; your job skills, skill tree and gear come along. Even if you lose, you keep EXP, gold and gear you picked up.</p>`;
   }else if(tab==='char'){
     const st=calcStats(),t=tier;

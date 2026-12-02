@@ -8,5 +8,16 @@
  "🤖 自動": "🤖 Auto",
  "自動戰鬥：開": "Combate auto: SÍ",
  "自動戰鬥：關": "Combate auto: NO",
- "<div style=\"color:#b0602a;font-weight:700\">🎒 背包滿了，{0} 件裝備放進倉庫</div>": "<div style=\"color:#b0602a;font-weight:700\">🎒 Mochila llena: {0} objeto(s) al almacén</div>"
+ "<div style=\"color:#b0602a;font-weight:700\">🎒 背包滿了，{0} 件裝備放進倉庫</div>": "<div style=\"color:#b0602a;font-weight:700\">🎒 Mochila llena: {0} objeto(s) al almacén</div>",
+ "/紅色圈圈/": "/círculo rojo/",
+ "/子彈/": "/bala/",
+ "/撞擊/": "/embestida/",
+ "/自爆|爆炸/": "/bombardero|xplosión/",
+ "/，?傷害.*$/": "/,\\s*(daño|[\\d.,]+ de daño).*$/",
+ "/function|schema cache|找不到|not exist/i": "/function|schema cache|找不到|not exist/i",
+ "/<p class=\"note\" style=\"margin-top:8px\">屬性・奧義・熟練度：僅單人模式[^<]*<\\/p>/": "/<p class=\"note\" style=\"margin-top:8px\">Elemento · Artes secretas · Maestría: solo en solitario[^<]*<\\/p>/",
+ "衝": "Ir",
+ "衝刺": "Esprint",
+ "進化": "Evolucionar",
+ "屬性​": "Atributos"
 }

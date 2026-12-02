@@ -22,7 +22,7 @@
 ### 部署流程（每次改版照做）
 1. 在 `index.html` 改 `const VERSION='x.y.z'`，在 `const NEWS=[` 最上面加一筆 `{v,d,t,items:[['新增'|'調整'|'修正','...']]}`。
 2. 寫 `version.json`：`{"v": "x.y.z"}`。
-2b. **重建英文版**：`cd i18n && node merge.js en && node build.js ../index.html en ../en.html`（看 missing 數；新中文字串要加進 `i18n/overrides/en.json` 或新 chunk）。
+2b. **重建外語版**：`cd i18n && for l in en ja es; do node merge.js $l && node build.js ../index.html $l ../$l.html; done`（看 missing 數；en 要 0，ja/es 只剩單字圖示；新中文字串要加進 `i18n/overrides/{en,ja,es}.json`）。
 3. 語法檢查：`python3 -c "import re;s=open('index.html').read();open('/tmp/main.js','w').write(max(re.findall(r'<script>(.*?)</script>',s,re.S),key=len))" && node --check /tmp/main.js`
 4. `node tools/genlog.js index.html CHANGELOG.md`
 5. 在 `WORKLOG.md` 尾端追加本次紀錄。

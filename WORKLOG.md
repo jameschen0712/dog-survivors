@@ -645,3 +645,10 @@
 - 加速改成 ×1／×2。
 - 驗證：career 模擬（劍士線 30 局）自動戰鬥 21 勝，舊測試機器人 20 勝，強度相當；手機／桌機截圖按鈕位置 OK。
 - i18n：新字串已加到 overrides/en,ja,es。日文／西班牙文翻譯進度：c00～c02 完成（chunks/cNN.ja.json / .es.json，null = 用預設：ja 用原中文單字圖示、es 用英文）。
+
+## 2026-12-02 14:20　V0.75.0 日文版・西班牙文版
+- 翻完 c00～c11 的 `.ja.json`、`.es.json`（單字技能圖示留 null：ja 顯示原漢字、es 退回英文）。overrides/ja,es 補 regex（死因判斷、招式說明截斷）、`衝`/`衝刺`/`進化`/`屬性​` 等撞 key 字串。
+- `merge.js` 支援 null（略過）；`chk.js` 可帶語言參數：`node chk.js c05 ja`。
+- head 轉址：zh*→中文、ja*→ja.html、es*→es.html、其他→en.html；LANG_LIST 四種語言。
+- 手機 smoke（主城、出戰、角色、收藏、戰鬥 4 分多鐘）ja/es 都無錯誤。
+- 每次發版：三種外語都要重建（見 HANDOFF 2b）。
