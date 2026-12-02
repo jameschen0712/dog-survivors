@@ -2557,7 +2557,7 @@ function behTick(e,dt,tp,d,dx,dy){const b=e.beh;if(e.stun>0)return 1;
   if(b==='slam'){if(e.wind>0){e.wind-=dt;return 0}e.bcd-=dt;if(e.bcd<=0&&d<95){e.wind=.85;e.bcd=R(3.5,5);G.Z.push({k:'bz',x:e.x,y:e.y,R:72,life:.8,max:.8,dmg:Math.round(e.dmg*1.2),c:'#c08040'});return 0}return 1}
   return 1}
 function behSplit(e){if(e.beh!=='split'||e.mini||G.bossDone||G.E.length>320)return;const t=e.type==='toybox'?'balloon':e.type;
-  for(let i=0;i<2;i++){const a=R(0,TAU),m=spawnEnemy(t,false,e.x+Math.cos(a)*14,e.y+Math.sin(a)*14);if(!m)continue;m.mini=1;m.beh=null;m.role=null;m.r=Math.max(7,m.r*.7);m.hp=m.max=Math.max(1,e.max*.3);m.xpv=0;m.spd*=1.15;m.kx=Math.cos(a)*220;m.ky=Math.sin(a)*220}}
+  for(let i=0;i<2;i++){const a=R(0,TAU),m=spawnEnemy(t,false,e.x+Math.cos(a)*14,e.y+Math.sin(a)*14);if(!m)continue;m.mini=1;m.beh=null;m.role=null;m.r=Math.max(7,m.r*.7);m.hp=m.max=Math.max(1,Math.min(m.max*.25,e.max*.15));m.xpv=0;m.spd*=1.15;m.kx=Math.cos(a)*220;m.ky=Math.sin(a)*220}}
 function roleTick(e,dt,tp,d,dx,dy){const r=e.role;
   if(r==='shoot'){e.sh-=dt;if(e.aim>0){e.aim-=dt;if(e.aim<=0){const a=Math.atan2(e.ay-e.y,e.ax-e.x);G.B.push({x:e.x,y:e.y,vx:Math.cos(a)*240,vy:Math.sin(a)*240,r:7,dmg:Math.round(e.dmg*.9),life:3});sfx('shoot',0,.06)}return 0}
     if(e.sh<=0&&d<420){e.sh=R(2.2,3);e.aim=.55;e.ax=tp.x;e.ay=tp.y;return 0}return d<230?-.8:1}
@@ -3329,7 +3329,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"Logros por reclamar","Reclama huesos en la pestaña <b>«Logros»</b>; gástalos en atuendos, pelajes o huevos de mascota.")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.90.2';
+const VERSION='0.90.3';
 /* 版本檢查: 只在主城, 沒有任何視窗開著時才提醒, 絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3343,6 +3343,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.90.3',d:'12/03',t:'修正',items:[['修正','禮物盒怪、氣球怪、玩具箱、聖甲蟲被打倒後分裂出來的小怪太硬（菁英分裂出來的血量跟著菁英算），現在只有一般小怪的 1/4 血量，一下就打掉']]},
  {v:'0.90.2',d:'12/03',t:'裝備傳承',items:[['新增','🔁 工匠犬新增「傳承」：背包裡同部位的舊裝備，把衝好的 精煉＋星星＋卡片 移到身上的新裝備；100% 成功、不掉級，費用 = 舊裝備衝的花費 25%，舊裝備會用掉（插不下的卡退回收藏）']]},
  {v:'0.90.1',d:'12/03',t:'新詞條：吸血',items:[['新增','🩸 新詞條「吸血」：打到怪物回復傷害的一定比例，每秒最多回 3% 最大生命（不會無限回）；掉落、升階、洗鍊都可能出現']]},
  {v:'0.90.0',d:'12/03',t:'防禦・強化加強',items:[['新增','🛡️ 防具（衣服／頭／披風／鞋子／下半臉）主屬性從「生命」改成「防禦」：受傷 −(防禦 ÷ (防禦 + 100 + 8×等級))，上限 60%，跟其他減傷分開相乘'],['調整','精煉越後面加越多：+1～+4 每級 +6%｜+5～+7 每級 +10%｜+8～+10 每級 +16% → +10 主屬性 ×2.02（武器、防具一樣）'],['調整','升星：★ +8%／+10%／+12%／+15%／+20% → ★5 主屬性 ×1.65'],['調整','升階主屬性倍率拉大：普通 1 → 精良 1.4 → 稀有 2 → 史詩 2.8 → 傳說 4 → 神話 5 → 深淵 6 → 虹光 7（飾品爆擊維持原倍率）'],['調整','舊裝備自動套用新算法，不用重練']]},
