@@ -750,7 +750,8 @@ function loginZ(m){return Math.round(1500*(1+(SV.stage||0))*m)}
 function loginCheck(){if(!SV.breed||(SV.runs||0)<1)return;const L=SV.login=SV.login||{d:'',s:0,c:0},td=tdStr();if(L.d===td){if(!L.c)openLogin();return}
   const y=tdStr(sNow()-864e5);L.s=L.d===y?L.s+1:1;L.d=td;L.c=0;save();openLogin()}
 function openLogin(){const L=SV.login,day=((L.s-1)%7);$('loginB').innerHTML=LOGIN_RW.map((r,i)=>`<div class="lday${i<day?' got':i===day?' now':''}"><small>第 ${i+1} 天</small><b>${r[0]==='金幣'?'💰':r[0]==='🦴'?'🦴':'🎁'}</b><span>${r[0]==='金幣'?loginZ(r[1]).toLocaleString():r[0]==='🦴'?'×'+r[1]:'稀有裝備'}</span></div>`).join('');$('loginS').textContent=`已連續登入 ${L.s} 天${L.s>=7?'，太厲害了！':''}　明天再來可以領第 ${day===6?1:day+2} 天的獎勵`;$('loginov').classList.remove('hide')}
-function claimLogin(){const L=SV.login;if(!L||L.c)return;const r=LOGIN_RW[(L.s-1)%7];L.c=1;let msg='';if(r[0]==='金幣'){const z=loginZ(r[1]);SV.zeny+=z;msg=`金幣 +${z.toLocaleString()}`}else if(r[0]==='🦴'){SV.bones+=r[1];msg=`🦴 +${r[1]}`}else{const it=genItem(Math.min(STAGES.length-1,SV.stage||0),2);(SV.inv.length<BAG?SV.inv:(SV.stor=SV.stor||[])).push(it);msg=`獲得 ${it.n||'稀有裝備'}`}save();$('loginov').classList.add('hide');sfx('drop');try{say('登入獎勵：'+msg)}catch(e){}if(state==='hub')renderHub()}
+function claimLogin(){const L=SV.login;if(!L||L.c||L._w)return;L._w=1;srvGate('login',1).then(ok=>{delete L._w;if(!ok){L.c=1;save();try{$('loginov').classList.add('hide')}catch(e){}return}claimLogin0()})}
+function claimLogin0(){const L=SV.login;if(!L||L.c)return;const r=LOGIN_RW[(L.s-1)%7];L.c=1;let msg='';if(r[0]==='金幣'){const z=loginZ(r[1]);SV.zeny+=z;msg=`金幣 +${z.toLocaleString()}`}else if(r[0]==='🦴'){SV.bones+=r[1];msg=`🦴 +${r[1]}`}else{const it=genItem(Math.min(STAGES.length-1,SV.stage||0),2);(SV.inv.length<BAG?SV.inv:(SV.stor=SV.stor||[])).push(it);msg=`獲得 ${it.n||'稀有裝備'}`}save();$('loginov').classList.add('hide');sfx('drop');try{say('登入獎勵：'+msg)}catch(e){}if(state==='hub')renderHub()}
 /* ---------- 伺服器時間（防改手機時鐘） ---------- */
 var SRVT=null;
 function sNow(){return SRVT?SRVT.s+(performance.now()-SRVT.p):Date.now()}
@@ -760,6 +761,22 @@ async function srvSync(){try{const t0=performance.now(),r=await fetch('version.j
 function twLocal(ms){ms=ms===undefined?sNow():ms;return new Date(ms+(480+new Date(ms).getTimezoneOffset())*6e4)}
 function tdStr(ms){return twLocal(ms).toDateString()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)srvSync()});srvSync();
+
+/* ---------- 連線檢查：斷線就暫停 ---------- */
+var NETG={fail:0,off:false,paused:false,t:null};
+async function ngPing(){if(location.port==='8123')return true;const ac=typeof AbortController!=='undefined'?new AbortController():null;const to=setTimeout(()=>{try{ac&&ac.abort()}catch(e){}},6000);
+  try{const p0=performance.now(),r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ac?ac.signal:undefined});clearTimeout(to);srvFromRes(r,p0);return r.ok}catch(e){clearTimeout(to);return false}}
+function ngSet(off){if(off===NETG.off)return;NETG.off=off;const ov=document.getElementById('netov');if(ov)ov.classList.toggle('hide',!off);
+  try{if(off){if(typeof state!=='undefined'&&state==='play'&&!(G&&G.coop)){state='pause';keys.clear();joy.on=false;NETG.paused=true}}
+  else if(NETG.paused){NETG.paused=false;if(state==='pause')resume()}}catch(e){}}
+async function ngTick(){if(document.hidden)return;const ok=(navigator.onLine!==false)&&await ngPing();NETG.fail=ok?0:NETG.fail+1;ngSet(NETG.fail>=2||(navigator.onLine===false&&location.port!=='8123'))}
+setInterval(ngTick,10000);window.addEventListener('offline',()=>{NETG.fail=2;ngSet(true)});window.addEventListener('online',()=>ngTick());document.addEventListener('visibilitychange',()=>{if(!document.hidden)ngTick()});
+/* ---------- 伺服器記帳 ---------- */
+const ONL=()=>!!(window.DogCloud&&DogCloud.enabled&&DogCloud.myId&&DogCloud.myId());
+const noRpc=e=>/function|schema cache|找不到|not exist/i.test(String(e&&e.message||e));
+async function srvGate(kind,n){if(NETG.off){ngSet(true);return false}if(!ONL())return true;
+  try{const r=await DogCloud.dailyClaim(kind,n||1);if(r<0){try{say('今天的次數已經用完了')}catch(e){}return false}return true}
+  catch(e){if(noRpc(e))return true;try{say('連線失敗，請稍後再試')}catch(e2){}return false}}
 function weekKey(){const d=twLocal(),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toDateString()}
 function questsNow(){SV.q=SV.q||{};const today=tdStr(),wk=weekKey();
   if(!SV.q.day||SV.q.day.d!==today){let seed=[...today].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);const pick=QD.slice().sort(()=>{seed=(seed*16807)%2147483647;return seed/2147483647-.5}).slice(0,3);SV.q.day={d:today,list:pick.map(q=>({id:q[0],p:0,c:0})),all:0}}
@@ -2198,7 +2215,7 @@ function choose(i){
 const SWEEP_MAX=10,SWEEP_K=.6;
 const sweepLeft=()=>{const d=todayKey();if(!SV.swp||SV.swp.d!==d)SV.swp={d,n:0};return SWEEP_MAX-SV.swp.n};
 function sweepBtns(i){if(((SV.stgStar||{})[i]||0)!==7)return '';const L=sweepLeft();if(!(SV.swRw||{})[i])return `<small class="note" style="display:block">⚡ 三星了！再普通難度通關一次就能「掃蕩」</small>`;return `<span class="swb"><button class="btn sm ghost" data-sweep="${i}:1" ${L<1?'disabled':''}>⚡ 掃蕩</button><button class="btn sm ghost" data-sweep="${i}:5" ${L<5?'disabled':''}>⚡×5</button><small class="note">今天還能 ${L} 次・約一般通關 60% 的獎勵</small></span>`}
-function doSweep(i,n){const r=(SV.swRw||{})[i];if(!r||((SV.stgStar||{})[i]||0)!==7)return;n=Math.min(n,sweepLeft());if(n<1)return;SV.swp.n+=n;
+function doSweep(i,n,ok){const r=(SV.swRw||{})[i];if(!r||((SV.stgStar||{})[i]||0)!==7)return;n=Math.min(n,sweepLeft());if(n<1)return;if(!ok){srvGate('sweep',n).then(g=>{if(g)doSweep(i,n,1);else{SV.swp.n=SWEEP_MAX;save();renderHub()}});return}SV.swp.n+=n;
   const bx=Math.round(r.bx*SWEEP_K*n),jx=Math.round(r.jx*SWEEP_K*n),zn=Math.round(r.zn*SWEEP_K*n),b0=SV.blv,j0=SV.jlv;
   SV.bxp+=bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<99){SV.bxp-=bNeed(SV.blv);SV.blv++}try{paraGain()}catch(e){}
   const tier=JM[SV.job].tier,cap=JCAP[tier];if(SV.jlv<cap){SV.jxp+=jx;while(SV.jlv<cap&&SV.jxp>=jNeed(SV.jlv,tier)){SV.jxp-=jNeed(SV.jlv,tier);SV.jlv++;SV.tpe++}if(SV.jlv>=cap)SV.jxp=0}
@@ -2855,7 +2872,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.66.1';
+const VERSION='0.67.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2869,6 +2886,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.67.0',d:'12/02',t:'連線檢查・防作弊',items:[['新增','遊戲需要保持連線：斷線超過約 15 秒會暫停並顯示「連線中斷」，恢復連線後自動繼續'],['新增','登入雲端存檔的玩家：登入獎勵、掃蕩、每日副本、骨頭購買、挖寶的每日次數，以及巡邏收益的累積時間，改由伺服器記錄'],['新增','雲端存檔上傳時，伺服器會檢查金幣、等級、屬性點、裝備精煉等數值，不合理的會改回正常範圍']]},
  {v:'0.66.1',d:'12/02',t:'改用伺服器時間',items:[['調整','每日／每週重置、登入獎勵、掃蕩次數、巡邏離線收益、聖誕活動日期全部改用伺服器時間（台灣時間），改手機時間不會再多拿獎勵；巡邏收益要連線才能領'],['調整','舊的「狗狗散步回來」自動離線金幣併入巡邏隊，狗屋舒適度改成加在巡邏隊的金幣上']]},
  {v:'0.66.0',d:'12/02',t:'離線收益',items:[['新增','主城新增「巡邏隊長・豆柴」：不在線上時也會累積經驗、金幣，最多 24 小時（24 小時 = 4 場一般通關），每 6 小時一次裝備機會。通關青青草原後開放，累積滿 4 小時頭上會出現「!」']]},
  {v:'0.65.2',d:'12/02',t:'連射招式削弱',items:[['調整','連射類招式（快拔槍、神槍連射、追蹤子彈、各種射箭招式）每次發射的子彈數減半（無條件進位），每發傷害最多 ×1.2，整體傷害約 −20%～−28%']]},
@@ -3033,6 +3051,8 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function acctMsg(t,ok){const m=$('acctMsg');m.textContent=t||'';m.style.color=ok?'#2f7a3e':'#b03a3a'}
 function acctBtnTxt(){const b=$('acctBtn');if(!b)return;if(!CLOUD()){b.textContent='雲端存檔';return}const st=DogCloud.status();b.textContent=st.loggedIn?`☁ ${st.username||'已登入'}${st.pending||st.syncing?'（同步中）':''}`:'登入／註冊'}
 function saveSummary(d){if(!d||!d.breed)return '沒有進度';const j=JM[d.job]?JM[d.job].n:'';return `${(SKM[(d.skin||{})[d.breed]]||SKM[BASE[d.breed]]||{n:''}).n}・${j}<br>Base Lv ${d.blv||1}・Job Lv ${d.jlv||1}<br>出戰 ${d.runs||0} 次・金幣 ${(d.zeny||0).toLocaleString()}<br><span class="note">最後更新：${d.seen?new Date(d.seen).toLocaleString():'不明'}</span>`}
+function srvFixHook(){if(window.DogCloud&&!DogCloud.onFix)DogCloud.onFix=d=>{adoptSave(d);setTimeout(()=>openTipRaw('⚠️ 存檔已修正','<p>伺服器檢查到存檔裡有不合理的數值，已經改回正常範圍。</p>'),300)}}
+setTimeout(srvFixHook,0);
 function adoptSave(d){SV=Object.assign(defSave(),d);SV.chars=d.chars;charInit();if(SV.breed&&!B[SV.breed])SV.breed='shiba';for(const it of [...SV.inv,...Object.values(SV.eq)])if(it)fixItem(it);SV.owned=(SV.owned||[]).filter(id=>SKM[id]);SV.cown=(SV.cown||[]).filter(id=>CSM[id]);try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}buildDex();if(SV.breed)goTown();else openBreeds('new')}
 async function syncAfterLogin(auto){
   let remote;try{remote=await DogCloud.load()}catch(e){acctMsg(e.message);return}
@@ -3260,7 +3280,7 @@ function hubClick(e){
   if(d.q){const q=questsNow(),it=[...q.day.list,...q.week.list].find(x=>x.id===d.q),df=qDef(d.q);if(it&&!it.c&&it.p>=df[3]){it.c=1;SV.bones+=QW.includes(df)?Q_WEEK_BONES:Q_DAY_BONES;sfx('drop');save();renderHub()}return}
   if(d.qall){const q=questsNow();if(!q.day.all&&q.day.list.every(it=>it.c)){q.day.all=1;SV.bones+=Q_DAY_ALL;sfx('job');save();renderHub()}return}
   if(d.ach){const a=ACH.find(x=>x[0]===d.ach);if(a&&a[2]()&&!(SV.ach||{})[a[0]]){SV.ach=SV.ach||{};SV.ach[a[0]]=1;SV.bones+=a[3];sfx('drop');save();renderHub()}return}
-  if(d.buybone){const bc=boneCost();if(boneBuyN()<BONE_DAY&&SV.zeny>=bc){SV.zeny-=bc;SV.boneBuy.n++;SV.bones++;save();renderHub()}return}
+  if(d.buybone){const bc=boneCost();if(boneBuyN()<BONE_DAY&&SV.zeny>=bc)srvGate('bone',1).then(ok=>{if(!ok){SV.boneBuy.n=BONE_DAY;save();renderHub();return}if(SV.zeny<bc)return;SV.zeny-=bc;SV.boneBuy.n++;SV.bones++;save();renderHub()});return}
   if(d.skin){const k=SKM[d.skin];if(!owns(d.skin))return;if(k.b!==SV.breed){say(`這是${B[k.b][0]}的毛色，${esc(dogName())}是${B[SV.breed][0]}，只能換${B[SV.breed][0]}的毛色喔。\n其他品種的毛色一樣會算收藏加成，也可以開一隻${B[k.b][0]}來穿。`);return}SV.skin[k.b]=d.skin;save();renderHub();buildDex();return}
   if(d.tab){tab=d.tab;renderHub();return}
   if(d.sweep){const [si,n]=d.sweep.split(':').map(Number);doSweep(si,n);return}
@@ -3280,7 +3300,7 @@ function hubClick(e){
   if(d.tower){newRun(0,null,{mode:'tower',floor:+d.tower});return}
   if(d.weekly){newRun(weeklyStage(),null,{mode:'weekly'});return}
   if(d.guild){const g=GUILD.find(x=>x[0]===d.guild);if(!g||guildLv(g[0])>=GUILD_MAX)return;const c=guildCost(g);if(SV.zeny<c)return;SV.zeny-=c;SV.guild=SV.guild||{};SV.guild[g[0]]=guildLv(g[0])+1;sfx('job');save();const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
-  if(d.dung){if(dailyLeft()<=0)return;SV.daily.n--;save();newRun(dungStage(),null,{mode:'dungeon',dtype:d.dung});return}
+  if(d.dung){if(dailyLeft()<=0)return;const dt=d.dung;srvGate('dungeon',1).then(ok=>{if(!ok){SV.daily.n=0;save();renderHub();return}SV.daily.n--;save();newRun(dungStage(),null,{mode:'dungeon',dtype:dt})});return}
   if(d.ctab){openPanel(d.ctab);return}
   if(d.smith){smithTarget=d.smith;if(inHouse||VISIT||state!=='hub'||typeof townTargets!=='function'){smithNext=true;eqSel=d.smith;smithTarget=null;openPanel('eq');return}backToTown();const n=NPCS.find(x=>x.id==='smith');const a=townTargets().find(o=>o.n===n);if(a){TP.go=a;TP.tgt=null;sfx('ui');try{townFx.push({x:TP.x,y:TP.y-50,s:'去找工匠犬！',life:1.5})}catch(e){}}else{smithNext=true;eqSel=d.smith;smithTarget=null;openPanel('eq')}return}
   if(b.id==='setDnum'){SV.dnum=((SV.dnum||0)+1)%3;save();renderHub();return}
@@ -4373,6 +4393,7 @@ function digToday(){const td=tdStr();if(!SV.dig||SV.dig.d!==td)SV.dig={d:td,got:
 function actLabel(a){if(a.n&&a.n.rank!==undefined)return `看排行榜（第 ${a.n.rank+1} 名・${a.n.n}）`;if(a.dog&&(a.dog.lines||a.dog.n==='公主・巴塔'||a.dog.n==='襪子獵人・庫里'))return `跟 ${a.dog.n} 說話`;return a.n?(a.n.id==='home'?'回家':a.n.id==='board'?'看公告欄（任務・成就）':`跟 ${a.n.n} 說話（${a.n.r}）`):a.dig!==undefined?'挖挖看':a.dog?`摸摸${a.dog.n}`:''}
 function doAct(a){if(!a)return;TP.go=null;TP.tgt=null;
  if(a.n){if(a.n.id==='home'){enterHouse();return}a.n.open();return}
+ if(a.dig!==undefined&&!a._ok){const d=digToday();if(d.got.includes(a.dig))return;srvGate('dig',1).then(ok=>{if(!ok){d.got.push(a.dig);save();return}doAct(Object.assign({},a,{_ok:1}))});return}
  if(a.dig!==undefined){const d=digToday();if(d.got.includes(a.dig))return;d.got.push(a.dig);const h=homeData(),r=Math.random(),st=SV.stage||0;let msg;
    if(r<.08){SV.bones++;msg='挖到 1 根狗骨頭！'}else if(r<.55){const k=['wood','cloth','stone'][Math.floor(Math.random()*3)],v=2+Math.floor(Math.random()*3)+st;h.mat[k]+=v;msg=`挖到 ${MATN[k]} ×${v}！`}else{const z=Math.round((80+Math.random()*120)*(1+st));SV.zeny+=z;msg=`挖到 ${z} 金幣！`}
    save();sfx('coin');townFx.push({x:DIGS[a.dig][0],y:DIGS[a.dig][1]-30,s:msg,life:2.2});for(let q=0;q<14;q++)townFx.push({p:1,x:DIGS[a.dig][0],y:DIGS[a.dig][1],vx:R(-60,60),vy:R(-120,-40),life:.7});renderTownUI();return}
@@ -4430,16 +4451,17 @@ const IDLE_MAX=24,IDLE_RUNS=4;
 function idleRef(){const s=Math.max(0,(SV.cleared||1)-1),R=SV.swRw||{};let k=-1;for(let i=s;i>=0;i--)if(R[i]){k=i;break}
   if(k>=0){const r=R[k],f=1+.25*(s-k);return {s,bx:r.bx*f,jx:r.jx*f,zn:r.zn*f}}
   return {s,bx:bNeed(SV.blv)*.08,jx:jNeed(SV.jlv,JM[SV.job].tier)*.08,zn:400*(s+1)*(s+1)}}
-function idleState(){const now=sNow();if(!SV.idle||!(SV.idle.t<=now))SV.idle={t:now};const h=Math.min(IDLE_MAX,(now-SV.idle.t)/36e5),k=h/IDLE_MAX*IDLE_RUNS,r=idleRef();return {h,s:r.s,bx:Math.round(r.bx*k),jx:Math.round(r.jx*k),zn:Math.round(r.zn*k*(1+comfortIdle())),its:Math.floor(h/6)}}
+function idleState(hs){const now=sNow();if(!SV.idle||!(SV.idle.t<=now))SV.idle={t:now};const h=hs!==undefined?Math.min(IDLE_MAX,Math.max(0,hs)):Math.min(IDLE_MAX,(now-SV.idle.t)/36e5),k=h/IDLE_MAX*IDLE_RUNS,r=idleRef();return {h,s:r.s,bx:Math.round(r.bx*k),jx:Math.round(r.jx*k),zn:Math.round(r.zn*k*(1+comfortIdle())),its:Math.floor(h/6)}}
 const idleOK=()=>(SV.cleared||0)>=1;
 function idleBang(){if(!idleOK())return false;return idleState().h>=4}
-function idleOpen(){if(!idleOK()){openTipRaw('🐾 巡邏隊','<p>通關「青青草原」後開放。</p><p class="note">離線收益 = 最高通關關卡 × 時間（≤24 小時）</p>');return}
-  const I=idleState(),hh=Math.floor(I.h),mm=Math.floor((I.h-hh)*60),full=I.h>=IDLE_MAX;
+var IDLE_SH;
+async function idleOpen(){if(ONL()){try{IDLE_SH=await DogCloud.idlePeek()}catch(e){IDLE_SH=noRpc(e)?undefined:null}}else IDLE_SH=undefined;if(IDLE_SH===null){openTipRaw('🐾 巡邏隊','<p>連線失敗，請稍後再試。</p>');return}if(!idleOK()){openTipRaw('🐾 巡邏隊','<p>通關「青青草原」後開放。</p><p class="note">離線收益 = 最高通關關卡 × 時間（≤24 小時）</p>');return}
+  const I=idleState(IDLE_SH),hh=Math.floor(I.h),mm=Math.floor((I.h-hh)*60),full=I.h>=IDLE_MAX;
   openTipRaw('🐾 巡邏隊・離線收益',`<p>累積 <b>${hh} 小時 ${mm} 分</b>${full?' <b style="color:#c0392b">（已滿）</b>':''}／${IDLE_MAX} 小時<br>關卡：${STAGES[I.s].n}</p>
    <p>Base 經驗 +${I.bx.toLocaleString()}<br>Job 經驗 +${I.jx.toLocaleString()}<br>金幣 +${I.zn.toLocaleString()}${I.its?`<br>裝備機會 ×${I.its}（各 50%）`:''}</p>
    <p class="note">24 小時 = ${IDLE_RUNS} 場一般通關${comfortIdle()?`・狗屋舒適度：金幣 +${Math.round(comfortIdle()*100)}%`:''}</p>
    ${srvOK()?`<button class="btn" data-idle="1" ${I.bx+I.zn<1?'disabled':''}>領取</button>`:'<p class="note">⚠️ 連線中，取得伺服器時間後才能領取</p>'}`);if(!srvOK())srvSync().then(()=>{if(srvOK()&&!$('tipov').classList.contains('hide')&&$('tipT').textContent.includes('巡邏隊'))idleOpen()})}
-function idleClaim(){if(!srvOK())return;const I=idleState();if(I.bx+I.zn<1)return;SV.idle={t:sNow()};const b0=SV.blv,j0=SV.jlv;
+async function idleClaim(){if(!srvOK()||NETG.off)return;let hs;if(ONL()){try{hs=await DogCloud.idleClaim()}catch(e){if(!noRpc(e)){openTipRaw('🐾 巡邏隊','<p>連線失敗，請稍後再試。</p>');return}}}const I=idleState(hs);if(I.bx+I.zn<1)return;SV.idle={t:sNow()};const b0=SV.blv,j0=SV.jlv;
   SV.bxp+=I.bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<99){SV.bxp-=bNeed(SV.blv);SV.blv++}try{paraGain()}catch(e){}
   const tier=JM[SV.job].tier,cap=JCAP[tier];if(SV.jlv<cap){SV.jxp+=I.jx;while(SV.jlv<cap&&SV.jxp>=jNeed(SV.jlv,tier)){SV.jxp-=jNeed(SV.jlv,tier);SV.jlv++;SV.tpe++}if(SV.jlv>=cap)SV.jxp=0}
   SV.zeny+=I.zn;const its=[];for(let q=0;q<I.its;q++)if(Math.random()<.5&&SV.inv.length<BAG){const it=genItem(I.s,0);SV.inv.push(it);its.push(it)}
@@ -4755,5 +4777,6 @@ requestAnimationFrame(loop);
 }
 </script>
 <div id="updbar" class="updbar hide"><span>🆕 <b id="updT">有新版本</b><small>更新只要幾秒，存檔不會不見</small></span><button class="btn sm" id="updGo">現在更新</button><button class="btn sm ghost" id="updLater">等一下</button></div>
+<div id="netov" class="hide" style="position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(8,22,14,.78);color:#fff;text-align:center;padding:20px;font-weight:700"><div><div style="font-size:40px">📡</div><div style="font-size:18px;margin:8px 0">連線中斷</div><div style="font-size:13px;opacity:.8">恢復連線後會自動繼續</div></div></div>
 </body>
 </html>

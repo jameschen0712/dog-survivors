@@ -574,3 +574,11 @@
 - SRVT={s,p}：從 version.json 回應的 HTTP Date 標頭取得（不需 SQL），之後用 performance.now() 推進（改手機時鐘無效）；開機、回到前景、checkVer 時同步
 - sNow()/twLocal()/tdStr()：每日 key 改台灣日（台灣玩家格式不變，登入連續不會斷）；weekKey、xmasOn/xmasDouble、twD、weekNo、dailyLeft、boneBuyN、digToday、todayKey、save SV.seen、巡邏
 - 巡邏 idleClaim 需 srvOK()；舊 idleIncome 停用（併入巡邏，comfortIdle 加在金幣）
+
+## V0.67.0 (12/02) 連線檢查・伺服器記帳
+- 使用者要求：全程連線（訪客也能玩）＋伺服器檢查關鍵節點
+- NETG：每 10 秒 ping version.json（同時更新伺服器時間），失敗 2 次或 offline 事件 → #netov 全螢幕，單人戰鬥 state=pause，恢復後 resume()；port 8123（測試）略過
+- supabase/security_v3.sql（使用者需在 v2 之後執行）：cheat_log、daily_claims + daily_claim/daily_left（login 1/sweep 10/dungeon 3/bone 10/dig 4）、idle_state + idle_peek/idle_claim、saves_guard（相對上一份的增幅上限、blv≤99/jlv≤60/reb≤10、屬性點超過總數→清空、裝備 ref≤10 star≤3 rar≤7 slots≤3、背包≤120；修正時寫 _fix）
+- cloud.js：dailyClaim/dailyLeft/idlePeek/idleClaim；flush 用 .select() 讀回，_fix 時呼叫 onFix → adoptSave
+- srvGate(kind,n)：登入者才問伺服器；RPC 不存在（還沒跑 SQL）時退回本機判斷
+- PGlite 測試：/home/claude/pgt/t3.mjs 全過

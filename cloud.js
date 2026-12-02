@@ -110,6 +110,13 @@
       return data ? { data: data.data, updatedAt: data.updated_at } : null;
     },
 
+    // ---------- 伺服器記帳（每日次數、巡邏） ----------
+    async dailyClaim(kind, n) { needUser(); const { data, error } = await sb.rpc('daily_claim', { p_kind: kind, p_n: n || 1 }); if (error) throw new Error(zh(error)); return data; },
+    async dailyLeft(kind) { needUser(); const { data, error } = await sb.rpc('daily_left', { p_kind: kind }); if (error) throw new Error(zh(error)); return data; },
+    async idlePeek() { needUser(); const { data, error } = await sb.rpc('idle_peek'); if (error) throw new Error(zh(error)); return data; },
+    async idleClaim() { needUser(); const { data, error } = await sb.rpc('idle_claim'); if (error) throw new Error(zh(error)); return data; },
+    onFix: null,
+
     // 排隊上傳（會合併成一次）；立刻上傳請用 flush()
     queue(save) {
       if (!enabled || !user) return;
@@ -121,8 +128,10 @@
       if (!enabled || !user || !pending || syncing) return;
       const data = pending; pending = null; syncing = true; emit();
       try {
-        const { error } = await sb.from('saves').upsert({ user_id: user.id, data, game_version: version || null });
+        const { data: back, error } = await sb.from('saves').upsert({ user_id: user.id, data, game_version: version || null }).select('data').maybeSingle();
         if (error) throw error;
+        // 伺服器檢查發現不合理的數值會修正後回傳 _fix，遊戲要改用伺服器的版本
+        if (back && back.data && back.data._fix && back.data._fix !== data._fix && typeof api.onFix === 'function') { try { api.onFix(back.data); } catch (e) {} }
         lastSync = Date.now(); lastErr = '';
       } catch (e) {
         lastErr = zh(e); if (!pending) pending = data;
