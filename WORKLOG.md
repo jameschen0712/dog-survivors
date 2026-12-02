@@ -591,3 +591,11 @@
 ## 12/02 09:16 使用者已執行 security_v2.sql + security_v3.sql
 - 用訪客金鑰從瀏覽器驗證：tw_day/tw_week/daily_left/stat_total 可呼叫；daily_claim/idle_peek 未登入時回 not signed in；wb_start 拒絕；cheat() 不對外；cheat_log/daily_claims/idle_state/wb_runs 訪客讀不到；pages.dev 有 Date 標頭（伺服器時間可用）
 - 待辦提醒剩：Cloudflare Bot Fight Mode（pages.dev 不適用，等有自訂網域再設定）
+
+## V0.69.0 (12/02) 數據回報・怪物行為・通行證・打擊感
+- 使用者全選 4 項。supabase/v4_stats_pass.sql（需使用者執行）：run_stats（登入者每局一筆、15 秒限一筆、玩家讀不到）＋ bp_guard（通行證經驗增幅上限）；stats_queries.sql 常用統計
+- cloud.js logRun；end() 送 ver/mode/stage/xt/job/blv/reb/heat/win/t/kills/lvl/cause/build/gs/skills
+- 怪物 SPB：zig/charge(紅線 .5s 後衝刺)/orbit/slam(bz 紅圈)/split(死亡分裂 2 隻 30% 血)；有 role 的不套用
+- 通行證：每月一季 bpKey 台灣月份、30 級 × 250、每局 ≤150；公告欄最上方，<details> 收合
+- haptic()：navigator.vibrate，iOS 用 input[switch] 點擊觸感；hitStop：菁英 .05、魔王 .2、重擊 .06（SV.noFlash 關閉）
+- 模擬（40 局）：劍士 26/32（之前 22/30）、法師 20/40（之前 25/40）→ 法師受新行為影響較大，待真人數據

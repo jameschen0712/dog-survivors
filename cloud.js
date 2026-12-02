@@ -116,6 +116,8 @@
     async idlePeek() { needUser(); const { data, error } = await sb.rpc('idle_peek'); if (error) throw new Error(zh(error)); return data; },
     async idleClaim() { needUser(); const { data, error } = await sb.rpc('idle_claim'); if (error) throw new Error(zh(error)); return data; },
     onFix: null,
+    // 每局戰鬥數據（匿名統計；失敗也不影響遊戲）
+    async logRun(row) { if (!enabled || !user) return; try { await sb.from('run_stats').insert(row); } catch (e) {} },
 
     // 排隊上傳（會合併成一次）；立刻上傳請用 flush()
     queue(save) {
