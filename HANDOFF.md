@@ -34,7 +34,7 @@
 7. `git push`（Cloudflare 自動部署）。
 8. （可選）用 artifact 工具 publish。
 
-> 注意：本檔、`tools/`、`i18n/` 只寫在舊環境的工作目錄，**還沒 push 到 GitHub**（public repo，推之前確認沒有玩家個資）。
+> 本檔、`tools/`、`i18n/` 都已 push 到 GitHub（public repo，之後也不要寫入玩家個資）。
 > 舊環境原本把原始碼放在 `/home/claude/sprout-survivors`、部署目錄 `/home/claude/dog-survivors`，兩邊 index.html 相同。新環境直接 clone 本 repo 當工作目錄即可。
 
 ## 2. 已完成進度（本 session，V0.65.0 → V0.72.0）
