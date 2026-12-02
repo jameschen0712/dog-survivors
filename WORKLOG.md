@@ -845,3 +845,9 @@
 - 新增 bk 預警系統（光束 beam／扇形 cone／圈圈波 wave＋缺口／地面區域 pool／漩渦 pull），含更新、繪製（深色描邊＋填充進度）、自動戰鬥閃避 bkAvoid。
 - BKIT：7 張地圖王、聖誕老狗、冰騎士、天狼 4 形態，各 k1/k2 招牌＋半血（天狼 60 秒）變身 k3；移除共用十字斬、紅圈大招、扇形彈幕、定時召喚（單人；連線模式維持舊招式）。
 - 冰騎士不是 e.boss，由 xmasAI 呼叫 bkitAI；死亡提示依招式形狀給閃法。
+
+## V0.89.0 每個職業 3 個流派
+- JSTY：54 職業 × 3 流派 × 2 招（資料來源 /tmp/sty_data.py 產生，含 en/ja/es 名稱）。SV.jst['js:職業']=1..3；沒選的依上一轉流派類型（b: melee/ranged/area）或舊路線 SV.styDef 自動帶。
+- 每一轉流派招式全部進入升級池（G.ss），開場給目前職業流派第 1 招；二轉以上流派附 KST 被動（同種不疊加）。
+- 新招式類型 8 種：summon/buff/dash/counter/mark/charge/bowl/chain（MECH/FIRE/SKMOD/EVO/MSH）；新區域 mark/chg/bowl/ghost 走 nzUpd/NZD。
+- 舊路線 r/rs/rk/rc 移除（jstMig3，點數退回自動分配）；curBuild 固定 balance；熟練度合併取最大值。連線模式（raid/def）不給流派招式。
