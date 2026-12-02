@@ -1386,7 +1386,7 @@ function wbBox(){if(!SV.breed)return '';const v=wbVar(),done=SV.wbDay===twDay(),
   const top=(RANK.wb||[]).slice(0,5);
   return `<div class="box wbox" style="border-color:${v.c}"><div><b>🐺 世界魔王・${wbName(v)}</b>　<span class="note">每天 1 次・3 分鐘比總傷害・${dd} 天 ${hh} 小時後結算（每週一 0 點，台灣時間）</span></div>
   <p class="note" style="margin:4px 0">本週弱點：<b style="color:${v.c}">${v.fn}傷害 +25%</b>・天狼打不死，越打越狂暴；倒下也會照傷害算分。本週最佳 <b>${wbBest().toLocaleString()}</b>${wbTitle()?`・<b style="color:#c08a00">🏆 ${wbTitle()}</b>`:''}</p>
-  <p class="note" style="margin:0 0 4px">每日傷害獎勵：${WB_TIER.map(([th,n,o],i)=>`<span style="${i<gotN?'color:#2f7a3e;font-weight:700':''}">${i<gotN?'✔':''}${n}${th?` ${th/1e4} 萬`:''}（${wbRwTxt(o)}）</span>`).join('、')}<br>每週排名：第 1 名 🦴80 💎6 🔮4、第 2 名 🦴60 💎5 🔮3、第 3 名 🦴50 💎4 🔮3（前三名另有一週稱號）、第 4～10 名 🦴30 💎2 🔮1，要登入雲端存檔才會上榜</p>
+  <p class="note" style="margin:0 0 4px">每日傷害獎勵：${WB_TIER.map(([th,n,o],i)=>`<span style="${i<gotN?'color:#2f7a3e;font-weight:700':''}">${i<gotN?'✔':''}${n}${th?` ${bigN(th)}`:''}（${wbRwTxt(o)}）</span>`).join('、')}<br>每週排名：第 1 名 🦴80 💎6 🔮4、第 2 名 🦴60 💎5 🔮3、第 3 名 🦴50 💎4 🔮3（前三名另有一週稱號）、第 4～10 名 🦴30 💎2 🔮1，要登入雲端存檔才會上榜</p>
   ${top.length?`<p class="note" style="margin:0 0 4px">本週排行：${top.map((r,i)=>`${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(r.name||r.username||'狗狗')} ${(+r.wbv||0).toLocaleString()}`).join('　')}</p>`:''}
   <button class="btn" data-wbgo="1" ${done||lock?'disabled':''} style="margin:0 0 4px">${lock?`🔒 Base Lv ${WB_LV} 開放`:done?'今天已挑戰（明天再來）':'⚔️ 挑戰世界魔王（今天剩 1 次）'}</button></div>`}
 const CSLOTN={head:'頭飾',neck:'脖子',back:'背後',aura:'光環'};
@@ -3917,7 +3917,7 @@ function hud(){try{const lb=$('lootb'),on=!!(G&&G.bossDone&&G.lootT0!==undefined
   rr(c,0,0,W,5,0,'rgba(0,0,0,.45)');rr(c,0,0,W*Math.min(1,G.xp/G.need),5,0,'#f5c542');
   c.textBaseline='top';
   const T=(s,x,y,al,f)=>{c.font=f;c.textAlign=al;c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.5)';c.strokeText(s,x,y);c.fillStyle='#fff';c.fillText(s,x,y)};
-  {const sh=n=>n>=1e8?(n/1e8).toFixed(1)+'億':n>=1e6?Math.round(n/1e4)+'萬':n>=1e4?(n/1e4).toFixed(1)+'萬':String(Math.round(n));
+  {const sh=bigN;
    const PX=8,PY=12,PW=Math.min(W-PX-58,420),PH=40,f=(w,px)=>`${w} ${px}px "Noto Sans TC", Fredoka, sans-serif`;
    rr(c,PX,PY,PW,PH,20,'rgba(10,22,16,.62)');
    const bx=PX+20,by=PY+20,xpk=Math.min(1,G.xp/G.need);circ(c,bx,by,16,'#2a3a2e');c.save();c.strokeStyle='#f5c542';c.lineWidth=3.5;c.lineCap='round';c.beginPath();c.arc(bx,by,16,-Math.PI/2,-Math.PI/2+TAU*xpk);c.stroke();c.restore();circ(c,bx,by,12.5,'#f5c542');
@@ -4478,6 +4478,7 @@ function enterHouse(){VISIT=null;loadMyVisits();endWalk(true);inHouse=true;state
 function leaveHouse(){const wasVisit=!!VISIT;VISIT=null;closeEmoteBar();inHouse=false;state='town';houseEdit=false;TP.x=wasVisit?0:ENTERX;TP.y=wasVisit?110:ENTERY+30;TP.go=TP.tgt=null;sfx('ui');renderTownUI()}
 
 /* ---------- 角色完整屬性 ---------- */
+function bigN(n){if(/^(zh|ja)/.test(typeof LANG!=='undefined'?LANG:'zh'))return n>=1e8?(n/1e8).toFixed(1)+'億':n>=1e6?Math.round(n/1e4)+'萬':n>=1e4?(n/1e4).toFixed(1)+'萬':String(Math.round(n));return n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':String(Math.round(n))}
 const capV=(v,c)=>`${v>c+.0005?'<span style="color:#ff6b6b">':''}${Math.round(Math.min(v,99)*1000)/10}%${v>c+.0005?'</span>':''}<small style="opacity:.6">／${Math.round(c*100)}%</small>`;
 function statSheet(){openPanel('stat')}
 function statSheetHTML(){const st=calcStats(),j=JM[SV.job],pc=v=>(Math.round(v*1000)/10)+'%',sc=setCount();

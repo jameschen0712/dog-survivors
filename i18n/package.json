@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "acorn": "^8.19.0",
+    "opencc-js": "^1.4.2"
+  }
+}
