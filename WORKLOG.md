@@ -582,3 +582,8 @@
 - cloud.js：dailyClaim/dailyLeft/idlePeek/idleClaim；flush 用 .select() 讀回，_fix 時呼叫 onFix → adoptSave
 - srvGate(kind,n)：登入者才問伺服器；RPC 不存在（還沒跑 SQL）時退回本機判斷
 - PGlite 測試：/home/claude/pgt/t3.mjs 全過
+
+## V0.68.0 (12/02) 出招動作
+- 使用者選「每招獨立動畫」：SANIM 對應 26 個 mech → 24 種動作（slash/slash2/lunge/stomp/raise/summon/cross/heal/aimup/howl/spin/cast/breath/trap/whistle/combo/asura/flurry/throw/lob/fling/knife/gun/bow）；arrow/bolt 依職業線（gs 槍、ar 弓、th 飛刀、mg/ac 施法、其他丟骨頭）
+- G.p.anim {ty,t,d,pr,a}；animStart 在 FIRE 之後、animTick 在 update、drawPlayer 套 animBody 變形＋animFx 特效，出招時臉朝向目標
+- 只做本機玩家（組隊其他玩家未套用）；截圖檢查 /tmp/pt/anims.py
