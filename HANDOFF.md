@@ -111,3 +111,5 @@
 ## 配樂
 - 原創曲譜在 `tools/music/songs.py`，用 `python3 tools/music/gen.py [曲名]` 產生 `audio/*.mp3`，再把印出的長度貼回 index.html 的 MLEN，並把 musLoad 的 `?v=` 加 1。
 - 不可模仿楓之谷／RO 的旋律；只參考「每張地圖一聽就知道在哪」的配器思路。
+
+- 2026-12-02：使用者已在 SQL Editor 執行 `supabase/v5_char_guard.sql`（每隻狗狗用 cid 比對等級，修換狗狗誤判「存檔已修正」）。
