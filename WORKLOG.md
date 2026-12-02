@@ -732,3 +732,8 @@
 - drawDogDoodle：大頭、豆豆眼＋小亮點、ω 嘴、腮紅、項圈；依犬種畫尖耳／垂耳（bat 大耳、long 長耳）、尾巴（捲、毛球、棒狀、沒有）、花紋（spots／merle／patch／tri／saddle／mask、哈士奇臉白紋）。
 - 草原怪物 sprout、shroom、bat、beetle、golem（只在第 1 關用塗鴉版）。地面：筆記本白紙＋淡藍橫線＋綠色小草、小花塗鴉。塗鴉草原關掉精緻版的光線和飄浮光點（白紙上像髒污）。
 - tools/art/：styles10.html（十種畫風單張）、battle10.html（戰鬥畫面比較）、doodle_module.js。
+
+## 2026-12-02 19:40　V0.79.1 塗鴉畫風：攻擊特效（使用者：他們的攻擊方式也都有做嗎）
+- dzOn()＝塗鴉＋第 1 關＋非聖誕。主畫布的 globalCompositeOperation 加攔截：dzOn 時 lighter/screen 改成 source-over（白紙上相加混色會看不見）；glow() 不畫。
+- fxDoodle：swing、ring、impact、rays、star、poof/puff、pt、slashline 改黑線塗鴉；projDoodle：ball/bolt/bullet（圓＋速度線）、boom 預設手裏劍、knife/arrow；bulletDoodle：怪物子彈有黑框和 ×；bzDoodle：紅筆虛線圈＋斜線陰影。傷害數字 dzOn 時黑色描邊。
+- 沒改：特殊招式（beam、pillar、zap、thrust、cross 等）、祭壇、魔王。
