@@ -153,8 +153,12 @@ def build(song):
     tmp = f'/tmp/mus_{song.name}'
     mf.save(tmp + '.mid')
     subprocess.run(['fluidsynth', '-ni', '-g', '0.6', '-r', '44100', '-F', tmp + '.wav', SF2, tmp + '.mid'], check=True, capture_output=True)
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{L:.4f}', '-t', f'{L:.4f}', '-i', tmp + '.wav',
-                    '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', '44100', '-b:a', '128k', os.path.join(OUT, song.name + '.mp3')], check=True)
+    # 取中間那一遍，量整體響度後「整首同一個增益」調到 -15 LUFS（不用 loudnorm 動態模式，才不會把漸強壓平）
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{L:.4f}', '-t', f'{L:.4f}', '-i', tmp + '.wav', tmp + '_cut.wav'], check=True)
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', tmp + '_cut.wav', '-af', 'loudnorm=print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    I = float(json.loads(r[r.rindex('{'):r.rindex('}') + 1])['input_i'])
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp + '_cut.wav', '-af', f'volume={-15 - I:.2f}dB,alimiter=limit=0.85:level=false',
+                    '-ar', '44100', '-b:a', '128k', os.path.join(OUT, song.name + '.mp3')], check=True)
     return round(L, 4)
 
 if __name__ == '__main__':

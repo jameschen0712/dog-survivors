@@ -2929,7 +2929,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"Logros por reclamar","Reclama huesos en la pestaña <b>«Logros»</b>; gástalos en atuendos, pelajes o huevos de mascota.")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.77.2';
+const VERSION='0.77.3';
 /* 版本檢查: 只在主城, 沒有任何視窗開著時才提醒, 絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2943,6 +2943,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.77.3',d:'12/02',t:'全部地圖新配樂',items:[['新增','所有地圖和主城都換成新曲，跟幽暗森林同樣的寫法：一開始只有一種樂器，一輪一輪加入，最後整個樂團推到高潮。草原（吉他→長笛）、熔岩洞窟（馬林巴→陶笛）、冰霜山脈（音樂盒→長笛）、天空之城（豎琴→弦樂）、黃沙金字塔（古箏→排笛）、玩具時計塔（音樂盒→木琴）、主城（手風琴華爾滋）']]},
  {v:'0.77.2',d:'12/02',t:'森林新曲・關卡音樂層次',items:[['新增','幽暗森林換新曲：明亮的大調，從鋼片琴＋豎琴開始，一輪一輪加入長笛、弦樂、雙簧管，最後整個樂團加鐘琴推到高潮'],['改動','其他地圖的音樂也改成「開頭輕、慢慢堆疊」：第一輪沒有鼓，後面逐漸變豐富']]},
  {v:'0.77.1',d:'12/02',t:'魔王專屬配樂',items:[['新增','7 隻魔王各有專屬的戰鬥音樂（電子＋動畫戰鬥曲風格），魔王出現就切換：古樹王（部落鼓）、巨蛛女王（大鍵琴哥德風）、熔岩巨人（搖滾）、雪原猛獁（史詩）、雷鳥（高速鼓點）、法老貓王（中東電子）、時計魔王（管風琴最終決戰）'],['改動','打魔王前的關卡音樂變得比較抒情、開心：熔岩洞窟換成溫暖的馬林巴曲，森林、金字塔放慢、鼓變輕']]},
  {v:'0.77.0',d:'12/02',t:'招式熟練度',items:[['新增','招式熟練度：招式升到 MAX（或進化）後，每打倒怪物就累積熟練，熟練升級讓招式傷害變高，沒有上限。熟練 10 約 +24%、20 約 +40%、30 約 +51%（越高加越少）。左下角招式圖示會顯示 ★熟練等級。只在這一局有效']]},
@@ -4287,11 +4288,11 @@ function voice(f,t,d,kind,v){const c=AU.ctx,g=c.createGain(),lp=c.createBiquadFi
 function drum(kind,t,v){const c=AU.ctx;
   if(kind==='k'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.22);o.connect(g);g.connect(AU.mg);o.start(t);o.stop(t+.25)}
   else{const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type=kind==='h'?'highpass':'bandpass';f.frequency.value=kind==='h'?8000:1700;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+(kind==='h'?.04:.14));s.connect(f);f.connect(g);g.connect(kind==='h'?AU.mg:AU.bus);s.start(t,Math.random()*.5);s.stop(t+.2)}}
-const MLEN={"xmas":55.6522,"xboss":28.4211,"boss0":51.2,"boss1":48.0,"boss2":52.9655,"boss3":55.6522,"boss5":51.2,"boss6":49.2308,"boss":58.3784,"s1":60.9524,"s2":73.8462,"s3":53.3333,"s4":65.0847,"s5":71.1111,"s6":60.9524,"town":62.6087,"s0":58.1818,"boss4":44.6512};
+const MLEN={"xmas":55.6522,"xboss":28.4211,"boss0":51.2,"boss1":48.0,"boss2":52.9655,"boss3":55.6522,"boss5":51.2,"boss6":49.2308,"boss":58.3784,"s1":60.9524,"s2":68.5714,"s3":60.0,"s4":58.1818,"s5":73.8462,"s6":58.1818,"town":51.4286,"s0":64.0,"boss4":44.6512};
 /* 真實樂器錄好的音檔 (audio/*.mp3): 用到才下載, 無縫循環；下載失敗才退回即時合成 */
 AU.buf={};AU.ld={};
 function musLoad(name){if(!AU.ctx||!MLEN[name])return Promise.resolve(null);if(AU.buf[name])return Promise.resolve(AU.buf[name]);if(AU.ld[name])return AU.ld[name];
-  return AU.ld[name]=fetch('audio/'+name+'.mp3?v=7').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>AU.ctx.decodeAudioData(b,res,rej))).then(buf=>{AU.buf[name]=buf;const keep=new Set(['town',AU.cur,AU.want,AU.pre]);for(const k in AU.buf)if(!keep.has(k)){delete AU.buf[k];delete AU.ld[k]}return buf}).catch(()=>{delete AU.ld[name];return null})}
+  return AU.ld[name]=fetch('audio/'+name+'.mp3?v=8').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>AU.ctx.decodeAudioData(b,res,rej))).then(buf=>{AU.buf[name]=buf;const keep=new Set(['town',AU.cur,AU.want,AU.pre]);for(const k in AU.buf)if(!keep.has(k)){delete AU.buf[k];delete AU.ld[k]}return buf}).catch(()=>{delete AU.ld[name];return null})}
 function musPrefetch(name){AU.pre=name;musLoad(name)}
 function musStopSrc(){const o=AU.src;if(!o)return;AU.src=null;try{const c=AU.ctx,t=c.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(.0001,t+.7);o.s.stop(t+.75)}catch(e){}}
 function musStartBuf(name,buf){musStopSrc();const c=AU.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=buf;s.loop=true;s.loopStart=0;s.loopEnd=Math.min(buf.duration,MLEN[name]||buf.duration);g.gain.setValueAtTime(.0001,c.currentTime);g.gain.linearRampToValueAtTime(1,c.currentTime+.5);s.connect(g);g.connect(AU.mg);s.start(c.currentTime+.02);AU.src={s,g,name}}
