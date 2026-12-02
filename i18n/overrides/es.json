@@ -1151,5 +1151,6 @@
  "<button class=\"btn sm\" data-inh=\"{0}\" {1}>傳承</button>": "<button class=\"btn sm\" data-inh=\"{0}\" {1}>Heredar</button>",
  "<p class=\"note\">背包裡沒有比這件衝得更高的同部位裝備</p>": "<p class=\"note\">No hay en la mochila una pieza del mismo hueco más mejorada que esta</p>",
  "傳承成功！": "¡Heredado!",
- "{0} → +{1}{2}<br>用掉了 {3}{4}": "{0} → +{1}{2}<br>Consumido: {3}{4}"
+ "{0} → +{1}{2}<br>用掉了 {3}{4}": "{0} → +{1}{2}<br>Consumido: {3}{4}",
+ "<div>流派熟練度 +{0}（Lv {1}{2}）</div>": "<div>Maestría de estilo +{0} (Lv {1}{2})</div>"
 }

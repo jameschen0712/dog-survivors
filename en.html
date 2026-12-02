@@ -1095,7 +1095,7 @@ function statAdd(k,n){SV.stats=SV.stats||{};let added=0;for(let i=0;i<n;i++){con
 const STAT_REC={nov:{str:2,vit:2,agi:2},sw:{str:3,vit:2,agi:1},mg:{int:3,dex:2,vit:1},ar:{dex:3,agi:2,luk:1},ac:{vit:2,int:2,dex:2},me:{luk:3,str:2,vit:1},th:{agi:3,luk:2,str:1},sn:{str:1,agi:1,vit:1,int:1,dex:1,luk:1},gs:{dex:3,agi:2,luk:1}};
 function jobDT(jid){const c={phy:0,rng:0,mag:0};for(const id of chain(jid))for(const sk of JM[id].sk)if(id!=='novice'||jid==='novice')c[sk.dt]+=JM[id].tier+1;return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]}
 const STAT_DT={phy:{str:3,vit:2,agi:1},rng:{dex:3,agi:2,luk:1},mag:{int:3,dex:1,vit:2}};
-function statAuto(){const w=JM[SV.job].line==='sn'?STAT_REC.sn:STAT_DT[jobDT(SV.job)];let guard=2000;while(guard--){let best=null,bs=1e9;for(const k in w){const v=stv(k);if(v>=STAT_MAX||statLeft()<statCost(v))continue;const sc=v/w[k];if(sc<bs){bs=sc;best=k}}if(!best)break;SV.stats[best]=stv(best)+1}}
+function statAuto(){SV.stats=SV.stats||{};const w=JM[SV.job].line==='sn'?STAT_REC.sn:STAT_DT[jobDT(SV.job)];let guard=2000;while(guard--){let best=null,bs=1e9;for(const k in w){const v=stv(k);if(v>=STAT_MAX||statLeft()<statCost(v))continue;const sc=v/w[k];if(sc<bs){bs=sc;best=k}}if(!best)break;SV.stats[best]=stv(best)+1}}
 /* 巔峰等級: Base Lv 99 之後多出來的經驗變成巔峰點, 每點一點小加成, 沒有上限 */
 const PARA=[['atk',"Attack","All damage",.6,'%'],['hp',"Physique","HP",1,'%'],['cd',"Focus","Cooldown",.3,'%',15],['crit',"Precision","Crit rate",.25,'%',20]];
 const pNeed=p=>Math.floor(bNeed(98)*.35*(1+p*.06));
@@ -2720,7 +2720,7 @@ function end(win){
       if(G.sty){const m=bmInfo(G.sty.bk);if(m.l<10&&m.x/m.need>=.7)nearMiss.push(`Style mastery: ${m.need-m.x} more to Lv ${m.l+1}`)}
       if(!weeklyDone()&&SV.cleared>=1&&G.mode!=='weekly')nearMiss.push("Weekly boss not defeated yet (battle page)")}catch(e){}
     const RWT=[];RWT.push(['📈','+'+bigN(bx),'Base',SV.blv>b0?`Lv ${SV.blv}!`:(SV.para||0)>p0?`★${SV.para}!`:'']);
-    if(G.sty){const bk=G.sty.bk,l0=bmLv(bk),gain=Math.round(Math.min(t,600)*(win?1.5:1)*(1+.25*(G.heat||0)));SV.bm=SV.bm||{};SV.bm[bk]=(SV.bm[bk]||0)+gain;const l1=bmLv(bk);save();lines.push(`<div>Style mastery +${gain} (${buildName(SV.job,bk)} Lv ${l1}${l1>l0?` <b style="color:#b8501a">Level up!</b>`:''})</div>`)}
+    if(G.sty){const bk=G.sty.bk,l0=bmLv(bk),gain=Math.round(Math.min(t,600)*(win?1.5:1)*(1+.25*(G.heat||0)));SV.bm=SV.bm||{};SV.bm[bk]=(SV.bm[bk]||0)+gain;const l1=bmLv(bk);save();lines.push(`<div>Style mastery +${gain} (Lv ${l1}${l1>l0?` <b style="color:#b8501a">Level up!</b>`:''})</div>`)}
     if(nearMiss.length)lines.push(`<div class="nearmiss"><b>So close!</b>${nearMiss.slice(0,3).map(x=>`<span>・${x}</span>`).join('')}</div>`);
     RWT.push(['🎓','+'+bigN(jx),'Job',SV.jlv>j0?`Lv ${SV.jlv}!⭐+${SV.jlv-j0}`:SV.jlv>=JCAP[tier]?'MAX':'']);
     if(G.mode==='stage'&&!G.trial&&!G.coop&&win&&!G.xmasRun){const mh=G.minHp===undefined?1:G.minHp,m=1|(mh>=.5?2:0)|((G.bossMin===undefined?1:G.bossMin)>=.8?4:0),nh=!(G.dmgN>0);SV.stgStar=SV.stgStar||{};const old=SV.stgStar[G.stage]||0,nu=m&~old,nn=starN(nu);SV.stgStar[G.stage]=old|m;let sb=nn*5;const t0=starTot()-nn;
@@ -3329,7 +3329,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"Achievements to claim","Claim Dog Bones in the <b>\"Achievements\"</b> tab; spend them on outfits, coats or pet eggs.")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.90.3';
+const VERSION='0.90.4';
 /* 版本檢查: 只在主城, 沒有任何視窗開著時才提醒, 絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3343,6 +3343,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.90.4',d:'12/03',t:'修正',items:[['修正','結算畫面的流派熟練度不再顯示舊的「均衡流」名稱']]},
  {v:'0.90.3',d:'12/03',t:'修正',items:[['修正','禮物盒怪、氣球怪、玩具箱、聖甲蟲被打倒後分裂出來的小怪太硬（菁英分裂出來的血量跟著菁英算），現在只有一般小怪的 1/4 血量，一下就打掉']]},
  {v:'0.90.2',d:'12/03',t:'裝備傳承',items:[['新增','🔁 工匠犬新增「傳承」：背包裡同部位的舊裝備，把衝好的 精煉＋星星＋卡片 移到身上的新裝備；100% 成功、不掉級，費用 = 舊裝備衝的花費 25%，舊裝備會用掉（插不下的卡退回收藏）']]},
  {v:'0.90.1',d:'12/03',t:'新詞條：吸血',items:[['新增','🩸 新詞條「吸血」：打到怪物回復傷害的一定比例，每秒最多回 3% 最大生命（不會無限回）；掉落、升階、洗鍊都可能出現']]},
