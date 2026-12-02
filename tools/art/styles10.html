@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#111}canvas{display:block}</style></head><body>
+<canvas id="c" width="1800" height="900"></canvas>
+<script>
+const TAU=Math.PI*2,cv=document.getElementById('c'),X=cv.getContext('2d');
+const PW=360,PH=450;
+let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+// 狗狗、苔芽的部件（同一份形狀，不同畫風各自詮釋）
+function dogParts(){const hx=13,hy=-24;return[
+ {k:'tail',p:c=>{c.beginPath();c.arc(-30,-8,7.5,0,TAU)},col:'f'},
+ {k:'legB',p:c=>{c.beginPath();c.roundRect(-18,10,12,17,6)},col:'fd'},{k:'legB',p:c=>{c.beginPath();c.roundRect(-4,10,12,17,6)},col:'fd'},
+ {k:'body',p:c=>{c.beginPath();c.ellipse(-3,11,19,13.5,0,0,TAU)},col:'f'},
+ {k:'leg',p:c=>{c.beginPath();c.roundRect(-12,12,12,17,6)},col:'f'},{k:'leg',p:c=>{c.beginPath();c.roundRect(3,12,12,17,6)},col:'f'},
+ {k:'ear',p:c=>{c.beginPath();c.moveTo(-10,-38);c.quadraticCurveTo(-12,-44,-5,-52);c.quadraticCurveTo(4,-53,6,-43);c.closePath()},col:'f'},
+ {k:'ear',p:c=>{c.beginPath();c.moveTo(21,-43);c.quadraticCurveTo(25,-55,32,-52);c.quadraticCurveTo(38,-50,36,-37);c.closePath()},col:'f'},
+ {k:'head',p:c=>{c.beginPath();c.moveTo(hx-25,hy+4);c.bezierCurveTo(hx-26,hy-25,hx+26,hy-25,hx+25,hy+4);c.bezierCurveTo(hx+25,hy+21,hx-25,hy+21,hx-25,hy+4);c.closePath()},col:'f'},
+ {k:'cream',p:c=>{c.beginPath();c.ellipse(hx+3,hy+10,11,7.5,0,0,TAU)},col:'cr'},
+ {k:'belly',p:c=>{c.beginPath();c.ellipse(2,15,10,6.5,0,0,TAU)},col:'cr'},
+ {k:'paw',p:c=>{c.beginPath();c.ellipse(-6,27,6,3.6,0,0,TAU);c.ellipse(9,27,6,3.6,0,0,TAU)},col:'cr'}]}
+function sproutParts(){return[
+ {k:'leaf',p:c=>{c.beginPath();c.moveTo(0,-15);c.quadraticCurveTo(-16,-32,-22,-22);c.quadraticCurveTo(-12,-12,0,-15)},col:'lf'},
+ {k:'leaf',p:c=>{c.beginPath();c.moveTo(0,-15);c.quadraticCurveTo(14,-34,22,-24);c.quadraticCurveTo(12,-12,0,-15)},col:'lf'},
+ {k:'body',p:c=>{c.beginPath();c.moveTo(-18,14);c.quadraticCurveTo(-20,-14,0,-16);c.quadraticCurveTo(20,-14,18,14);c.quadraticCurveTo(0,20,-18,14)},col:'sp'}]}
+const BASE={f:'#e8873a',fd:'#b95f22',cr:'#fff3e0',lf:'#4e9a3a',sp:'#8fd65e',spD:'#5aa53e',eye:'#3a2618',blush:'rgba(255,110,130,.45)'};
+
+// 共用：畫臉
+function dogFace(c,S){const hx=13,hy=-24,ex1=hx-9,ex2=hx+14,ey=hy+2;
+  if(S.face==='dot'){c.fillStyle=S.eye;for(const ex of [ex1,ex2]){c.beginPath();c.arc(ex,ey+1,2.6,0,TAU);c.fill()}}
+  else if(S.face==='line'){c.strokeStyle=S.eye;c.lineWidth=2.2;c.lineCap='round';for(const ex of [ex1,ex2]){c.beginPath();c.arc(ex,ey+2,3.6,Math.PI*1.1,Math.PI*1.9);c.stroke()}}
+  else{for(const ex of [ex1,ex2]){c.fillStyle=S.eye;c.beginPath();c.ellipse(ex,ey,5,6.4,0,0,TAU);c.fill();if(S.face!=='flat'){c.fillStyle='#fff';c.beginPath();c.arc(ex-1.6,ey-2.2,1.9,0,TAU);c.fill();c.beginPath();c.arc(ex+1.7,ey+2.2,.9,0,TAU);c.fill()}}}
+  c.fillStyle=S.eye;c.beginPath();c.ellipse(hx+3,hy+7,3,2.2,0,0,TAU);c.fill();
+  c.strokeStyle=S.eye;c.lineWidth=1.5;c.lineCap='round';c.beginPath();c.moveTo(hx-1,hy+10.5);c.quadraticCurveTo(hx+1,hy+13,hx+3,hy+10.5);c.quadraticCurveTo(hx+5,hy+13,hx+7,hy+10.5);c.stroke();
+  if(S.blush!==false){c.fillStyle=S.blushC||BASE.blush;c.beginPath();c.ellipse(ex1-3,ey+7,4.2,2.4,0,0,TAU);c.ellipse(ex2+3,ey+7,4.2,2.4,0,0,TAU);c.fill()}
+  c.strokeStyle=S.collar||'#e23a4e';c.lineWidth=3.2;c.beginPath();c.moveTo(hx-15,hy+20);c.quadraticCurveTo(hx,hy+24,hx+15,hy+20);c.stroke()}
+function sproutFace(c,S){c.fillStyle=S.eye;if(S.face==='dot'){c.beginPath();c.arc(-6,0,2.2,0,TAU);c.arc(7,0,2.2,0,TAU);c.fill()}else{c.beginPath();c.ellipse(-6,0,3,4.4,0,0,TAU);c.ellipse(7,0,3,4.4,0,0,TAU);c.fill();if(S.face!=='flat'){c.fillStyle='#fff';c.beginPath();c.arc(-7,-1.6,1.2,0,TAU);c.arc(6,-1.6,1.2,0,TAU);c.fill()}}
+  c.strokeStyle=S.eye;c.lineWidth=1.6;c.beginPath();c.arc(.5,6,3,.2,Math.PI-.2);c.stroke()}
+
+// 通用描繪：描邊模式、上色模式
+function render(c,parts,S,pal){
+  const col=k=>S.pal&&S.pal[k]||pal[k];
+  c.save();c.lineJoin='round';c.lineCap='round';
+  if(S.sticker){for(const q of parts){q.p(c);c.lineWidth=S.sticker;c.strokeStyle='#fff';c.stroke()}}
+  if(S.glow){c.shadowColor=S.glow;c.shadowBlur=14}
+  if(S.ol){for(const q of parts){q.p(c);c.lineWidth=S.olw*2;c.strokeStyle=S.ol;c.stroke()}}
+  c.shadowBlur=0;
+  for(const q of parts){c.save();q.p(c);
+    if(S.fill==='clay'){const C={head:[13,-24,28],body:[-3,11,22],tail:[-30,-8,9],ear:[13,-46,20],leg:[2,20,12],legB:[-6,18,12],cream:[16,-14,12],belly:[2,15,11],paw:[2,27,8],leaf:[0,-24,16],sp:[0,2,20]}[q.k]||[0,0,30],g=c.createRadialGradient(C[0]-C[2]*.4,C[1]-C[2]*.5,1,C[0],C[1],C[2]*1.3);g.addColorStop(0,shade(col(q.col),.45));g.addColorStop(.5,col(q.col));g.addColorStop(1,shade(col(q.col),-.35));c.fillStyle=g}
+    else if(S.fill==='soft'){const g=c.createLinearGradient(0,-60,0,30);g.addColorStop(0,shade(col(q.col),.25));g.addColorStop(1,shade(col(q.col),-.08));c.fillStyle=g}
+    else if(S.fill==='none'){c.fillStyle=S.bgFill||'rgba(0,0,0,0)'}
+    else c.fillStyle=col(q.col);
+    c.fill();
+    if(S.fill==='cel'&&(q.k==='body'||q.k==='head')){c.clip();c.fillStyle=col('fd')||shade(col(q.col),-.25);c.globalAlpha=.7;c.beginPath();c.ellipse(4,q.k==='head'?-8:22,30,9,0,0,TAU);c.fill();c.globalAlpha=1;c.fillStyle='rgba(255,255,255,.3)';c.beginPath();c.ellipse(q.k==='head'?1:-12,q.k==='head'?-37:2,6.5,3.4,-.5,0,TAU);c.fill()}
+    if(S.halftone&&(q.k==='body'||q.k==='head'||q.k==='sp')){c.clip();c.fillStyle='rgba(0,0,0,.22)';for(let y=-60;y<40;y+=4)for(let x=-50;x<50;x+=4){const r=Math.max(0,(y+10)/40)*1.4;if(r>0){c.beginPath();c.arc(x+(y%8?2:0),y,r,0,TAU);c.fill()}}}
+    c.restore();
+    if(S.inner&&S.ol&&!['leg','legB','paw'].includes(q.k)){q.p(c);c.lineWidth=S.olw*.6;c.strokeStyle=S.ol;c.stroke()}
+    if(S.lineOnly){q.p(c);c.lineWidth=S.olw;c.strokeStyle=S.lineOnly;c.stroke()}}
+  c.restore()}
+function shade(h,a){if(!h||h[0]!=='#')return h;const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=a<0?0:255,k=Math.abs(a);r=Math.round(r+(t-r)*k);g=Math.round(g+(t-g)*k);b=Math.round(b+(t-b)*k);return `rgb(${r},${g},${b})`}
+// 讓形狀邊緣抖動（手繪、蠟筆、水彩）
+function wobblePath(fn,amp){return c=>{const o=document.createElement('canvas').getContext('2d');fn(c)}}
+
+function ground(c,S){c.fillStyle=S.bg;c.fillRect(0,0,PW,PH);seed=5;
+  if(S.bgDeco==='blob'){for(let i=0;i<14;i++){c.fillStyle=S.bg2;c.globalAlpha=.5;c.beginPath();c.ellipse(rnd()*PW,rnd()*PH,30+rnd()*40,12+rnd()*14,0,0,TAU);c.fill()}c.globalAlpha=1;
+    for(let i=0;i<28;i++){const x=rnd()*PW,y=rnd()*PH;c.strokeStyle=S.tuft;c.lineWidth=1.8;c.lineCap='round';c.beginPath();c.moveTo(x-4,y);c.quadraticCurveTo(x-5,y-6,x-7,y-9);c.moveTo(x,y);c.lineTo(x,y-11);c.moveTo(x+4,y);c.quadraticCurveTo(x+5,y-6,x+7,y-8);c.stroke()}
+    const fc=S.flowers||['#ff6b81','#ffd23f','#fff4e0','#8f7cff'];for(let i=0;i<10;i++){const x=rnd()*PW,y=rnd()*PH;for(let k=0;k<5;k++){const a=k/5*TAU;c.fillStyle=fc[i%4];c.beginPath();c.arc(x+Math.cos(a)*3,y+Math.sin(a)*3,2.4,0,TAU);c.fill()}}}
+  if(S.bgDeco==='grid'){c.strokeStyle=S.bg2;c.lineWidth=1;for(let x=0;x<PW;x+=24){c.beginPath();c.moveTo(x,0);c.lineTo(x,PH);c.stroke()}for(let y=0;y<PH;y+=24){c.beginPath();c.moveTo(0,y);c.lineTo(PW,y);c.stroke()}}
+  if(S.bgDeco==='paper'){for(let i=0;i<4000;i++){c.fillStyle=`rgba(${rnd()<.5?0:255},${rnd()<.5?0:255},0,.03)`;c.fillRect(rnd()*PW,rnd()*PH,2,2)}
+    for(let i=0;i<10;i++){c.fillStyle=S.bg2;c.globalAlpha=.35;c.beginPath();c.ellipse(rnd()*PW,rnd()*PH,40+rnd()*50,18+rnd()*20,rnd(),0,TAU);c.fill()}c.globalAlpha=1}
+  if(S.bgDeco==='flat'){for(let i=0;i<8;i++){c.fillStyle=S.bg2;c.beginPath();c.arc(rnd()*PW,rnd()*PH,14+rnd()*30,0,TAU);c.fill()}for(let i=0;i<16;i++){const x=rnd()*PW,y=rnd()*PH;c.fillStyle=S.tuft;c.beginPath();c.moveTo(x-5,y);c.lineTo(x,y-12);c.lineTo(x+5,y);c.fill()}}
+  if(S.bgDeco==='pixel'){for(let i=0;i<200;i++){c.fillStyle=rnd()<.5?S.bg2:S.tuft;c.fillRect(Math.floor(rnd()*PW/6)*6,Math.floor(rnd()*PH/6)*6,6,6)}}}
+
+function panel(i,S){const ox=(i%5)*PW,oy=Math.floor(i/5)*PH;
+  let c=X;let tmp=null;
+  if(S.pixel){tmp=document.createElement('canvas');tmp.width=PW/S.pixel;tmp.height=PH/S.pixel;c=tmp.getContext('2d');c.scale(1/S.pixel,1/S.pixel)}
+  else{c.save();c.translate(ox,oy);c.beginPath();c.rect(0,0,PW,PH);c.clip()}
+  ground(c,S);
+  // 影子
+  const sh=(x,y,r)=>{c.fillStyle=S.shadow||'rgba(30,20,10,.25)';c.beginPath();c.ellipse(x,y,r,r*.28,0,0,TAU);c.fill()};
+  sh(180,268,64);sh(80,350,30);sh(290,345,26);
+  // 狗
+  c.save();c.translate(180,200);c.scale(2.2,2.2);
+  if(S.wob){c.filter=`url(#w)`}
+  const reps=S.water?2:1;for(let r=0;r<reps;r++){c.save();if(S.water){c.globalAlpha=r===0?.55:.35;c.translate((r-1)*1.2,(r-1)*.8)}render(c,dogParts(),S,BASE);c.restore()}
+  if(S.crayon){crayon(c,dogParts(),S)}
+  dogFace(c,S);c.restore();
+  for(const [x,y,s] of [[80,330,1.25],[290,328,1.1]]){c.save();c.translate(x,y);c.scale(s,s);const reps2=S.water?2:1;for(let r=0;r<reps2;r++){c.save();if(S.water){c.globalAlpha=r===0?.55:.35;c.translate((r-1)*1.2,(r-1)*.8)}render(c,sproutParts(),S,BASE);c.restore()}if(S.crayon)crayon(c,sproutParts(),S);sproutFace(c,S);c.restore()}
+  if(S.vign){const g=c.createRadialGradient(PW/2,PH/2,PH*.3,PW/2,PH/2,PH*.8);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,S.vign);c.fillStyle=g;c.fillRect(0,0,PW,PH)}
+  if(tmp){X.save();X.imageSmoothingEnabled=false;X.drawImage(tmp,ox,oy,PW,PH);X.restore()}else c.restore();
+  // 標題
+  X.save();X.fillStyle='rgba(0,0,0,.62)';X.fillRect(ox,oy+PH-62,PW,62);X.fillStyle='#ffd35a';X.font='900 22px "Noto Sans CJK TC",sans-serif';X.fillText(`${i+1}. ${S.name}`,ox+12,oy+PH-34);X.fillStyle='#eee';X.font='500 14px "Noto Sans CJK TC",sans-serif';X.fillText(S.sub,ox+12,oy+PH-12);X.restore();
+  X.strokeStyle='#111';X.lineWidth=3;X.strokeRect(ox,oy,PW,PH)}
+function crayon(c,parts,S){seed=9;c.save();c.strokeStyle=S.crayon;c.lineWidth=1.1;c.globalAlpha=.75;
+  for(const q of parts){if(['leg','legB','paw','belly','cream'].includes(q.k))continue;for(let r=0;r<3;r++){c.save();c.translate((rnd()-.5)*1.6,(rnd()-.5)*1.6);c.rotate((rnd()-.5)*.03);q.p(c);c.stroke();c.restore()}}c.restore()}
+
+const STYLES=[
+ {name:'Q版貼紙（目前試做）',sub:'深咖啡外框、硬陰影、飽和色',ol:'#3a2618',olw:2.1,fill:'cel',bg:'#64a44e',bg2:'#56963f',tuft:'#3b7430',bgDeco:'blob',eye:'#3a2618'},
+ {name:'動森風・粉彩',sub:'淺色、柔光、細咖啡線、療癒',ol:'#8a6048',olw:1.2,fill:'soft',bg:'#c6e8a8',bg2:'#b3dc92',tuft:'#93c574',bgDeco:'blob',flowers:['#ffd1dc','#fff3b0','#ffffff','#cfe7ff'],eye:'#5a3a2a',pal:{f:'#f6b679',fd:'#e8995a',cr:'#fff8ec',sp:'#b5e69a',lf:'#86c66e'}},
+ {name:'粗黑線漫畫',sub:'黑粗外框、網點陰影、高對比',ol:'#111',olw:3,fill:'flat',halftone:1,inner:1,bg:'#7cc04a',bg2:'#5e9f35',tuft:'#111',bgDeco:'blob',flowers:['#ff3355','#ffdd00','#ffffff','#3355ff'],eye:'#111'},
+ {name:'扁平向量・無外框',sub:'純色塊、幾何、乾淨現代',olw:0,fill:'flat',bg:'#7fbf6a',bg2:'#73b35e',tuft:'#5f9e4a',bgDeco:'flat',eye:'#2b2b2b',pal:{f:'#f08c3c',fd:'#d4702a',cr:'#ffffff',sp:'#9be06b',lf:'#3f8f3a'}},
+ {name:'16-bit 像素風',sub:'像素格、復古遊戲機',ol:'#2a1a10',olw:1.6,fill:'cel',pixel:3,bg:'#5ea040',bg2:'#4f8f34',tuft:'#78b852',bgDeco:'pixel',eye:'#2a1a10'},
+ {name:'黏土・3D 軟萌',sub:'立體漸層、高光、像黏土公仔',olw:0,fill:'clay',bg:'#8cc96d',bg2:'#7dbd5f',tuft:'#6aa94f',bgDeco:'blob',shadow:'rgba(20,40,10,.35)',eye:'#2a1a12'},
+ {name:'白邊貼紙',sub:'白色粗邊＋投影，像貼紙／立牌',ol:'#4a3020',olw:1.4,fill:'flat',sticker:9,bg:'#6db35a',bg2:'#5fa34c',tuft:'#4c8c3c',bgDeco:'blob',eye:'#3a2618',shadow:'rgba(0,0,0,.35)'},
+ {name:'水彩手繪',sub:'暈染、紙紋、邊緣透明',olw:0,fill:'flat',water:1,lineOnly:'rgba(90,60,40,.55)',bg:'#e9efd8',bg2:'#b9d79a',tuft:'#8db66e',bgDeco:'paper',eye:'#4a3020',pal:{f:'#f0a060',fd:'#d98a4a',cr:'#fffaf0',sp:'#a9d98a',lf:'#6fae5a'}},
+ {name:'蠟筆塗鴉',sub:'手畫抖線、童書感',olw:0,fill:'flat',crayon:'#4a2e1c',bg:'#f3edd8',bg2:'#cfe3b2',tuft:'#9bbf7a',bgDeco:'paper',eye:'#4a2e1c',face:'dot',pal:{f:'#f2a65a',fd:'#e08a40',cr:'#fffdf5',sp:'#b8e08f',lf:'#7cb85e'}},
+ {name:'霓虹夜光',sub:'暗背景、發光外框、賽博感',ol:'#ff7ad9',olw:1.6,glow:'#ff7ad9',fill:'flat',bg:'#14122a',bg2:'#2a2550',tuft:'#3cf0c8',bgDeco:'grid',eye:'#14122a',vign:'rgba(0,0,0,.5)',collar:'#3cf0ff',pal:{f:'#ff9a4a',fd:'#d9702a',cr:'#ffe9d6',sp:'#5cf08a',lf:'#2ac06a'}},
+];
+STYLES.forEach((S,i)=>panel(i,S));
+</script></body></html>
