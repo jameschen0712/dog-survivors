@@ -568,3 +568,9 @@
 - 使用者決定：先做免費的掃蕩＋離線收益，之後再談賺錢。掃蕩已存在（三星、10 次/天、60%），使用者選擇維持
 - 新 NPC idle「巡邏隊長・豆柴」(560,-190)：IDLE_MAX 24h，24h = IDLE_RUNS 4 場；參考 SV.swRw 最高通關關卡（差幾關每關 +25%），沒有紀錄時用 bNeed×.08 估算
 - SV.idle={t}；每 6 小時一次 50% 裝備；npcBang 滿 4 小時；openTipRaw 不寫 SV.tut
+
+## V0.66.1 (12/02) 伺服器時間
+- 使用者要求所有時間用伺服器時間防作弊
+- SRVT={s,p}：從 version.json 回應的 HTTP Date 標頭取得（不需 SQL），之後用 performance.now() 推進（改手機時鐘無效）；開機、回到前景、checkVer 時同步
+- sNow()/twLocal()/tdStr()：每日 key 改台灣日（台灣玩家格式不變，登入連續不會斷）；weekKey、xmasOn/xmasDouble、twD、weekNo、dailyLeft、boneBuyN、digToday、todayKey、save SV.seen、巡邏
+- 巡邏 idleClaim 需 srvOK()；舊 idleIncome 停用（併入巡邏，comfortIdle 加在金幣）
