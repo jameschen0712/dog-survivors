@@ -111,5 +111,10 @@
  "<small>＝傷害 +{0}%</small>": "<small>= damage +{0}%</small>",
  "<span style=\"color:#c0392b;font-weight:900\">需要 Lv {0}{1}</span>": "<span style=\"color:#c0392b;font-weight:900\">Requires Lv {0}{1}</span>",
  "<li class=\"uq\">專屬效果：每局開場自動獲得遺物「{0} {1}」</li>": "<li class=\"uq\">Exclusive: gives relic \"{0} {1}\" at the start of each run</li>",
- "<li class=\"st\">{0}套裝（{1}/3 穿上）・{2}</li>": "<li class=\"st\">{0} Set ({1}/3 worn) · {2}</li>"
+ "<li class=\"st\">{0}套裝（{1}/3 穿上）・{2}</li>": "<li class=\"st\">{0} Set ({1}/3 worn) · {2}</li>",
+ "<i class=\"atb\" style=\"background:{0}\">{1}階</i>": "<i class=\"atb\" style=\"background:{0}\">T{1}</i>",
+ "洗鍊": "Reroll",
+ "<p class=\"note\">選一條詞條重抽強度（種類不變）｜每次 {0} 金幣｜洗完可選留新的或原本的</p>\n     <div class=\"rrp\">{1}</div>\n     {2}": "<p class=\"note\">Reroll one affix's strength (type stays) | {0} zeny each | keep new or old after</p>\n     <div class=\"rrp\">{1}</div>\n     {2}",
+ "<div class=\"rrres\"><div><small>原本</small><b>{0}</b>{1}</div><b>→</b><div><small>洗出</small><b>{2}</b>{3}</div></div><div class=\"enbt\"><button class=\"btn\" data-rrk=\"new\">留新的</button><button class=\"btn ghost\" data-rrk=\"old\">留原本</button></div>": "<div class=\"rrres\"><div><small>Original</small><b>{0}</b>{1}</div><b>→</b><div><small>Rolled</small><b>{2}</b>{3}</div></div><div class=\"enbt\"><button class=\"btn\" data-rrk=\"new\">Keep new</button><button class=\"btn ghost\" data-rrk=\"old\">Keep old</button></div>",
+ "<li><span>{0} {1}<small>範圍 {2}～{3}{4}</small></span><button class=\"btn sm\" data-rr=\"{5}\" {6}>洗這條</button></li>": "<li><span>{0} {1}<small>Range {2}～{3}{4}</small></span><button class=\"btn sm\" data-rr=\"{5}\" {6}>Reroll</button></li>"
 }
