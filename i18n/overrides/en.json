@@ -9,5 +9,6 @@
  "衝": "Go",
  "衝刺": "Dash",
  "進化": "Evolve",
- "屬性​": "Stats"
+ "屬性​": "Stats",
+ "<div style=\"color:#b0602a;font-weight:700\">🎒 背包滿了，{0} 件裝備放進倉庫</div>": "<div style=\"color:#b0602a;font-weight:700\">🎒 Bag full: {0} item(s) went to storage</div>"
 }

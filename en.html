@@ -810,9 +810,9 @@ function charSnap(){const o={};for(const k of CHAR_KEYS)o[k]=SV[k]===undefined?n
 function charInit(){if((SV.cleared||0)>(SV.stage||0))SV.stage=Math.min(STAGES.length-1,SV.cleared);if(!Array.isArray(SV.chars)||!SV.chars.length){SV.chars=[charSnap()];SV.slot=0}
   if(!SV.invV){SV.stor=(SV.stor||[]).concat(SV.inv||[]);SV.inv=[];for(const c of SV.chars)c.inv=[];SV.invV=2;SV.invMoved=SV.stor.length}SV.stor=SV.stor||[];
   try{weaponCheck()}catch(e){}SV.slots=Math.max(3,Math.min(SLOT_MAX,SV.slots||3));SV.slot=Math.max(0,Math.min(SV.chars.length-1,SV.slot|0))}
-charInit();
+charInit();bagFix();
 function syncChar(){if(Array.isArray(SV.chars)&&SV.chars[SV.slot])SV.chars[SV.slot]=charSnap()}
-function loadChar(i){const c=Object.assign(newCharData(),SV.chars[i]);for(const k of CHAR_KEYS)SV[k]=c[k];SV.eq=SV.eq||{weapon:null,armor:null,acc:null};SV.inv=SV.inv||[];for(const it of [...Object.values(SV.eq),...SV.inv])if(it)fixItem(it);SV.slot=i;weaponCheck()}
+function loadChar(i){const c=Object.assign(newCharData(),SV.chars[i]);for(const k of CHAR_KEYS)SV[k]=c[k];SV.eq=SV.eq||{weapon:null,armor:null,acc:null};SV.inv=SV.inv||[];for(const it of [...Object.values(SV.eq),...SV.inv])if(it)fixItem(it);bagFix();SV.slot=i;weaponCheck()}
 const STOR=300;
 function save(){SV.seen=sNow();try{syncChar()}catch(e){}try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}if(window.DogCloud)DogCloud.queue(SV)}
 const CLOUD=()=>window.DogCloud&&DogCloud.enabled;
@@ -859,7 +859,7 @@ const MAT=["Meadow","Forest","Lava","Frost","Sky","Desert","Toy"];
 const WLINE={sw:"Guard line",mg:"Wizard line",ar:"Hound line",ac:"Healer line",me:"Errand line",th:"Sock Thief line",gs:"Cowboy line"},FREEW=['nov','sn'];
 const wLineName=wt=>WLINE[wt]||"All jobs";
 function canWear(it,job){if(!it||it.slot!=='weapon')return true;const ln=JM[job||SV.job].line;return FREEW.includes(ln)||!it.wt||FREEW.includes(it.wt)||it.wt===ln}
-function weaponCheck(){const w=SV.eq&&SV.eq.weapon;if(w&&!canWear(w)){SV.inv.push(w);SV.eq.weapon=null;SV.wpOff=w.n}}
+function weaponCheck(){const w=SV.eq&&SV.eq.weapon;if(w&&!canWear(w)){bagAdd(w);SV.eq.weapon=null;SV.wpOff=w.n}}
 function rarOdds(stage,minR){const w=[60,26,10,3.4,.6].map((v,i)=>v*(1+stage*.35*i)),t=w.reduce((a,b)=>a+b),p=w.map(v=>v/t);if(minR){let low=0;for(let i=0;i<minR;i++){low+=p[i];p[i]=0}p[minR]+=low}return p}
 function guildHTML(){return `<h3 style="margin-top:14px" data-anchor="guild">Dog Guild Facilities　<span class="note">Spend gold for permanent upgrades shared by all your dogs; costs rise, max Lv${GUILD_MAX}</span></h3><div class="slots">${GUILD.map(g=>{const l=guildLv(g[0]),mx=l>=GUILD_MAX,c=guildCost(g);return `<div class="box"><strong>${g[1]} <span class="note">Lv ${l}/${GUILD_MAX}</span></strong><p class="note">${g[2]} +${g[4]*l}${g[5]}${mx?" (max)":`　→ next level +${g[4]*(l+1)}${g[5]}`}</p><button class="btn sm" data-guild="${g[0]}" ${mx||SV.zeny<c?'disabled':''}>${mx?"Max level":c.toLocaleString()+" gold"}</button></div>`}).join('')}</div>`}
 
@@ -904,6 +904,9 @@ function genItem(stage,minR,o){o=o||{};
   return it;
 }
 const BAG=120;
+/* 背包滿了就放倉庫, 不再超過上限也不會弄丟 */
+function bagAdd(it){if(!it)return 0;if(SV.inv.length<BAG){SV.inv.push(it);return 1}SV.stor=SV.stor||[];if(SV.stor.length<STOR){SV.stor.push(it);return 2}return 0}
+function bagFix(){/* 存檔載入時就會跑: 不能碰 BAG/STOR (TDZ) */if(SV&&SV.inv&&SV.inv.length>120){SV.stor=SV.stor||[];const ex=SV.inv.splice(120);for(const it of ex){if(SV.stor.length<300)SV.stor.push(it)}}}
 const mainVal=it=>{const F=SV.fair&&calcFair,v=it.main*(it.slot==='weapon'?.7:1)*(MAINW[it.slot]||1)*(1+(it.slot==='weapon'?REF_STEP:REF_STEP/2)*(F?0:it.ref))*(1+STAR_STEP*(F?0:(it.star||0)));return MAINK[it.slot]==='crit'?Math.max(.1,Math.round(v*10)/10):Math.round(v)};let calcFair=false;
 const itemReq=it=>Math.max(1,(STAGES[it.stage||0]||STAGES[0]).rec-6*(SV.reb||0));const lvOK=it=>!it||SV.blv>=itemReq(it);
 const mainTxt=it=>MAINK[it.slot]==='atk'?`Damage +${mainVal(it)}%`:MAINK[it.slot]==='hp'?`HP +${mainVal(it)}`:`Crit rate +${mainVal(it)}%`;
@@ -2280,7 +2283,7 @@ function end(win){
     SV.st=SV.st||{};const ST=SV.st;ST.kills=(ST.kills||0)+G.kills;if(played)ST.runs=(ST.runs||0)+1;if(win)ST.wins=(ST.wins||0)+1;ST.bosses=(ST.bosses||0)+(G.bossKills||0);if(G.mode==='dungeon')ST.dungeons=(ST.dungeons||0)+1;
     if(!G.trial)questProgress({kills:G.kills,runs:played?1:0,wins:win?1:0,bosses:G.bossKills||0,floors:fl,elites:G.eliteKills||0,shrines:(G.blessed||[]).length,evos:Object.values(G.wep).filter(w=>w.evo).length,dungeons:G.mode==='dungeon'?1:0,events:G.evOK||0,relic3:Object.keys(G.rel||{}).length>=3?1:0,combo100:(G.comboMax||0)>=100?1:0,curses:G.curseOK||0,mimics:G.mimicOK||0});
     let towerNew=!!G.towerRec;if(G.mode==='tower'){const cl=G.floor-1;if(cl>(SV.towerBest||0)){SV.towerBest=cl;towerNew=true}const wk=weekKey();if(!SV.wkt||SV.wkt.k!==wk)SV.wkt={k:wk,best:0};SV.wkt.best=Math.max(SV.wkt.best,cl)}
-    SV.zeny+=zn;for(const it of rw.items)if(SV.inv.length<BAG)SV.inv.push(it);for(const cid of rw.cards){SV.cards[cid]=(SV.cards[cid]||0)+1;SV.cardSeen=SV.cardSeen||{};SV.cardSeen[cid]=1}const autoN=SV.autoEq?autoEquip():0;let soldN=0,soldZ=0;if(SV.autoSell){SV.inv=SV.inv.filter(it=>{const eq=SV.eq[it.slot];if(it.rar<=1&&!(it.cards||[]).length&&!(it.star)&&eq&&itemScore(it)<=itemScore(eq)){soldN++;soldZ+=sellVal(it);return false}return true});SV.zeny+=soldZ}
+    SV.zeny+=zn;rw.toStor=0;for(const it of rw.items)if(bagAdd(it)===2)rw.toStor++;for(const cid of rw.cards){SV.cards[cid]=(SV.cards[cid]||0)+1;SV.cardSeen=SV.cardSeen||{};SV.cardSeen[cid]=1}const autoN=SV.autoEq?autoEquip():0;let soldN=0,soldZ=0;if(SV.autoSell){SV.inv=SV.inv.filter(it=>{const eq=SV.eq[it.slot];if(it.rar<=1&&!(it.cards||[]).length&&!(it.star)&&eq&&itemScore(it)<=itemScore(eq)){soldN++;soldZ+=sellVal(it);return false}return true});SV.zeny+=soldZ}
     const mats=runMats();if(mats){const hm=homeData().mat;for(const k in mats)hm[k]=(hm[k]||0)+mats[k];G.matsGot=mats}
     try{const bg=bpGain(t,win,G.kills|0);if(bg&&bg.g)lines.push(`<div>🎫 Pass EXP +${bg.g}${bg.up?` <b style="color:#b86a10">→ Lv ${bpLv()}! Claim at the notice board</b>`:''}</div>`)}catch(e){}
     try{if(ONL()&&DogCloud.logRun&&(G.t>=20||win)){const died=!win&&!G.retreat&&!G.escaped&&G.p.hp<=0,sk={};for(const w of Object.values(G.wep||{}))if(w&&w.s)sk[w.s.k]=Math.max(sk[w.s.k]||0,w.l||1);DogCloud.logRun({ver:VERSION,mode:G.coop?'coop':(G.mode||'stage').slice(0,16),stage:Math.max(-1,Math.min(50,G.stage|0)),xt:G.xmasRun?G.xtier:null,job:String(G.job||SV.job).slice(0,16),blv:SV.blv,reb:SV.reb||0,heat:Math.min(20,G.heat||0),win:!!win,t:Math.min(7200,t),kills:Math.min(1e6,G.kills|0),lvl:Math.min(500,G.lvl|0),cause:died?String(G.lastHit||'').slice(0,40):G.escaped?"Boss escaped":G.retreat?"Retreated":null,build:String(G.build||'').slice(0,16),gs:(()=>{try{return Math.round(gearScore())}catch(e){return null}})(),skills:sk})}}catch(e){}
@@ -2312,6 +2315,7 @@ function end(win){
       if(rw.items.some(it=>it.set!==undefined))showTip('m2s',"Found a set piece!","<p>Every map has its own 3-piece set; <b>wearing 2 or 3 pieces gives set bonuses</b>. Check \"Drop info\" on the stage list to see what you're missing.</p>");
       if((m2().shard||0)>=SHARD_NEED)showTip('m2c',"Card shards collected!","<p>At the Researcher, trade 300 shards for a chosen card from a map you've cleared.</p>");
       if(rw.items.some(it=>it.uq))showTip('m2u',"Boss exclusive gear!","<p>While worn, <b>you get its matching relic at the start of every run</b>. Refine carefully — if it breaks, it's gone!</p>")},1200);
+    if(rw.toStor)lines.push(`<div style="color:#b0602a;font-weight:700">🎒 Bag full: ${rw.toStor} item(s) went to storage</div>`);
     {const sp=rw.items.filter(it=>it.set!==undefined);if(sp.length){const own=new Set([...SV.inv,...SV.stor,...Object.values(SV.eq)].filter(x=>x&&x.set!==undefined).map(x=>x.set+x.slot));lines.push(`<div style="color:#2a7a8a;font-weight:700">Found set piece: ${sp.map(it=>`${it.n}`).join(', ')} (${SETS[sp[0].set].n} set ${['weapon','armor','acc'].filter(sl=>own.has(sp[0].set+sl)||sp.some(x=>x.slot===sl&&x.set===sp[0].set)).length}/3)</div>`)}}
     {const good=rw.items.filter(it=>it.rar>=2).sort((a,b)=>b.rar-a.rar),cnt=[0,0,0,0,0];for(const it of rw.items)cnt[it.rar]++;
      const low=[7,6,5,4,3,2,1,0].filter(r=>cnt[r]).map(r=>`<b style="color:${RAR[r].c}">${RAR[r].n} ×${cnt[r]}</b>`).join(', ');
@@ -2338,7 +2342,7 @@ function closeTip(){$('tipov').classList.add('hide');if(TIPQ.length){const q=TIP
 function idleIncome(){if(!SV.breed||!SV.seen)return;const h=Math.min(12,(Date.now()-SV.seen)/3600000);if(h<.25)return;const zn=Math.round(h*120*(1+SV.stage*1.6)*(1+comfortIdle())),bx=Math.round(h*40*(1+SV.stage));SV.zeny+=zn;SV.bxp+=bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<99){SV.bxp-=bNeed(SV.blv);SV.blv++}paraGain();save();
   showTip('idle',"Your dog is back from a walk!",`While you were away for <b>${h.toFixed(1)} hours</b>, your dog wandered around town and found <b>${zn.toLocaleString()} gold</b> and <b>${bx} Base EXP</b>.<br><span class="note">Offline income stacks up to 12 hours; more cleared stages = more loot.</span>`,true)}
 let bossPickOpen=null;
-function takeBossPick(i){if(!bossPickOpen)return;const it=bossPickOpen[i];if(SV.inv.length<BAG+10)SV.inv.push(it);bossPickOpen=null;if(SV.autoEq)autoEquip();save();const bp=$('bpick');if(bp)bp.innerHTML=`<p>Took: <b style="color:${RAR[it.rar].c}">${RAR[it.rar].n} ${esc(it.n)}</b></p>`;sfx('drop')}
+function takeBossPick(i){if(!bossPickOpen)return;const it=bossPickOpen[i];bagAdd(it);bossPickOpen=null;if(SV.autoEq)autoEquip();save();const bp=$('bpick');if(bp)bp.innerHTML=`<p>Took: <b style="color:${RAR[it.rar].c}">${RAR[it.rar].n} ${esc(it.n)}</b></p>`;sfx('drop')}
 
 /* ---------- result-screen animation ---------- */
 const OVA={k:null,t:0,last:0,raf:0,skin:'shiba0',job:'novice',wear:{},floor:0};
@@ -2906,7 +2910,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"Achievements to claim","Claim Dog Bones in the <b>\"Achievements\"</b> tab; spend them on outfits, coats or pet eggs.")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.73.0';
+const VERSION='0.73.1';
 /* 版本檢查: 只在主城, 沒有任何視窗開著時才提醒, 絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2920,6 +2924,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.73.1',d:'12/02',t:'背包修正',items:[['修正','背包有時會超過 120 件上限：現在背包滿了，新撿到的裝備（包含魔王三選一）會自動放進倉庫，結算畫面會提醒；原本超過的部分會移到倉庫，不會不見']]},
  {v:'0.73.0',d:'12/02',t:'English 英文版',items:[['新增','英文版上線：第一次打開時會依瀏覽器語言自動選擇，也可以在 ⚙️ 設定 →「🌐 語言 Language」切換；已經在玩的玩家維持中文'],['調整','非中文語系的大數字改用 K／M／B 顯示']]},
  {v:'0.72.0',d:'12/02',t:'強化畫面・背包',items:[['新增','裝備強化改成獨立畫面：在工坊點裝備的「🔨 強化」，分成精煉／升階／升星／插卡四頁，每頁顯示強化前 → 後的數值，需要的材料夠不夠會打 ✔／✘，礦石不夠可以直接買'],['新增','角色頁新增「背包」：一次看所有貨幣和素材，每種都寫從哪裡拿、拿來做什麼'],['調整','木材、布料、石材、亮晶晶合併成「🪵 家具材料」，原本的數量全部加總保留'],['調整','造型碎片不再單獨顯示，滿星重複會自動累積成骨頭']]},
  {v:'0.71.0',d:'12/02',t:'新手體驗',items:[['調整','新玩家：序章縮短成 4 頁（完整版可以在故事紀錄看），取完名字就直接開打青青草原，打完才進主城'],['調整','第一局的說明不再跳視窗擋住遊戲，改成狗狗頭上的提示：拖曳移動 → 撿寶石升級 → 自動攻擊'],['調整','新玩家通關青青草原前，出戰頁只顯示關卡；通關後解鎖流派配置、本週魔王、每日副本、活動，通關幽暗森林再解鎖團隊副本、無限之塔'],['修正','抽卡結果的「再抽一次」按鈕顯示的骨頭數量不對']]},
@@ -3093,7 +3098,7 @@ function acctBtnTxt(){const b=$('acctBtn');if(!b)return;if(!CLOUD()){b.textConte
 function saveSummary(d){if(!d||!d.breed)return "No progress";const j=JM[d.job]?JM[d.job].n:'';return `${(SKM[(d.skin||{})[d.breed]]||SKM[BASE[d.breed]]||{n:''}).n} · ${j}<br>Base Lv ${d.blv||1} · Job Lv ${d.jlv||1}<br>Runs ${d.runs||0} · Gold ${(d.zeny||0).toLocaleString()}<br><span class="note">Last updated: ${d.seen?new Date(d.seen).toLocaleString():"Unknown"}</span>`}
 function srvFixHook(){if(window.DogCloud&&!DogCloud.onFix)DogCloud.onFix=d=>{adoptSave(d);setTimeout(()=>openTipRaw("⚠️ Save corrected","<p>The server found impossible values in your save and set them back to a normal range.</p>"),300)}}
 setTimeout(srvFixHook,0);
-function adoptSave(d){SV=Object.assign(defSave(),d);SV.chars=d.chars;charInit();if(SV.breed&&!B[SV.breed])SV.breed='shiba';for(const it of [...SV.inv,...Object.values(SV.eq)])if(it)fixItem(it);SV.owned=(SV.owned||[]).filter(id=>SKM[id]);SV.cown=(SV.cown||[]).filter(id=>CSM[id]);try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}buildDex();if(SV.breed)goTown();else openBreeds('new')}
+function adoptSave(d){SV=Object.assign(defSave(),d);SV.chars=d.chars;charInit();bagFix();if(SV.breed&&!B[SV.breed])SV.breed='shiba';for(const it of [...SV.inv,...Object.values(SV.eq)])if(it)fixItem(it);SV.owned=(SV.owned||[]).filter(id=>SKM[id]);SV.cown=(SV.cown||[]).filter(id=>CSM[id]);try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}buildDex();if(SV.breed)goTown();else openBreeds('new')}
 async function syncAfterLogin(auto){
   let remote;try{remote=await DogCloud.load()}catch(e){acctMsg(e.message);return}
   const local=SV,hasLocal=!!(local.breed&&(local.runs||local.blv>1));
