@@ -737,3 +737,10 @@
 - dzOn()＝塗鴉＋第 1 關＋非聖誕。主畫布的 globalCompositeOperation 加攔截：dzOn 時 lighter/screen 改成 source-over（白紙上相加混色會看不見）；glow() 不畫。
 - fxDoodle：swing、ring、impact、rays、star、poof/puff、pt、slashline 改黑線塗鴉；projDoodle：ball/bolt/bullet（圓＋速度線）、boom 預設手裏劍、knife/arrow；bulletDoodle：怪物子彈有黑框和 ×；bzDoodle：紅筆虛線圈＋斜線陰影。傷害數字 dzOn 時黑色描邊。
 - 沒改：特殊招式（beam、pillar、zap、thrust、cross 等）、祭壇、魔王。
+
+## 2026-12-02 20:20　V0.80.0 四種畫風（使用者：全部都要做，設定可以選風格；選了 精緻＋經典＋塗鴉＋像素）
+- 設定「操作・顯示」的畫風改成四個按鈕（data-art）：hd／classic／doodle／pixel。切換時清 ECACHE、tilesHD、tilesDood。
+- 像素（第一階段＝自動濾鏡）：ART() 在 pixel 時為 false（用經典平塗當底圖）；render() 畫完世界後 pixelate()：縮到 1/(2.6×DPR) 再用 nearest 放大。傷害數字抽成 drawTXL(inV)，像素模式在像素化之後再畫（保持清楚）。HUD、技能列本來就在之後畫。注意：世界座標裡的提示字（新手提示、魔王決鬥橫幅）會被像素化。
+- 塗鴉擴大到全部地圖：dzOn()＝DOOD()&&G。DTILE 七種地面主題（grass/leaf/crack/snow/cloud/sand/gear）。沒有手繪版的怪物用 enemySpriteDoodleAuto：原圖→doodleOf()（12 方向抖動的黑色剪影做粗外框、挖掉中間、原圖往右下偏一點上色）。魔王／菁英（不走快取）用 bigDoodle 每幀畫到暫存畫布再套 doodleOf（外框每 0.14 秒換種子會抖）。塗鴉模式所有地圖關光線和飄浮光點。
+- 測試：塗鴉 7 張地圖＋魔王、像素 3 張地圖＋魔王截圖，設定按鈕點擊，smoke zh/en 無錯誤。
+- 還沒做（下一批）：塗鴉的時裝／職業光環／寵物、進階招式特效（beam、pillar、zap、thrust、cross）、主城（兩種畫風都還沒套）、像素版手繪狗狗。
