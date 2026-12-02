@@ -836,3 +836,7 @@
 ## V0.87.0 (12/02) 技能樹改成選流派
 - SV.jmode：預設 auto（流派卡 jtStyleHTML，jstAutoStyle(b,keep) 依 SKP 選改造、GPRI 排通用；jstApply／jstHTML 有剩點就自動補）；manual = 原本三頁（data-jtadv 切換）。
 - 屬性、奧義、共鳴停用：applyStyle 的 el=""、ks=[]；選路線 g.st.dmg*=1.1 補回。RST.dr 標籤改「減傷 +x%」。
+
+## V0.87.1 (12/02) 聖誕兩隻王不同音樂
+- 新曲 xboss2（songs.py，原創，G 大調 168，木琴/單簧管/撥弦/低音號/雪橇鈴，B 段 E 小調）給搗蛋聖誕老狗；冰騎士維持 xboss。MLEN.xboss2=45.7143。
+- playMusic：聖誕關卡依活著的活動魔王（xev）選 xboss2／xboss；xmasSpawn 依 type 播放。
