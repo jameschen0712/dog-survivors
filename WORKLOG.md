@@ -832,3 +832,7 @@
 ## V0.86.2 (12/02) 介面看圖化（清單 7~16）
 - rateBar/pBar 共用元件；gacha/cards/pets(petg)/bshop(bsg 格子)/team(RMS 標籤)/home/dogs/升級(chSk 數字)/結算(RWT rwg 格子)/職業介紹文字縮短。
 - 技能樹說明框 .jtstick 置頂 sticky；屬性 data-jtel 先選再看說明。
+
+## V0.87.0 (12/02) 技能樹改成選流派
+- SV.jmode：預設 auto（流派卡 jtStyleHTML，jstAutoStyle(b,keep) 依 SKP 選改造、GPRI 排通用；jstApply／jstHTML 有剩點就自動補）；manual = 原本三頁（data-jtadv 切換）。
+- 屬性、奧義、共鳴停用：applyStyle 的 el=""、ks=[]；選路線 g.st.dmg*=1.1 補回。RST.dr 標籤改「減傷 +x%」。
