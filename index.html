@@ -966,6 +966,8 @@ function rrRoll(s,it,i){const a=it.aff[i],has=new Set(it.aff.map(x=>x[0])),pool=
 const rrCost=it=>Math.round(400*(1+(it.stage||0)*1.5)*(1+it.rar*.4));let enhRR=null;
 const skbTxt=it=>{if(!it||!it.skb)return '';let n=it.skb[0];for(const j in JM){const f=(JM[j].sk||[]).find(x=>x&&x.id===it.skb[0]);if(f){n=f.n;break}}return `「${n}」傷害 +${it.skb[1]}%`};
 const affTxt=it=>it.aff.map(([k,v])=>`${AFF[k][0]} ${k==='cd'?'-':'+'}${affV(it,v,k)}${AFF[k][1]}`).join('、');
+/* 傳承費用 = 舊裝備精煉＋升星花掉金幣的 25%（照新裝備等級算） */
+function inhCost(x,it){let z=0;const c={stage:it.stage,rar:it.rar,ref:0,star:0};for(let r=(it.ref||0);r<(x.ref||0);r++){c.ref=r;z+=refCost(c)}for(let n=(it.star||0);n<(x.star||0);n++){c.star=n;z+=starCost(c)}return Math.max(500,Math.round(z*.25))}
 const starCost=it=>Math.round(600*((it.star||0)+1)**2*(1+it.stage*1.5)*(1+it.rar*.5));
 const refCost=it=>Math.round(80*(it.ref+1)**2*(1+it.stage*1.5));
 const sellVal=it=>Math.round(15*(1+it.stage*1.5)*(it.rar+1)**2*(1+it.ref*.5));
@@ -3322,7 +3324,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.90.1';
+const VERSION='0.90.2';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3336,6 +3338,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.90.2',d:'12/03',t:'裝備傳承',items:[['新增','🔁 工匠犬新增「傳承」：背包裡同部位的舊裝備，把衝好的 精煉＋星星＋卡片 移到身上的新裝備；100% 成功、不掉級，費用 = 舊裝備衝的花費 25%，舊裝備會用掉（插不下的卡退回收藏）']]},
  {v:'0.90.1',d:'12/03',t:'新詞條：吸血',items:[['新增','🩸 新詞條「吸血」：打到怪物回復傷害的一定比例，每秒最多回 3% 最大生命（不會無限回）；掉落、升階、洗鍊都可能出現']]},
  {v:'0.90.0',d:'12/03',t:'防禦・強化加強',items:[['新增','🛡️ 防具（衣服／頭／披風／鞋子／下半臉）主屬性從「生命」改成「防禦」：受傷 −(防禦 ÷ (防禦 + 100 + 8×等級))，上限 60%，跟其他減傷分開相乘'],['調整','精煉越後面加越多：+1～+4 每級 +6%｜+5～+7 每級 +10%｜+8～+10 每級 +16% → +10 主屬性 ×2.02（武器、防具一樣）'],['調整','升星：★ +8%／+10%／+12%／+15%／+20% → ★5 主屬性 ×1.65'],['調整','升階主屬性倍率拉大：普通 1 → 精良 1.4 → 稀有 2 → 史詩 2.8 → 傳說 4 → 神話 5 → 深淵 6 → 虹光 7（飾品爆擊維持原倍率）'],['調整','舊裝備自動套用新算法，不用重練']]},
  {v:'0.89.5',d:'12/03',t:'洗鍊改成換詞條',items:[['調整','洗鍊不只重抽數值：選的那條會 🎲 換成另一種詞條（裝備上沒有的），強度照掉落機率重抽；不喜歡可以留原本']]},
@@ -3609,7 +3612,7 @@ const TABS=[['go','出戰','⚔️'],['team','團隊','🤝'],['char','角色','
 /* ---------- 強化畫面（精煉／升階／升星／插卡） ---------- */
 let enhSlot=null,enhTab='ref';
 function enhNeed(ok,txt){return `<div class="enq ${ok?'ok':'no'}">${ok?'✔':'✘'} ${txt}</div>`}
-function enhHTML(s){const it=SV.eq[s];if(!it)return '';const M=m2(),T=enhTab,tabs=[['ref','精煉'],['asc','升階'],['star','升星'],['rr','洗鍊'],['card','插卡']];
+function enhHTML(s){const it=SV.eq[s];if(!it)return '';const M=m2(),T=enhTab,tabs=[['ref','精煉'],['asc','升階'],['star','升星'],['rr','洗鍊'],['card','插卡'],['inh','傳承']];
   const after=(f)=>{const c=JSON.parse(JSON.stringify(it));f(c);return mainTxt(c)};let body='';
   if(T==='ref'){if(it.ref>=10)body='<p class="note">已經精煉到 +10（最高）</p>';else{const c=refCost(it),o=refOre(it),pr=REF_P[it.ref+1];
     body=`<div class="enba"><span>${mainTxt(it)}</span><b>→</b><span>${after(x=>x.ref++)}</span></div><p class="note">+${it.ref} → +${it.ref+1}｜主屬性 +${Math.round(REFS[it.ref]*100)}%｜成功率 ${Math.round(pr*100)}%${it.ref+1>=5?'｜失敗 −1 級':''}${it.ref+1>=7?'｜失敗 40% 碎裝（含卡）':''}</p>
@@ -3629,6 +3632,10 @@ function enhHTML(s){const it=SV.eq[s];if(!it)return '';const M=m2(),T=enhTab,tab
      <div class="rrp">${AT_P.map((p,i)=>`<span>${atB(i+1)} ${p}%</span>`).join('')}</div>
      ${P?`<div class="rrres"><div><small>原本</small><b>${vt(P.k,P.ov)}</b>${atB(affT(it,P.k,P.ov,P.of))}</div><b>→</b><div><small>洗出</small><b>${vt(P.nk||P.k,P.nv)}</b>${atB(affT(it,P.nk||P.k,P.nv,P.nf))}</div></div><div class="enbt"><button class="btn" data-rrk="new">✅ 留新的</button><button class="btn ghost" data-rrk="old">↩️ 留原本</button></div><div class="enbt"><button class="btn sm" data-rrk="newA" ${SV.zeny<z?'disabled':''}>🔁 留新的＋再洗</button><button class="btn sm ghost" data-rrk="oldA" ${SV.zeny<z?'disabled':''}>🔁 留原本＋再洗</button></div><p class="note" style="text-align:center">🔁 再洗一次 = 💰 ${z.toLocaleString()}（有 ${SV.zeny.toLocaleString()}）</p>`
      :`<p class="note">🎲 可能洗出：${Object.keys(AFF).filter(k=>!it.aff.some(x=>x[0]===k)).map(k=>AFF[k][0]).join(' · ')||'（全部詞條都有了 → 只重抽強度）'}</p><ul class="rrl">${it.aff.map(([k,v,f],i)=>{return `<li><span>${vt(k,v)} ${atB(affT(it,k,v,f))}</span><button class="btn sm" data-rr="${i}" ${SV.zeny<z?'disabled':''}>洗這條</button></li>`}).join('')}</ul>${enhNeed(SV.zeny>=z,`金幣 ${z.toLocaleString()}（有 ${SV.zeny.toLocaleString()}）`)}`}`}
+
+  else if(T==='inh'){const src=SV.inv.filter(x=>x.slot===eqType(s)&&((x.ref||0)>(it.ref||0)||(x.star||0)>(it.star||0)||(x.cards||[]).length));
+    body=`<p class="note">🔁 把背包裡同部位裝備衝好的 精煉＋星星＋卡片 移到身上這件｜100% 成功、不掉級｜舊裝備會用掉</p>`+(src.length?`<ul class="rrl">${src.map(x=>{const z=inhCost(x,it),nr=Math.max(it.ref||0,x.ref||0),ns=Math.max(it.star||0,x.star||0),nc=(x.cards||[]).length,free=Math.max(0,(it.slots||0)-(it.cards||[]).length);
+      return `<li><span><b style="color:${RAR[x.rar].c}">${esc(x.n)}${x.ref?' +'+x.ref:''}${x.star?' '+'★'.repeat(x.star):''}</b><small>→ 身上變成 +${nr}${ns?' '+'★'.repeat(ns):''}${nc?`｜🃏 ${Math.min(nc,free)} 張插上${nc>free?`、${nc-free} 張退回收藏`:''}`:''}｜💰 ${z.toLocaleString()}</small></span>${x.lock?'<small class="note">🔒 先解鎖</small>':`<button class="btn sm" data-inh="${x.id}" ${SV.zeny<z?'disabled':''}>傳承</button>`}</li>`}).join('')}</ul>`:'<p class="note">背包裡沒有比這件衝得更高的同部位裝備</p>')}
   return `<div class="box enh"><div class="enhd"><button class="btn sm ghost" data-enhx="1">← 返回</button><b>強化 ${SLOTN[s]}</b></div>${itemHTML(it,'')}
     <div class="secs">${tabs.map(([k,n])=>`<button class="btn sm ${T===k?'':'ghost'}" data-enht="${k}">${n}</button>`).join('')}</div>${T==='card'?'':`<div class="enbody">${body}</div>`}</div>`}
 /* ---------- 背包：全部貨幣與素材 ---------- */
@@ -3821,7 +3828,8 @@ function hubClick(e){
   if(d.para){SV.pAlloc=SV.pAlloc||{};if(d.para==='reset')SV.pAlloc={};else if(paraLeft()>0)SV.pAlloc[d.para]=(SV.pAlloc[d.para]||0)+1;save();const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.ch){charClick(d.ch);return}
   if(b.id==='autoEq'){const n=autoEquip();save();renderHub();if(!n){const h=$('hbody').querySelector('h3');if(h)h.insertAdjacentHTML('beforeend','<span class="note">　身上已經是最好的了</span>')}return}
-  if(d.enh){enhSlot=d.enh;enhTab='ref';enhRR=null;insFor=null;renderHub();$('hbody').scrollTop=0;return}if(d.enht){enhTab=d.enht;enhRR=null;insFor=null;renderHub();return}if(d.enhx){enhSlot=null;enhRR=null;insFor=null;renderHub();return}
+  if(d.enh){enhSlot=d.enh;enhTab='ref';enhRR=null;insFor=null;renderHub();$('hbody').scrollTop=0;return}if(d.inh){const it=SV.eq[enhSlot],x=SV.inv.find(y=>y.id===+d.inh);if(!it||!x||x.lock||x.slot!==eqType(enhSlot))return;const z=inhCost(x,it);if(SV.zeny<z)return;SV.zeny-=z;it.ref=Math.max(it.ref||0,x.ref||0);it.star=Math.max(it.star||0,x.star||0);it.cards=it.cards||[];const back=[];for(const c of (x.cards||[])){if(it.cards.length<(it.slots||0))it.cards.push(c);else back.push(c)}x.cards=back;SV.inv.splice(SV.inv.indexOf(x),1);const cbk=cardBack([x]);save();refFx('ok','傳承成功！',`${esc(it.n)} → +${it.ref}${it.star?' '+'★'.repeat(it.star):''}<br>用掉了 ${esc(x.n)}${cbk?'<br><b>'+cbk+'</b>':''}`,'🔁',false);return}
+  if(d.enht){enhTab=d.enht;enhRR=null;insFor=null;renderHub();return}if(d.enhx){enhSlot=null;enhRR=null;insFor=null;renderHub();return}
   if(d.rr!==undefined&&enhSlot&&!enhRR){const it=SV.eq[enhSlot],a=it&&it.aff[+d.rr],z=it&&rrCost(it);if(!a||SV.zeny<z)return;SV.zeny-=z;enhRR=rrRoll(enhSlot,it,+d.rr);save();sfx('ui');const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.rrk){const P=enhRR,it=P&&SV.eq[P.s],ok=it&&it.id===P.id&&it.aff[P.i]&&it.aff[P.i][0]===P.k;if(ok&&d.rrk.startsWith('new')){it.aff[P.i]=[P.nk||P.k,P.nv,P.nf];save()}enhRR=null;
     if(ok&&d.rrk.endsWith('A')){const z=rrCost(it);if(SV.zeny>=z){SV.zeny-=z;enhRR=rrRoll(P.s,it,P.i);save()}}
