@@ -1,0 +1,12 @@
+{
+ "自動戰鬥": "Combate automático",
+ "手動": "Manual",
+ "×2 速度": "velocidad ×2",
+ "。右下角的「手動／🤖 自動」可以切換": ". El botón «Manual / 🤖 Auto» abajo a la derecha activa el ",
+ "：狗狗會自己走位、閃紅圈、撿寶石，獎勵跟自己打一樣。": ": tu perro se mueve, esquiva círculos rojos y recoge gemas solo, con las mismas recompensas que jugando tú.",
+ "・<b>移動</b>：WASD／方向鍵，或按住滑鼠讓狗跟著游標走；手機按住畫面拖曳<br>・<b>攻擊</b>：招式會自動瞄準最近的怪物施放<br>・<b>升級</b>：撿寶石累積經驗，升級時從幾個強化裡挑一個<br>・<b>紅色磁鐵</b>：撿到會把畫面上的東西全部吸過來<br>・{0}<br>・<b>紅圈</b>：地上出現紅色圈圈就快離開，魔王的大招站著硬吃會掉很多血<br>・<b>加速</b>：右下角可以切換 ×1／×2・<b>自動戰鬥</b>：按「手動／🤖 自動」": "・<b>Mover</b>: WASD/flechas, o mantén el ratón y el perro sigue el cursor; en móvil, arrastra la pantalla<br>・<b>Atacar</b>: las habilidades apuntan solas al monstruo más cercano<br>・<b>Subir nivel</b>: recoge gemas para ganar EXP y elige una de varias mejoras<br>・<b>Imán rojo</b>: atrae todo lo que hay en pantalla<br>・{0}<br>・<b>Círculos rojos</b>: sal rápido de los círculos rojos; los ataques especiales del jefe duelen mucho<br>・<b>Velocidad</b>: cambia ×1/×2 abajo a la derecha · <b>Combate automático</b>: pulsa «Manual / 🤖 Auto»",
+ "🤖 自動": "🤖 Auto",
+ "自動戰鬥：開": "Combate auto: SÍ",
+ "自動戰鬥：關": "Combate auto: NO",
+ "<div style=\"color:#b0602a;font-weight:700\">🎒 背包滿了，{0} 件裝備放進倉庫</div>": "<div style=\"color:#b0602a;font-weight:700\">🎒 Mochila llena: {0} objeto(s) al almacén</div>"
+}

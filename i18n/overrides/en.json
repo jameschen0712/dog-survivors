@@ -10,5 +10,14 @@
  "衝刺": "Dash",
  "進化": "Evolve",
  "屬性​": "Stats",
- "<div style=\"color:#b0602a;font-weight:700\">🎒 背包滿了，{0} 件裝備放進倉庫</div>": "<div style=\"color:#b0602a;font-weight:700\">🎒 Bag full: {0} item(s) went to storage</div>"
+ "<div style=\"color:#b0602a;font-weight:700\">🎒 背包滿了，{0} 件裝備放進倉庫</div>": "<div style=\"color:#b0602a;font-weight:700\">🎒 Bag full: {0} item(s) went to storage</div>",
+ "自動戰鬥": "Auto battle",
+ "手動": "Manual",
+ "×2 速度": "×2 speed",
+ "。右下角的「手動／🤖 自動」可以切換": ". The \"Manual / 🤖 Auto\" button at the bottom right toggles ",
+ "：狗狗會自己走位、閃紅圈、撿寶石，獎勵跟自己打一樣。": ": your dog moves, dodges red circles and grabs gems on its own, with the same rewards as playing yourself.",
+ "・<b>移動</b>：WASD／方向鍵，或按住滑鼠讓狗跟著游標走；手機按住畫面拖曳<br>・<b>攻擊</b>：招式會自動瞄準最近的怪物施放<br>・<b>升級</b>：撿寶石累積經驗，升級時從幾個強化裡挑一個<br>・<b>紅色磁鐵</b>：撿到會把畫面上的東西全部吸過來<br>・{0}<br>・<b>紅圈</b>：地上出現紅色圈圈就快離開，魔王的大招站著硬吃會掉很多血<br>・<b>加速</b>：右下角可以切換 ×1／×2・<b>自動戰鬥</b>：按「手動／🤖 自動」": "・<b>Move</b>: WASD/arrow keys, or hold the mouse and the dog follows; on phone, drag the screen<br>・<b>Attack</b>: skills automatically aim at the nearest monster<br>・<b>Level up</b>: pick up gems for EXP, then choose one of several upgrades<br>・<b>Red magnet</b>: pulls in everything on screen<br>・{0}<br>・<b>Red circles</b>: get out of red circles fast; boss specials hurt a lot<br>・<b>Speed</b>: toggle ×1/×2 at the bottom right · <b>Auto battle</b>: tap \"Manual / 🤖 Auto\"",
+ "🤖 自動": "🤖 Auto",
+ "自動戰鬥：開": "Auto battle: ON",
+ "自動戰鬥：關": "Auto battle: OFF"
 }
