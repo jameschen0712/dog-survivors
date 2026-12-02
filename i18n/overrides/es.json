@@ -45,5 +45,7 @@
  "🃏 卡片改成專屬部位": "🃏 Cada carta tiene su ranura",
  "<p>每張卡片現在只能插在一個部位（卡片上有寫）。</p><p>有 {0} 張插錯部位的卡片，已經免費退回收藏，可以到工匠犬・大熊那裡重新插上。</p>": "<p>Cada carta ahora solo va en una ranura (indicada en la carta).</p><p>{0} carta(s) en la ranura equivocada volvieron gratis a tu colección. Vuelve a insertarlas en la herrería.</p>",
  "🔈 點一下畫面恢復音樂": "🔈 Toca la pantalla para recuperar la música",
- "{0} 熟練 {1}（+{2}%）": "{0} Maestría {1} (+{2}%)"
+ "{0} 熟練 {1}（+{2}%）": "{0} Maestría {1} (+{2}%)",
+ "畫風：卡通（試做・草原）": "Arte: Caricatura (prueba, Pradera)",
+ "畫風：精緻": "Arte: Detallado"
 }

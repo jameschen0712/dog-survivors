@@ -45,5 +45,7 @@
  "🃏 卡片改成專屬部位": "🃏 Cards now fit one slot",
  "<p>每張卡片現在只能插在一個部位（卡片上有寫）。</p><p>有 {0} 張插錯部位的卡片，已經免費退回收藏，可以到工匠犬・大熊那裡重新插上。</p>": "<p>Each card now fits only one slot (shown on the card).</p><p>{0} card(s) in the wrong slot were returned to your collection for free. Re-insert them at the smith.</p>",
  "🔈 點一下畫面恢復音樂": "🔈 Tap the screen to restore music",
- "{0} 熟練 {1}（+{2}%）": "{0} Mastery {1} (+{2}%)"
+ "{0} 熟練 {1}（+{2}%）": "{0} Mastery {1} (+{2}%)",
+ "畫風：卡通（試做・草原）": "Art: Cartoon (preview, Meadow)",
+ "畫風：精緻": "Art: Detailed"
 }
