@@ -606,3 +606,8 @@
 - 骨頭商店 BSHOP（weekKey 每週上限）＋ bshopCards 每週 3 張（依 weekKey hash，只出已到達關卡的小怪卡）40🦴
 - 覺醒 SV.awk[id] 1~3，AWK_COST 40/80/150，需 ★3（R 基本款不需），awkDraw/awkTrail 只有外觀
 - 每月限定 MLIM 12 款 mlimN（lim，不進一般池），lpull：2%、80 保底（SV.lpm 依月份），沒中就是一般 pull
+
+## V0.71.0 (12/02) 新手體驗
+- 新帳號實測（/tmp/pt/newbie.py）：12 頁序章→選狗→取名→intro→8 行主城說明→出戰頁最上面是聖誕活動→6 行怎麼玩
+- 使用者全選：pro 縮成 4 頁（原版改名 prof 放故事紀錄）；取名→intro→直接 newRun(0)；'run'／'town2' 視窗停用，改 G.hint 畫面提示（hintTick/hintDraw 三階段）；出戰頁 nb（cleared<1）隱藏流派/活動/世界魔王/星星/本週魔王/副本，nb2（<2）隱藏團隊/塔；首通時結算顯示解鎖
+- 修正：pullAgain 顯示／判斷改用 pullCost
