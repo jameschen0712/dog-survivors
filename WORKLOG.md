@@ -618,3 +618,9 @@
 - enhSlot/enhTab：eq 分頁內顯示 enhHTML（精煉／升階／升星／插卡），沿用 data-ref/asc/star/ins2/unc 處理；openPanel 重設
 - CHAR_TABS 加 'bag' → bagHTML()
 - 發現 security_v3 存檔檢查把裝備 ★ 上限寫成 3（實際 5）→ security_v3.sql 已改，v4_stats_pass.sql 末尾重新定義 saves_guard（使用者跑 v4 就修好）
+
+## 12/02 10:05 存檔檢查修正（cheat_log 發現誤判）
+- 使用者貼 cheat_log：同一玩家每次上傳都被當 INSERT（upsert 會先觸發 BEFORE INSERT），被套「第一次上傳」上限：金幣壓到 2000 萬、背包 >120 被刪、★4/★5 壓成 ★3
+- 修正（security_v3.sql、v4_stats_pass.sql）：INSERT 時若已有存檔就拿現有那份當上一份；背包超量只記錄不刪；第一次上傳金幣上限 10 億；★ 上限 5
+- v4 末尾一次性修復：被誤判的玩家 saves.updated_at 往前調一天，讓下次上傳用手機完整資料蓋回
+- PGlite /home/claude/pgt/t5.mjs 驗證 upsert 正常、作弊仍會被壓
