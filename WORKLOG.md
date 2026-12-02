@@ -754,3 +754,6 @@
 - 主城像素：world 畫完 pixelate()，標籤抽成 townLabels() 在像素化之後畫；小屋內也 pixelate。
 - 像素手繪狗：tools/art/pixel_dog.js（18×18 模板，耳朵 up/flop、尾巴 curl/straight/none、花紋、兩格走路）。pxCosSprite 在 26×24 小畫布上畫向量時裝再把 alpha 二值化。drawPlayerPixel 在 pixelate 之後用螢幕座標畫、對齊像素格（px=round(2.6×DPR)），所以不會被模糊。hintDraw 在像素模式也改到像素化之後。
 - 已知：像素模式自己的狗會畫在所有東西上面（包括魔王）；主城裡的狗是自動像素化（不是手繪模板）。
+
+## 2026-12-02 21:30　V0.81.1 像素畫風太糊（使用者：模糊過頭都看不清楚）
+- pixelate() 縮小時改用 imageSmoothingEnabled=false（取點、不平均顏色）；格子 2.6→2 個 CSS 點（PXS()）；鏡頭位置和震動對齊格子（戰鬥和主城），移動時不會閃。手繪像素狗維持 2.5 點一格。
