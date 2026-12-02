@@ -1,0 +1,13 @@
+{
+ "/紅色圈圈/": "/red circle/",
+ "/子彈/": "/bullet/",
+ "/撞擊/": "/body slam/",
+ "/自爆|爆炸/": "/Bomber|explosion/",
+ "/，?傷害.*$/": "/,\\s*(damage|[\\d.]+ damage).*$/",
+ "/function|schema cache|找不到|not exist/i": "/function|schema cache|找不到|not exist/i",
+ "/<p class=\"note\" style=\"margin-top:8px\">屬性・奧義・熟練度：僅單人模式[^<]*<\\/p>/": "/<p class=\"note\" style=\"margin-top:8px\">Element · Secret Arts · Mastery: solo only[^<]*<\\/p>/",
+ "衝": "Go",
+ "衝刺": "Dash",
+ "進化": "Evolve",
+ "屬性​": "Stats"
+}

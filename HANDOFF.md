@@ -22,6 +22,7 @@
 ### 部署流程（每次改版照做）
 1. 在 `index.html` 改 `const VERSION='x.y.z'`，在 `const NEWS=[` 最上面加一筆 `{v,d,t,items:[['新增'|'調整'|'修正','...']]}`。
 2. 寫 `version.json`：`{"v": "x.y.z"}`。
+2b. **重建英文版**：`cd i18n && node merge.js en && node build.js ../index.html en ../en.html`（看 missing 數；新中文字串要加進 `i18n/overrides/en.json` 或新 chunk）。
 3. 語法檢查：`python3 -c "import re;s=open('index.html').read();open('/tmp/main.js','w').write(max(re.findall(r'<script>(.*?)</script>',s,re.S),key=len))" && node --check /tmp/main.js`
 4. `node tools/genlog.js index.html CHANGELOG.md`
 5. 在 `WORKLOG.md` 尾端追加本次紀錄。
@@ -68,7 +69,7 @@
 
 ## 3. 未完成與卡關點
 
-### A. 英文版（進行中，約 75%）
+### A. 英文版（✅ V0.73.0 已上線；以下為當時紀錄）
 - 管線：`i18n/extract.js`（acorn 抽出所有中文字串，NEWS 不翻）→ `i18n/build.js <src index.html> <lang> <out.html>`（讀 `i18n/dict/<lang>.json`，key=中文原文、value=譯文；模板字串用 `{0}{1}` 佔位）。
 - 共 2848 個不重複字串，切成 `i18n/chunks/c00.json`～`c11.json`（中文陣列）。**已翻譯 c00～c08**（`cNN.en.json`，同長度陣列、順序對應）。**還沒翻：c09、c10、c11**。
 - `i18n/chk.js cNN` 檢查長度、佔位符、HTML 標籤是否一致（c00～c08 都過）。

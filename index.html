@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<script>(function(){var ON=0,ME='zh-TW',M={'zh-TW':'index.html','zh-CN':'zh-cn.html',en:'en.html',ja:'ja.html',ko:'ko.html',es:'es.html',fr:'fr.html',de:'de.html',it:'it.html',pt:'pt.html',ru:'ru.html'};try{if(!ON||/[?&]nolang/.test(location.search))return;var s=localStorage.getItem('wwLang');if(!s&&ME==='zh-TW'&&localStorage.getItem('dog-save-v1')){s='zh-TW';localStorage.setItem('wwLang',s)}if(!s&&ME==='zh-TW'){var L=String((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();s=/^zh-(tw|hk|mo)|hant/.test(L)?'zh-TW':/^zh/.test(L)?'zh-CN':M[L.slice(0,2)]?L.slice(0,2):'en'}if(s&&s!==ME&&M[s]){var f=location.pathname.replace(/[^/]*$/,'')+M[s];location.replace(f+location.search+location.hash)}}catch(e){}})();</script>
+<script>(function(){var ON=1,ME='zh-TW',M={'zh-TW':'index.html',en:'en.html'};try{if(!ON||/[?&]nolang/.test(location.search))return;var s=localStorage.getItem('wwLang');if(!s&&ME==='zh-TW'&&localStorage.getItem('dog-save-v1')){s='zh-TW';localStorage.setItem('wwLang',s)}if(!s&&ME==='zh-TW'){var L=String((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();s=/^zh/.test(L)?'zh-TW':'en'}if(s&&s!==ME&&M[s]){var f=location.pathname.replace(/[^/]*$/,'')+M[s];location.replace(f+location.search+location.hash)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -788,8 +788,8 @@ const questReady=()=>{const q=questsNow();return [...q.day.list,...q.week.list].
 const achReady=()=>ACH.filter(a=>!(SV.ach||{})[a[0]]&&a[2]());
 
 /* ---------- save ---------- */
-const LANG_ON=false,LANG='zh-TW',SP=/^(zh|ja)/.test(LANG)?'':' ';
-const LANG_LIST=[['zh-TW','繁體中文','index.html'],['zh-CN','简体中文','zh-cn.html'],['en','English','en.html'],['ja','日本語','ja.html'],['ko','한국어','ko.html'],['es','Español','es.html'],['fr','Français','fr.html'],['de','Deutsch','de.html'],['it','Italiano','it.html'],['pt','Português (BR)','pt.html'],['ru','Русский','ru.html']];
+const LANG_ON=true,LANG='zh-TW',SP=/^(zh|ja)/.test(LANG)?'':' ';
+const LANG_LIST=[['zh-TW','繁體中文','index.html'],['en','English','en.html']];
 const SAVE_KEY='dog-save-v1';
 function defSave(){return{v:1,cown:[],wear:{},cstar:{},cpity:0,petMode:'auto',autoSell:true,pets:{},pet:null,ach:{},st:{},cardSeen:{},tut:{},seen:0,star:{},cards:{},autoEq:true,breed:null,skin:{},owned:[],bones:10,pieces:0,pity:0,job:'novice',blv:1,bxp:0,jlv:1,jxp:0,tpe:0,tal:{},zeny:0,inv:[],eq:{weapon:null,armor:null,acc:null},stage:0,best:{},runs:0,nid:1}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1){const o=Object.assign(defSave(),s);if(o.breed&&!B[o.breed])o.breed='shiba';for(const it of [...o.inv,...Object.values(o.eq)])if(it)fixItem(it);o.owned=o.owned.filter(id=>SKM[id]);for(const k in o.skin)if(!SKM[o.skin[k]])delete o.skin[k];return o}}catch(e){}return defSave()}
@@ -2901,7 +2901,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.72.0';
+const VERSION='0.73.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -2915,6 +2915,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.73.0',d:'12/02',t:'English 英文版',items:[['新增','英文版上線：第一次打開時會依瀏覽器語言自動選擇，也可以在 ⚙️ 設定 →「🌐 語言 Language」切換；已經在玩的玩家維持中文'],['調整','非中文語系的大數字改用 K／M／B 顯示']]},
  {v:'0.72.0',d:'12/02',t:'強化畫面・背包',items:[['新增','裝備強化改成獨立畫面：在工坊點裝備的「🔨 強化」，分成精煉／升階／升星／插卡四頁，每頁顯示強化前 → 後的數值，需要的材料夠不夠會打 ✔／✘，礦石不夠可以直接買'],['新增','角色頁新增「背包」：一次看所有貨幣和素材，每種都寫從哪裡拿、拿來做什麼'],['調整','木材、布料、石材、亮晶晶合併成「🪵 家具材料」，原本的數量全部加總保留'],['調整','造型碎片不再單獨顯示，滿星重複會自動累積成骨頭']]},
  {v:'0.71.0',d:'12/02',t:'新手體驗',items:[['調整','新玩家：序章縮短成 4 頁（完整版可以在故事紀錄看），取完名字就直接開打青青草原，打完才進主城'],['調整','第一局的說明不再跳視窗擋住遊戲，改成狗狗頭上的提示：拖曳移動 → 撿寶石升級 → 自動攻擊'],['調整','新玩家通關青青草原前，出戰頁只顯示關卡；通關後解鎖流派配置、本週魔王、每日副本、活動，通關幽暗森林再解鎖團隊副本、無限之塔'],['修正','抽卡結果的「再抽一次」按鈕顯示的骨頭數量不對']]},
  {v:'0.70.0',d:'12/02',t:'骨頭商店・限定池・覺醒',items:[['調整','毛色／時裝收藏加成改成原本的 30%（全收集太強，會讓關卡變得太簡單）'],['調整','抽毛色、抽時裝：單抽 🦴5、十連 🦴45（十連打 9 折）'],['新增','🦴 骨頭商店（商店頁最上面）：精煉礦石、卡片碎片、升階石、保護卷、深淵結晶，還有每週輪換的 3 張指定卡片，每週有購買上限'],['新增','🌙 每月限定池（毛色頁）：每個月一款限定 SSR 毛色，只在當月抽得到；每抽 2%，80 抽保底，沒中時等於一般毛色抽'],['新增','✨ 造型覺醒：★3 的毛色可以用骨頭覺醒（最多 Lv3），身上會出現光點、走路留下發光腳印；只有外觀，不加能力']]},
@@ -3169,7 +3170,7 @@ function bagHTML(){const M=m2(),h=homeData(),fm=Object.values(h.mat||{}).reduce(
   if(xmasOn()||(SV.xbell||0)>0)rows.push(['🔔','聖誕鈴鐺',SV.xbell||0,'聖誕雪鎮','換聖誕時裝（活動結束前用完）']);
   return `<h3>背包　<span class="note">所有貨幣和素材</span></h3><div class="items">${rows.map(r=>`<div class="it bagr"><div class="nm"><strong>${r[0]} ${r[1]}　<b>${(r[2]||0).toLocaleString()}</b></strong><small>從哪來：${r[3]}<br>用來：${r[4]}</small></div></div>`).join('')}</div>`}
 let insFor=null;
-const CHAR_TABS=[['stat','屬性'],['eq','裝備'],['bag','背包'],['tal','技能樹・職業'],['dogs','狗狗們']];
+const CHAR_TABS=[['stat','屬性\u200b'],['eq','裝備'],['bag','背包'],['tal','技能樹・職業'],['dogs','狗狗們']];
 function charDot(k){try{if(k==='stat')return statLeft()>0;if(k==='tal')return SV.tpe-tSpent()>0||canJob()}catch(e){}return false}
 const charAnyDot=()=>['stat','tal'].some(charDot);
 const COL_TABS=[['card','卡片'],['skin','毛色'],['cos','時裝'],['pet','寵物'],['shop','商店']];let colLast='card';

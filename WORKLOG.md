@@ -624,3 +624,11 @@
 - 修正（security_v3.sql、v4_stats_pass.sql）：INSERT 時若已有存檔就拿現有那份當上一份；背包超量只記錄不刪；第一次上傳金幣上限 10 億；★ 上限 5
 - v4 末尾一次性修復：被誤判的玩家 saves.updated_at 往前調一天，讓下次上傳用手機完整資料蓋回
 - PGlite /home/claude/pgt/t5.mjs 驗證 upsert 正常、作弊仍會被壓
+
+## 2026-12-02 11:40　V0.73.0 英文版上線（新帳號接手）
+- 翻完 i18n/chunks/c09～c11（.en.json），新增 `i18n/merge.js`（chunks＋`i18n/overrides/en.json` → `i18n/dict/en.json`）。
+- overrides：7 個 regex 對應英文、`衝`→Go（衝刺鍵／購物車招式圖示）、`衝刺`→Dash、`進化`→Evolve、角色頁「屬性」分頁改 key `屬性​`→Stats（避免跟流派「屬性 Element」撞 key）。
+- `i18n/build.js`：非 CJK 語言把 NEWS 以外殘留的全形標點轉半形（保護 `/[・（(]/` regex）；同時改寫 `LANG_ON=true,LANG=` 和 head 的 `ME=`。
+- 語言切換開啟：head 轉址 `ON=1`，只有 zh-TW / en；zh* 瀏覽器 → 中文，其他 → en.html；有舊存檔沒設語言 → 中文。設定頁可切換。
+- 測試：手機＋桌機 smoke（主城、出戰、角色、收藏、戰鬥 4 分多鐘）無錯誤；轉址三種情境正確。
+- **之後每次發版都要重建 en.html**：`node i18n/merge.js en && node i18n/build.js index.html en en.html`。新增的中文字串要補翻譯（build 會印 missing 數）。

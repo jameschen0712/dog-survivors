@@ -77,8 +77,13 @@ function build(html, lang, opt) {
     out = out.replace(/<html lang="[^"]*"/, `<html lang="${lang}"`);
     if (L.font) out = out.split('Noto Sans TC').join(L.font).split('Noto+Sans+TC').join(L.font.replace(/ /g, '+'));
     if (!L.cjk) for (const [a, b] of PUNCT) out = out.replace(new RegExp(`(['"\`])${a}\\1`, 'g'), (m, q) => q + b + q);
+    if (!L.cjk) { // leftover full-width punctuation glued around template expressions / static HTML (NEWS stays as-is)
+      const ni = out.indexOf('const NEWS=['), nj = ni < 0 ? -1 : out.indexOf('];', ni);
+      const fix = t => t.split('[・（(]').join('[・(]').replace(/（/g, ' (').replace(/）/g, ')').replace(/！/g, '!').replace(/：/g, ': ').replace(/／/g, ' / ').replace(/。/g, '.').replace(/＋/g, '+').replace(/～/g, '~').replace(/[「」]/g, '"').replace(/，/g, ', ').replace(/、/g, ', ');
+      out = ni < 0 ? fix(out) : fix(out.slice(0, ni)) + out.slice(ni, nj) + fix(out.slice(nj));
+    }
   }
-  out = out.replace("const LANG='zh-TW'", `const LANG='${lang}'`);
+  out = out.replace("LANG_ON=true,LANG='zh-TW'", `LANG_ON=true,LANG='${lang}'`).replace("var ON=1,ME='zh-TW'", `var ON=1,ME='${lang}'`);
   return { out, missing: [...missing] };
 }
 
