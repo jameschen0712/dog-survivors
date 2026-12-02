@@ -828,3 +828,7 @@
 ## V0.86.1 (12/02) 介面看圖化（清單 1/2/4/5/6）
 - 共用 itip(k,t,h) ⓘ 按鈕（DTIP i:*）。wbBox/modsBox/statBox(STATI)/任務(QI/AI 圖示、qr/qb/acg)/bpHTML(bps 橫排)/bagHTML(bgg 格子) 重做。
 - WBFN：世界魔王形態名改用完整詞（單字「冰」在英文字典是招式縮寫 Ic）。
+
+## V0.86.2 (12/02) 介面看圖化（清單 7~16）
+- rateBar/pBar 共用元件；gacha/cards/pets(petg)/bshop(bsg 格子)/team(RMS 標籤)/home/dogs/升級(chSk 數字)/結算(RWT rwg 格子)/職業介紹文字縮短。
+- 技能樹說明框 .jtstick 置頂 sticky；屬性 data-jtel 先選再看說明。
