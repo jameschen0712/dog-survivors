@@ -31,7 +31,7 @@ def mel(s):
     return out
 
 class Song:
-    def __init__(s, name, bpm, beats, chords, melody, parts, drums=None, fill=None):
+    def __init__(s, name, bpm, beats, chords, melody, parts, drums=None, fill=None, crash=False):
         s.name, s.bpm, s.beats = name, bpm, beats
         s.chords = [c.split() for c in chords]       # 每小節 1～2 個和弦
         s.melody = [mel(b) for b in melody]
@@ -39,7 +39,7 @@ class Song:
             t = sum(d for _, d in b)
             assert abs(t - beats) < 1e-6, f'{name} 第 {i+1} 小節長度 {t}'
         assert len(s.chords) == len(s.melody), (name, len(s.chords), len(s.melody))
-        s.parts, s.drums, s.fill = parts, drums or {}, fill or {}
+        s.parts, s.drums, s.fill, s.crash = parts, drums or {}, fill or {}, crash
 
     def chord_at(s, bar, beat):
         cs = s.chords[bar]
@@ -126,6 +126,8 @@ def render(song, loops=3):
         for b in range(bars):
             b0 = (L * bars + b) * song.beats
             pats = song.fill if (b % 8 == 7 and song.fill) else song.drums
+            if song.crash and b % 8 == 0:
+                ev.append((T(b0), 1, 49, 100)); ev.append((T(b0 + .1), 0, 49, 0))
             for note, hits in pats.items():
                 for h in hits:
                     at, v = (h, 90) if not isinstance(h, tuple) else h
