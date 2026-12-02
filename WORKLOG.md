@@ -872,3 +872,6 @@
 ## V0.90.0 防禦・強化加強
 - 防具主屬性 hp→def；防禦減傷 ddr = def/(def+100+8*blv)，上限 60%，跟 st.dr 分開相乘（damageP、damageMate、tough）。實測有效生命跟舊版差不多（Lv20 +8%、Lv45 +25%）。
 - 精煉 REFS 分段（+10 ×2.02）、升星 STARS（★5 ×1.65）、RAR.mm 升階主屬性倍率（飾品爆擊不套 mm）。詞條數值不變。
+
+## V0.90.1
+- 新詞條 ls 吸血（AFF base .4、小數一位 AFFD）：hurt 累積 G.lsB，updWeapons 依每秒 3% 最大生命上限回血，池子最多存 1 秒份。

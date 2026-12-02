@@ -1137,5 +1137,9 @@
  "<div class=\"srh\">{0}　<small>{1}・Base Lv {2}{3}・Job Lv {4}{5}</small></div>\n   <p class=\"note\" style=\"margin:2px 0 8px\">{6}</p>\n   {7}\n   <h4>戰鬥</h4>{8}{9}{10}{11}{12}{13}{14}{15}{16}\n   <h4>生存</h4>{17}{18}{19}{20}{21}{22}{23}\n   <h4>其他</h4>{24}{25}{26}{27}\n   <h4>裝備</h4>{28}{29}": "<div class=\"srh\">{0}　<small>{1} · Base Lv {2}{3} · Job Lv {4}{5}</small></div>\n   <p class=\"note\" style=\"margin:2px 0 8px\">{6}</p>\n   {7}\n   <h4>Combat</h4>{8}{9}{10}{11}{12}{13}{14}{15}{16}\n   <h4>Survival</h4>{17}{18}{19}{20}{21}{22}{23}\n   <h4>Other</h4>{24}{25}{26}{27}\n   <h4>Gear</h4>{28}{29}",
  "🛡️ 防禦": "🛡️ DEF",
  "{0}（受傷 −{1}）": "{0} (damage taken −{1})",
- "防禦減傷 = 防禦 ÷ (防禦 + {0})，上限 60%<br>等級越高需要越多防禦｜跟下面的減傷分開相乘": "DEF reduction = DEF ÷ (DEF + {0}), max 60%<br>Higher level needs more DEF | multiplies separately from the reduction below"
+ "防禦減傷 = 防禦 ÷ (防禦 + {0})，上限 60%<br>等級越高需要越多防禦｜跟下面的減傷分開相乘": "DEF reduction = DEF ÷ (DEF + {0}), max 60%<br>Higher level needs more DEF | multiplies separately from the reduction below",
+ "<div class=\"srh\">{0}　<small>{1}・Base Lv {2}{3}・Job Lv {4}{5}</small></div>\n   <p class=\"note\" style=\"margin:2px 0 8px\">{6}</p>\n   {7}\n   <h4>戰鬥</h4>{8}{9}{10}{11}{12}{13}{14}{15}{16}\n   <h4>生存</h4>{17}{18}{19}{20}{21}{22}{23}{24}\n   <h4>其他</h4>{25}{26}{27}{28}\n   <h4>裝備</h4>{29}{30}": "<div class=\"srh\">{0}　<small>{1} · Base Lv {2}{3} · Job Lv {4}{5}</small></div>\n   <p class=\"note\" style=\"margin:2px 0 8px\">{6}</p>\n   {7}\n   <h4>Combat</h4>{8}{9}{10}{11}{12}{13}{14}{15}{16}\n   <h4>Survival</h4>{17}{18}{19}{20}{21}{22}{23}{24}\n   <h4>Other</h4>{25}{26}{27}{28}\n   <h4>Gear</h4>{29}{30}",
+ "吸血": "Lifesteal",
+ "🩸 吸血": "🩸 Lifesteal",
+ "打到怪物回復傷害的這個比例<br>每秒最多回 3% 最大生命": "Heals this share of damage you deal<br>Up to 3% max HP per second"
 }

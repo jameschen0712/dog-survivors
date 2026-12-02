@@ -706,9 +706,9 @@ const CARDS=[
  ['c_xnut',"Carta Soldado cascanueces",'weapon',[['atk',12]],'xnut'],['c_xsanta',"Carta Perro Santa Travieso",'mid',[['crit',3],['critD',12]],'xsanta'],['c_xginger',"Carta Hombre de jengibre",'low',[['regen',1],['hp',30]],'xginger'],['c_xcandy',"Carta Murciélago bastón de caramelo",'low',[['critD',22]],'xcandy'],
  ['c_xsnow',"Carta Muñequito de nieve",'armor',[['hp',90],['dr',3]],'xsnow'],['c_xknight',"Carta Caballero de Hielo Husky",'garment',[['dr',8],['hp',60]],'xknight'],['c_xsock',"Carta Monstruo calcetín navideño",'shoes',[['spd',6],['zeny',10]],'xsock'],['c_xgift',"Carta Monstruo caja de regalo",'head',[['exp',12],['zeny',12]],'xgift']];
 const CM={};for(const r of CARDS)CM[r[0]]={id:r[0],n:r[1],slot:r[2],mods:r[3],src:r[4]};
-const MODN={atk:["Daño",'%'],cd:["Enfriamiento",'%'],spd:["Velocidad",'%'],area:["Área",'%'],hp:["PV",''],regen:["Regen./s",''],mag:["Radio de recogida",'%'],crit:["Prob. crítico",'%'],exp:["EXP",'%'],zeny:["Oro",'%'],dr:["Reducción de daño",'%'],critD:["Daño crítico",'%']};
+const MODN={atk:["Daño",'%'],cd:["Enfriamiento",'%'],spd:["Velocidad",'%'],area:["Área",'%'],hp:["PV",''],regen:["Regen./s",''],mag:["Radio de recogida",'%'],crit:["Prob. crítico",'%'],exp:["EXP",'%'],zeny:["Oro",'%'],dr:["Reducción de daño",'%'],critD:["Daño crítico",'%'],ls:["Robo de vida",'%']};
 const modTxt=mods=>mods.map(([k,v])=>`${MODN[k][0]} ${k==='cd'?'-':'+'}${v}${MODN[k][1]}`).join(', ');
-function applyMod(st,k,v){if(k==='atk')st.dmg+=v/100;else if(k==='cd')st.cd*=1-v/100;else if(k==='spd')st.spd+=v/100;else if(k==='area')st.area+=v/100;else if(k==='hp')st.hp+=v;else if(k==='regen')st.regen+=v;else if(k==='mag')st.mag*=1+v/100;else if(k==='crit')st.crit+=v/100;else if(k==='exp')st.exp+=v/100;else if(k==='zeny')st.zeny+=v/100;else if(k==='dr')st.dr+=v/100;else if(k==='critD')st.critD+=v/100}
+function applyMod(st,k,v){if(k==='atk')st.dmg+=v/100;else if(k==='cd')st.cd*=1-v/100;else if(k==='spd')st.spd+=v/100;else if(k==='area')st.area+=v/100;else if(k==='hp')st.hp+=v;else if(k==='regen')st.regen+=v;else if(k==='ls')st.ls=(st.ls||0)+v/100;else if(k==='mag')st.mag*=1+v/100;else if(k==='crit')st.crit+=v/100;else if(k==='exp')st.exp+=v/100;else if(k==='zeny')st.zeny+=v/100;else if(k==='dr')st.dr+=v/100;else if(k==='critD')st.critD+=v/100}
 const CARD_RATE={normal:.00002,elite:.003,boss:.03};
 
 /* ---------- pets ---------- */
@@ -873,7 +873,9 @@ const ABX={fury:{n:"Furia",d:k=>`Daño +${Math.round(16*k)}%, daño recibido +10
 const abxTxt=it=>{const A=it&&it.abx&&ABX[it.abx[0]];return A?`Abismo · ${A.n}: ${A.d(it.abx[1])}`:''};
 const hiDrop=()=>typeof G!=='undefined'&&!!G&&state!=='hub'&&!G.trial&&((G.heat||0)>=5||G.mode==='weekly'||G.mode==='wboss'||(G.mode==='tower'&&(G.floor||0)>=50)||(G.xmasRun&&(G.xtier||0)>=6));
 const hiRar=r=>{if(r!==4||!hiDrop())return r;const x=Math.random();return x<.015?7:x<.06?6:x<.2?5:4};
-const AFF={atk:["Daño",'%',3],cd:["Enfriamiento",'%',2],spd:["Velocidad",'%',2],area:["Área",'%',3],hp:["PV",'',14],regen:["Regen./s",'',.3],mag:["Radio de recogida",'%',6],crit:["Prob. crítico",'%',2],exp:["EXP",'%',4],zeny:["Oro",'%',6]};
+const AFF={atk:["Daño",'%',3],cd:["Enfriamiento",'%',2],spd:["Velocidad",'%',2],area:["Área",'%',3],hp:["PV",'',14],regen:["Regen./s",'',.3],mag:["Radio de recogida",'%',6],crit:["Prob. crítico",'%',2],exp:["EXP",'%',4],zeny:["Oro",'%',6],ls:["Robo de vida",'%',.4]};
+const AFFD=k=>k==='regen'||k==='ls';/* 這兩種詞條數值有小數 */
+const LS_CAP=.03;/* 吸血: 每秒最多回 3% 最大生命 */
 const SLOTN={weapon:"Arma",armor:"Cuerpo",acc:"Accesorio",acc2:"Accesorio",head:"Cabeza",mid:"Gafas",low:"Boca",garment:"Capa",shoes:"Calzado"};
 const EQK=['head','mid','low','weapon','armor','garment','shoes','acc','acc2'],ITYPES=['weapon','armor','head','mid','low','garment','shoes','acc'],ITW=['weapon','armor','head','mid','low','garment','shoes','acc','acc'];
 const eqType=k=>k==='acc2'?'acc':k,SLOTG={head:'🎩',mid:'👓',low:'🦴',weapon:'⚔️',armor:'👕',garment:'🧣',shoes:'👢',acc:'💍',acc2:'💍'};
@@ -881,7 +883,7 @@ const eqType=k=>k==='acc2'?'acc':k,SLOTG={head:'🎩',mid:'👓',low:'🦴',weap
 const MAINK={weapon:'atk',armor:'def',head:'def',low:'def',garment:'def',shoes:'def',acc:'crit',mid:'crit'},MAINW={weapon:1,armor:.35,head:.2,garment:.2,shoes:.15,low:.1,acc:.24,mid:.12};
 const AFFW={weapon:.55,armor:.4,head:.3,mid:.25,low:.25,garment:.3,shoes:.3,acc:.325},CARDW={head:.5,mid:.5,low:.5,garment:.5,shoes:.5};
 const cardCat=t=>t==='acc2'?'acc':t;
-const CRIT_CAP=1,CRIT_AFF=.6;const affV=(it,v,k)=>{const x=v*(AFFW[it.slot]||1)*(k==='crit'?CRIT_AFF:1);return k==='regen'?Math.round(x*10)/10:Math.max(1,Math.round(x))};
+const CRIT_CAP=1,CRIT_AFF=.6;const affV=(it,v,k)=>{const x=v*(AFFW[it.slot]||1)*(k==='crit'?CRIT_AFF:1);return AFFD(k)?Math.round(x*10)/10:Math.max(1,Math.round(x))};
 const WNAME={nov:"Garrote",sw:"Espada larga",mg:"Bastón",ar:"Arco largo",ac:"Cetro",me:"Hacha de guerra",th:"Daga",sn:"Garrote",gs:"Revólver"},ANAME=["Armadura de cuero","Cota de malla","Túnica","Armadura ligera"],CNAME=["Collar","Cascabel","Amuleto","Anillo"];
 const XNAME={head:["Gorro de lana","Diadema","Corona","Corona de flores"],mid:["Gafas de sol","Monóculo","Gafas protectoras","Gafas redondas"],low:["Hueso en la boca","Silbato","Pañuelo","Chupete"],garment:["Capa larga","Chal","Capa de plumas","Bufanda larga"],shoes:["Botas de cuero","Zapatos de tela","Botas de hierro","Botas de plumas"]};
 const MAT=["Pradera","Bosque","Lava","Escarcha","Cielo","Desierto","Juguete"];
@@ -929,7 +931,7 @@ function genItem(stage,minR,o){o=o||{};
   const slot=o.slot||ITW[Math.floor(Math.random()*ITW.length)],rar=hiRar(rollRar(stage+rb,minR)),RR=RAR[rar];
   const mk=MAINK[slot],main=mk==='atk'?Math.round((10+stage*12)*RR.m):mk==='hp'||mk==='def'?Math.round((25+stage*40)*RR.m):Math.round((2+stage*1.5)*RR.m);
   const keys2=Object.keys(AFF).sort(()=>Math.random()-.5).slice(0,RR.a);
-  const aff=keys2.map(k=>{const f=affRollF();let v=AFF[k][2]*(1+stage*.6)*f*RR.m;v=k==='regen'?Math.round(v*10)/10:Math.max(1,Math.round(v));return[k,v,f]});
+  const aff=keys2.map(k=>{const f=affRollF();let v=AFF[k][2]*(1+stage*.6)*f*RR.m;v=AFFD(k)?Math.round(v*10)/10:Math.max(1,Math.round(v));return[k,v,f]});
   const base=slot==='weapon'?WNAME[wt]:slot==='armor'?ANAME[Math.floor(Math.random()*4)]:slot==='acc'?CNAME[Math.floor(Math.random()*4)]:XNAME[slot][Math.floor(Math.random()*4)];
   const ic=slot==='armor'?ANAME.indexOf(base):slot==='acc'?CNAME.indexOf(base):XNAME[slot]?XNAME[slot].indexOf(base):0;
   const slots=Math.min(slotCap(slot,rar),rar>=5?3:rar===0?(Math.random()<.3?1:0):rar===1?(Math.random()<.6?1:0):rar===2?1:rar===3?(Math.random()<.5?2:1):2);
@@ -957,7 +959,7 @@ const affBase=(it,k)=>AFF[k][2]*(1+(it.stage||0)*.6)*RAR[it.rar].m;
 const affF=(it,k,v)=>Math.max(.7,Math.min(AT_MAX,v/affBase(it,k)));
 const affT=(it,k,v,f)=>Math.max(1,Math.min(AT_N,1+Math.floor(((typeof f==='number'?f:affF(it,k,v))-.7)/AT_W+1e-6)));
 const atB=t=>`<i class="atb" style="background:${AT_C[t-1]}">${RAR[t-1].n}</i>`;
-const affRoll=(it,k,f)=>{let v=affBase(it,k)*f;return k==='regen'?Math.round(v*10)/10:Math.max(1,Math.round(v))};
+const affRoll=(it,k,f)=>{let v=affBase(it,k)*f;return AFFD(k)?Math.round(v*10)/10:Math.max(1,Math.round(v))};
 const affList=it=>it.aff.map(([k,v,f])=>`<li>${AFF[k][0]} ${k==='cd'?'-':'+'}${affV(it,v,k)}${AFF[k][1]} ${atB(affT(it,k,v,f))}</li>`).join('');
 /* 洗鍊: 這條詞條換成另一種 (身上沒有的), 強度照掉落機率重抽 */
 function rrRoll(s,it,i){const a=it.aff[i],has=new Set(it.aff.map(x=>x[0])),pool=Object.keys(AFF).filter(k=>!has.has(k)),nk=pool.length?pool[Math.floor(Math.random()*pool.length)]:a[0],f=affRollF();return {s,id:it.id,i,k:a[0],ov:a[1],of:a[2],nk,nv:affRoll(it,nk,f),nf:f}}
@@ -1052,7 +1054,7 @@ function drawItemIcon(pc,it){const c=pc.getContext('2d'),w=pc.width,k=w/40,col=R
     else if(i===2){c.beginPath();c.moveTo(-8,-14);c.lineTo(0,-2);c.lineTo(8,-14);c.strokeStyle=O;c.lineWidth=1.4;c.stroke();c.beginPath();c.moveTo(0,-4);c.lineTo(9,6);c.lineTo(0,16);c.lineTo(-9,6);c.closePath();stroke('#7fe3a0');circ(c,-2,4,2,'#fff')}
     else{c.beginPath();c.arc(0,4,9,0,TAU);c.strokeStyle=O;c.lineWidth=5;c.stroke();c.strokeStyle='#ffd35a';c.lineWidth=3;c.stroke();c.beginPath();c.moveTo(0,-12);c.lineTo(5,-6);c.lineTo(0,-1);c.lineTo(-5,-6);c.closePath();stroke('#8ec5ff');circ(c,-1.5,-7,1.2,'#fff')}}
 }
-const SW={atk:1,hp:.12,def:.3,crit:1.4,critD:.35,cd:1.6,area:.7,spd:1,regen:4,mag:.25,exp:.4,zeny:.3,dr:1.6};
+const SW={atk:1,hp:.12,def:.3,ls:3,crit:1.4,critD:.35,cd:1.6,area:.7,spd:1,regen:4,mag:.25,exp:.4,zeny:.3,dr:1.6};
 function itemCrit(it){if(!it)return 0;let c=MAINK[it.slot]==='crit'?mainVal(it):0;const aw=AFFW[it.slot]||1,cw=CARDW[it.slot]||1;for(const [k,x] of it.aff)if(k==='crit')c+=x*aw*CRIT_AFF*(1+STAR_STEP*(it.star||0));for(const cid of (it.cards||[]))if(CM[cid])for(const [k,x] of CM[cid].mods)if(k==='crit')c+=x*cw;return c/100}
 function critRoom(sl){try{return Math.max(0,CRIT_CAP-(calcStats0().crit-itemCrit(SV.eq[sl])))}catch(e){return 9}}
 function itemScore(it,room){let v=mainVal(it)*(SW[MAINK[it.slot]||'hp']||0);const aw=AFFW[it.slot]||1,cw=CARDW[it.slot]||1;for(const [k,x] of it.aff)v+=x*aw*(k==='crit'?CRIT_AFF:1)*(SW[k]||0);for(const cid of (it.cards||[]))if(CM[cid])for(const [k,x] of CM[cid].mods)v+=x*cw*(SW[k]||0);if(room!==undefined){const c=itemCrit(it);if(c>room)v-=(c-room)*100*SW.crit}return (v+(it.slots-(it.cards||[]).length)*2)*(it.uq?1.4:it.set!==undefined?1.15:1)}
@@ -1904,7 +1906,7 @@ function offerResume(){const r=loadRun();if(!r){clearRun();return}const g=r.g;
   $('resumeov').classList.remove('hide')}
 /* 四轉職業整體傷害校正 (站著不動也能清光小怪 → 下修) */
 const JDMG={dknight:.8,gun4:.8,snov4:.8,mech:.85,chaser:.85,maestro:.85,fist:.85,star:.85,wander:.85,bishop:.85,gcross:.85,elem:.85,genetic:.85,guard:.85,ranger:.85};
-function mkRunSt(st){return {fdm:st.fdm||1,dmg:st.dmg*(JDMG[st.job||SV.job]||1),cd:st.cd,area:st.area,mag:st.mag,regen:st.regen,spd:st.spd,crit:st.crit,critD:st.critD,sig:st.sig,dr:Math.min(.6,st.dr),ddr:st.ddr||0,exp:st.exp,zeny:st.zeny,bossDmg:st.bossDmg,leech:st.leech,phy:st.phy||1,rng:st.rng||1,mgc:st.mgc||1,dodge:st.dodge||0,lo:st.lo||.75,skb:st.skb||null,skn:st.skn||null,skm:st.skm||null,tkn:st.tkn||1}}
+function mkRunSt(st){return {fdm:st.fdm||1,dmg:st.dmg*(JDMG[st.job||SV.job]||1),cd:st.cd,area:st.area,mag:st.mag,regen:st.regen,spd:st.spd,crit:st.crit,critD:st.critD,sig:st.sig,dr:Math.min(.6,st.dr),ddr:st.ddr||0,ls:st.ls||0,exp:st.exp,zeny:st.zeny,bossDmg:st.bossDmg,leech:st.leech,phy:st.phy||1,rng:st.rng||1,mgc:st.mgc||1,dodge:st.dodge||0,lo:st.lo||.75,skb:st.skb||null,skn:st.skn||null,skm:st.skm||null,tkn:st.tkn||1}}
 function initLoadout(g,job,bk,lv0){g.build='balance';g.bfav=null;g.bdm=1;g.bcd=1;const S=g.ss?styOf(job,g.ss):null,cur=JM[job].sk[0];
   g.wep[cur.id]={l:lv0,cd:.3,a:0,tick:0,s:cur};
   if(S){g.bsk=S.sk[0];g.wep[g.bsk.id]={l:lv0+1,cd:.5,a:0,tick:0,s:g.bsk}}
@@ -1989,7 +1991,7 @@ function hurt(e,d,kx,ky,kb,col,raw){
   if(!e||e.dead)return;if(G.vis){e.hit=.12;return}if(e.inv){if(!e.under&&Math.random()<.15)txt(e.x,e.y-e.r-4,"Escudo",'#d8c8ff');return}
   if(raw){if(e.stun>0)d*=1.5;d*=gapPen();dmgRec(Math.min(d,Math.max(0,e.hp)));e.hp-=d;if(e.wboss)G.wbDmg+=d;e.hit=Math.max(e.hit,.05);if(Math.random()<.6)txt(e.x+R(-8,8),e.y-e.r-2,Math.round(d),col||'#ffb070');if(e.hp<=0)kill(e);return}if(e.stun>0)d*=1.5;d*=G.st.dmg*(G.st.fdm||1)*gapPen();const LO=G.st.lo||.75,RL=LO+Math.random()*(1-LO);d*=RL*DMG_NORM;const CC=Math.min(CRIT_CAP,G.st.crit),CD=G.st.critD;if(e.shield>0){const ab=Math.min(e.shield,d*.6);e.shield-=ab;d-=ab;if(e.shield<=0)sparks(e.x,e.y,14,'#8ec5ff',220)}if((e.elite||e.boss)&&G.st.bossDmg)d*=1+G.st.bossDmg;if(e.boss&&!G.coop)d*=BOSST[G.job]||1;let crit=false;if(Math.random()<CC+jtCrit()){d*=CD/RL;crit=true;if(Math.random()<.35&&G.FX.length<240)fx({k:'star',x:e.x+R(-6,6),y:e.y-e.r*.6,R:16,c:'#ffd35a',life:.32,max:.32})}else if(G.critOnly)d*=.9;
   const SY=G.sty&&!G.coop;if(SY)d=styHit(e,d);d=jtHitMul(e,d);if(G.rel&&G.rel.rage&&G.p.hp<G.p.max*.5)d*=1.4;G.ah=G.ah?G.ah*.985+Math.min(d,(G.ah||d)*6)*.015:d;
-  dmgRec(Math.min(d,Math.max(0,e.hp)));e.hp-=d;if(e.wboss)G.wbDmg+=d;if(G.rel&&G.rel.exec&&!e.boss&&!e.elite&&e.hp>0&&e.hp<e.max*.12){e.hp=0;if(Math.random()<.25)txt(e.x,e.y-e.r-10,"¡Tajo!",'#ff8a5a')}e.hit=.12;e.sq=.22;if(SY&&G.sty.el&&e.hp>0)styProc(e,d,crit);if(G.smod)jtProc(e,d);
+  dmgRec(Math.min(d,Math.max(0,e.hp)));if(G.st.ls)G.lsB=(G.lsB||0)+Math.min(d,Math.max(0,e.hp))*G.st.ls;e.hp-=d;if(e.wboss)G.wbDmg+=d;if(G.rel&&G.rel.exec&&!e.boss&&!e.elite&&e.hp>0&&e.hp<e.max*.12){e.hp=0;if(Math.random()<.25)txt(e.x,e.y-e.r-10,"¡Tajo!",'#ff8a5a')}e.hit=.12;e.sq=.22;if(SY&&G.sty.el&&e.hp>0)styProc(e,d,crit);if(G.smod)jtProc(e,d);
   if(!e.boss&&kb){const k=kb*1.25/(e.elite?3:1)*(1-(e.kbr||0));e.kx+=kx*k;e.ky+=ky*k;const km=Math.hypot(e.kx,e.ky);if(km>240){e.kx*=240/km;e.ky*=240/km}}
   if(crit)G.shake=Math.max(G.shake,G.E.length>150?.04:.08);if((e.elite||e.boss)&&(crit||d>e.max*.15)&&!(G.hsCd>0)){G.hs=.035;G.hsCd=1.2}
   if(G.FX.length<(G.E.length>250?90:200)){const n=G.E.length>250?(crit?3:1):(crit?6:3),bx=kx||R(-1,1),by=ky||R(-1,1);for(let i=0;i<n;i++)fx({k:'pt',x:e.x,y:e.y,vx:bx*R(140,340)+R(-90,90),vy:by*R(140,340)+R(-90,90),s:R(1.2,2.6),c:crit?'#ffd35a':'#ffffff',life:.22,max:.22})}
@@ -2472,6 +2474,7 @@ function updWeapons(dt){const p=G.p;
   const ar=G.st.area;tagMark();
   try{jtTick(dt)}catch(e){}
   if(!G.coop){try{bfTick(dt);ctrTick()}catch(e){}}
+  if(G.lsB){const p=G.p,h=Math.min(G.lsB,p.max*LS_CAP*dt);G.lsB=Math.min(G.lsB-h,p.max*LS_CAP);if(h>0&&p.hp<p.max&&!p.dead)p.hp=Math.min(p.max,p.hp+h)}
   for(const id in G.wep){tagNew();G.curSk=id;const w=smApply(G.wep[id],id),s=w.s,l=w.evo?8:w.l,k=s.k;if(k==='summon')sumMove(w,dt,l);
     if(k==='orb'){w.a+=(2.4+.2*l)*dt;const n=orbN(w);if(skLine(s)==='sn'){w.ot=((w.ot||0)+dt)%3.6;if(w.ot>2.4)continue}
       for(let i=0;i<n;i++){const [ox,oy,a]=orbPos(w,i);near(ox,oy,M,e=>{if(e.dead||e.orbT>0)return;if(Math.hypot(e.x-ox,e.y-oy)<e.r+11){e.orbT=.4;hurt(e,skDmg(s,l,1),Math.cos(a),Math.sin(a),60);sparks(ox,oy,3,s.c,120)}})}
@@ -3324,7 +3327,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"Logros por reclamar","Reclama huesos en la pestaña <b>«Logros»</b>; gástalos en atuendos, pelajes o huevos de mascota.")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.90.0';
+const VERSION='0.90.1';
 /* 版本檢查: 只在主城, 沒有任何視窗開著時才提醒, 絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3338,6 +3341,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.90.1',d:'12/03',t:'新詞條：吸血',items:[['新增','🩸 新詞條「吸血」：打到怪物回復傷害的一定比例，每秒最多回 3% 最大生命（不會無限回）；掉落、升階、洗鍊都可能出現']]},
  {v:'0.90.0',d:'12/03',t:'防禦・強化加強',items:[['新增','🛡️ 防具（衣服／頭／披風／鞋子／下半臉）主屬性從「生命」改成「防禦」：受傷 −(防禦 ÷ (防禦 + 100 + 8×等級))，上限 60%，跟其他減傷分開相乘'],['調整','精煉越後面加越多：+1～+4 每級 +6%｜+5～+7 每級 +10%｜+8～+10 每級 +16% → +10 主屬性 ×2.02（武器、防具一樣）'],['調整','升星：★ +8%／+10%／+12%／+15%／+20% → ★5 主屬性 ×1.65'],['調整','升階主屬性倍率拉大：普通 1 → 精良 1.4 → 稀有 2 → 史詩 2.8 → 傳說 4 → 神話 5 → 深淵 6 → 虹光 7（飾品爆擊維持原倍率）'],['調整','舊裝備自動套用新算法，不用重練']]},
  {v:'0.89.5',d:'12/03',t:'洗鍊改成換詞條',items:[['調整','洗鍊不只重抽數值：選的那條會 🎲 換成另一種詞條（裝備上沒有的），強度照掉落機率重抽；不喜歡可以留原本']]},
  {v:'0.89.4',d:'12/02',t:'修正',items:[['調整','詛咒祭壇加上說明：上方提示條、祭壇下方都寫「碰 → 怪×1.5・撐 35 秒 → 🎁遺物」'],['修正','手機切出去再回來，只有音樂沒有音效：回來後點一下畫面，音效也會恢復']]},
@@ -3931,8 +3935,8 @@ Guárdala en el almacén para otro perro.`);return}if(!lvOK(SV.inv[i])){say(`Est
     else{it.ref=Math.max(0,it.ref-1);SV.refMsg=[`Refinado fallido, ${it.n} bajó a +${it.ref}${prot?" (el pergamino de protección salvó el objeto)":''}`,'#b86a10'];refFx(prot&&it.ref>=6?'prot':'bad',"Refinado fallido",`${esc(it.n)} bajó a +${it.ref}${prot?"<br>¡El pergamino de protección salvó tu objeto!":''}`,'',sus)}
     save();if(!sus)renderHub();return}
   if(d.asc){const it=SV.eq[d.asc];if(!it||it.rar>=RAR.length-1||it.uq)return;const M=m2(),need=ASC_COST[it.rar],vneed=VOID_COST[it.rar]||0,z=ascZeny(it);if((M.void||0)<vneed)return;const fodd=x=>!ascFod(x,it);const cand=SV.inv.filter(x=>x.slot===eqType(d.asc)&&!fodd(x)&&!(x.cards||[]).length).sort((a,b)=>itemScore(a)-itemScore(b))[0]||SV.inv.filter(x=>x.slot===eqType(d.asc)&&!fodd(x)).sort((a,b)=>itemScore(a)-itemScore(b))[0];if(!cand||M.asc<need||SV.zeny<z)return;
-    SV.inv.splice(SV.inv.indexOf(cand),1);const cbk=cardBack([cand]);M.asc-=need;M.void=(M.void||0)-vneed;SV.zeny-=z;const r0=it.rar;it.rar++;if(it.rar>=5&&it.slot==='weapon'&&(it.slots||0)<3)it.slots=3;if(it.rar>=5&&it.skb)it.skb[1]=Math.max(it.skb[1],15);if(it.rar>=6&&!it.abx)it.abx=[ABX_K[Math.floor(Math.random()*ABX_K.length)],1];if(it.rar>=7&&it.abx)it.abx[1]=1.4;it.main=Math.round(it.main/RAR[r0].m*RAR[it.rar].m);it.aff=it.aff.map(([k,v,f])=>{const a=[k,k==='regen'?Math.round(v/RAR[r0].m*RAR[it.rar].m*10)/10:Math.round(v/RAR[r0].m*RAR[it.rar].m)];if(typeof f==='number')a.push(f);return a});
-    const free=Object.keys(AFF).filter(k=>!it.aff.some(a=>a[0]===k));if(free.length){const k=free[Math.floor(Math.random()*free.length)];const f=affRollF();let v=AFF[k][2]*(1+it.stage*.6)*f*RAR[it.rar].m;v=k==='regen'?Math.round(v*10)/10:Math.max(1,Math.round(v));it.aff.push([k,v,f])}
+    SV.inv.splice(SV.inv.indexOf(cand),1);const cbk=cardBack([cand]);M.asc-=need;M.void=(M.void||0)-vneed;SV.zeny-=z;const r0=it.rar;it.rar++;if(it.rar>=5&&it.slot==='weapon'&&(it.slots||0)<3)it.slots=3;if(it.rar>=5&&it.skb)it.skb[1]=Math.max(it.skb[1],15);if(it.rar>=6&&!it.abx)it.abx=[ABX_K[Math.floor(Math.random()*ABX_K.length)],1];if(it.rar>=7&&it.abx)it.abx[1]=1.4;it.main=Math.round(it.main/RAR[r0].m*RAR[it.rar].m);it.aff=it.aff.map(([k,v,f])=>{const a=[k,AFFD(k)?Math.round(v/RAR[r0].m*RAR[it.rar].m*10)/10:Math.round(v/RAR[r0].m*RAR[it.rar].m)];if(typeof f==='number')a.push(f);return a});
+    const free=Object.keys(AFF).filter(k=>!it.aff.some(a=>a[0]===k));if(free.length){const k=free[Math.floor(Math.random()*free.length)];const f=affRollF();let v=AFF[k][2]*(1+it.stage*.6)*f*RAR[it.rar].m;v=AFFD(k)?Math.round(v*10)/10:Math.max(1,Math.round(v));it.aff.push([k,v,f])}
     if((it.slots||0)<slotCap(it.slot,it.rar))it.slots=(it.slots||0)+1;SV.refMsg=[`💎 ¡Ascendido! ${it.n} ahora es ${RAR[it.rar].n} (gastado ${cand.n})${cbk?'｜'+cbk:''}`,RAR[it.rar].c];save();refFx('ok',"¡Ascenso con éxito!",`${esc(it.n)}<br>Gastado ${esc(cand.n)}${cbk?'<br><b>'+cbk+'</b>':''}`,RAR[it.rar].n,false);return}
   if(d.shard){const M=m2(),R0=CARDS.find(r=>r[0]===d.shard);if(R0&&typeof R0[4]==='number')return;if((M.shard||0)>=SHARD_NEED&&CM[d.shard]){M.shard-=SHARD_NEED;SV.cards[d.shard]=(SV.cards[d.shard]||0)+1;sfx('job');save();renderHub()}return}
   if(d.eqsel){eqSel=d.eqsel;sfx('ui');renderHub();return}
@@ -5300,7 +5304,7 @@ function statSheetHTML(){const st=calcStats(),j=JM[SV.job],pc=v=>(Math.round(v*1
    <p class="note" style="margin:2px 0 8px">${base}</p>
    ${row("Estilo",styOf(SV.job)?styOf(SV.job).g+' '+styOf(SV.job).n:'—',"Elige 1 estilo por nivel; todas las habilidades se suman")}
    <h4>Combate</h4>${row("Daño %",'×'+st.dmg.toFixed(2),"1 + Σ(nivel, árbol, equipo, cartas, gremio…)")}${row("Daño final",'×'+(st.fdm||1).toFixed(2),"Π(exclusivos ×1,02 c/u, renacimiento 5 · 10 ×1,03)")}${row("Prob. crítico",capV(st.crit,CRIT_CAP),"Máx. 100%; el exceso no cuenta")}${row("Daño crítico",'×'+st.critD.toFixed(2))}${row("Reducción de enfriamiento",capV(1-st.cd,.62),`Real = 30% + (acumulado − 30%) × 0,45<br>Acumulado ${pc(st.cdRaw||0)}`)}${row("Área de habilidad",'×'+st.area.toFixed(2))}${row("Rango de daño",Math.round((st.lo||.75)*100)+'%~100%',"Mín. = 72% + DES × 0,15% + clase × 3,5% (≤95%)")}${st.bossDmg?row("Daño contra élite/jefe",'+'+pc(st.bossDmg)):''}${row("Físico / Distancia / Magia",'×'+st.phy.toFixed(2)+' / ×'+st.rng.toFixed(2)+' / ×'+st.mgc.toFixed(2),'1 + (STR / DEX / INT − 1) × 0.8%')}
-   <h4>Supervivencia</h4>${row("PV máx.",Math.round(st.hp))}${row("Regeneración por s",(Math.round(st.regen*10)/10))}${row("🛡️ Defensa",`${st.def||0} (daño recibido −${pc(st.ddr||0)})`,`Reducción por defensa = DEF ÷ (DEF + ${defK()}), máx. 60%<br>A más nivel, más defensa necesaria | se multiplica aparte de la reducción de abajo`)}${row("Reducción de daño recibido",capV(st.dr,.6),`Real = 60% × (1 − e^(−acumulado ÷ 60%))<br>Acumulado ${pc(st.drRaw||0)}`)}${row("Esquiva",capV(st.dodge||0,.35),`Real = 35% × (1 − e^(−acumulado ÷ 35%))<br>Acumulado ${pc(st.dodgeRaw||0)}`)}${st.leech?row("Cura por baja",'+'+Math.round(st.leech*10)/10):''}${st.revive?row("Revivir",st.revive):''}
+   <h4>Supervivencia</h4>${row("PV máx.",Math.round(st.hp))}${row("Regeneración por s",(Math.round(st.regen*10)/10))}${row("🛡️ Defensa",`${st.def||0} (daño recibido −${pc(st.ddr||0)})`,`Reducción por defensa = DEF ÷ (DEF + ${defK()}), máx. 60%<br>A más nivel, más defensa necesaria | se multiplica aparte de la reducción de abajo`)}${row("Reducción de daño recibido",capV(st.dr,.6),`Real = 60% × (1 − e^(−acumulado ÷ 60%))<br>Acumulado ${pc(st.drRaw||0)}`)}${row("Esquiva",capV(st.dodge||0,.35),`Real = 35% × (1 − e^(−acumulado ÷ 35%))<br>Acumulado ${pc(st.dodgeRaw||0)}`)}${st.leech?row("Cura por baja",'+'+Math.round(st.leech*10)/10):''}${st.ls?row("🩸 Robo de vida",(Math.round(st.ls*1000)/10)+'%',"Cura este porcentaje del daño que haces<br>Máximo 3% de la vida por segundo"):''}${st.revive?row("Revivir",st.revive):''}
    <h4>Otros</h4>${row("Velocidad",'×'+st.spd.toFixed(2))}${row("Radio de recogida",Math.round(st.mag))}${row("Bonus de EXP",'×'+st.exp.toFixed(2))}${row("Bonus de oro",'×'+st.zeny.toFixed(2))}
    <h4>Equipo</h4>${eq}${sets}`}
 function renderTownUI(){const tu=$('townui');if(!tu||!SV.breed)return;const h=homeData();
