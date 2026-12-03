@@ -3660,7 +3660,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.99.4';
+const VERSION='0.99.5';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3674,6 +3674,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.99.5',d:'12/03',t:'塗鴉畫風也拿武器',items:[['調整','塗鴉畫風的狗狗也會拿武器和盾牌，出招時會揮動']]},
  {v:'0.99.4',d:'12/03',t:'職業武器與盾牌',items:[['新增','每個職業有自己的武器：單手劍、雙手劍、長槍、法杖、魔法書、弓、樂器、鞭子、鈍器、拳套、雙手斧、匕首、拳刃、槍械等，各有不同手感'],['新增','盾牌欄：雙手武器不能拿盾；弓箭手、槍手系不能拿盾'],['新增','盾牌技能（飛盤盾、盾牌衝撞、盾牌反射…）要裝盾牌才會出現'],['新增','戰鬥和裝備畫面看得到狗狗拿的武器和盾牌'],['調整','換職業時身上的武器自動換成新職業能用的種類，數值、精煉、卡片都保留']]},
  {v:'0.99.3',d:'12/03',t:'畫風調整',items:[['調整','暫時拿掉像素畫風，原本用像素的會改成精緻']]},
  {v:'0.99.2',d:'12/03',t:'素材副本',items:[['新增','💎 升階石副本：通關必得升階石（通關第 3 關解鎖）'],['新增','🔮 深淵副本：怪物更強，通關必得深淵結晶（通關第 5 關解鎖）'],['新增','兩個素材副本各自每天 2 次，不佔每日副本次數']]},
@@ -4581,6 +4582,7 @@ function drawDogDoodle(c,skid,t,face,mv,mul,wear,jid){mul=mul||.62;const sk=SKM[
   // 項圈
   dLine(c,[[hx-12,hy+16],[hx+3,hy+19],[hx+16,hy+15]],0,w*1.3,'#e23a4e',.8);
   if(wear||J)dCos(c,W2,J,t,'front');
+  if(drawDog.wpn){c.save();c.translate(1,-10);c.scale(2.2,2.2);c.shadowColor='rgba(34,34,34,.9)';c.shadowOffsetX=.5;c.shadowOffsetY=.5;c.shadowBlur=0;try{drawWpn(c,drawDog.wpn,7,9,t,drawDog.wsw||0)}catch(e){}c.restore()}
   if(sk.fx&&typeof FXC!=='undefined'&&FXC[sk.fx]){const cols=FXC[sk.fx];for(let i=0;i<5;i++){const a=t*1.4+i*TAU/5,px=Math.cos(a)*36,py=-10+Math.sin(a)*24;c.globalAlpha=.55+.45*Math.sin(t*5+i);const pts=[];for(let q=0;q<8;q++){const r=q%2?1.6:4.4,qa=q*Math.PI/4;pts.push([px+Math.cos(qa)*r,py+Math.sin(qa)*r])}dFill(c,pts,cols[i%cols.length],0,0);c.globalAlpha=1}}
   c.restore()}
 /* 時裝、職業飾品畫在塗鴉狗的頭上（原本的時裝以頭半徑 8.5 設計，塗鴉頭半徑約 21 → 放大 2.4 倍），加一圈深色描邊 */
@@ -4588,7 +4590,7 @@ function dCos(c,W2,J,t,layer){const L={hx:0,hy:0,hr:8.5,by:9,bl:7,ex:2.5,ey:-1.5
   try{if(layer==='behind'){if(W2.aura&&CSM[W2.aura]&&CSM[W2.aura].kind==='rainbow')drawCos(c,L,W2.aura,t,'behind');if(W2.back)drawCos(c,L,W2.back,t,'behind')}
   else{if(W2.back)drawCos(c,L,W2.back,t,'front');if(W2.neck)drawCos(c,L,W2.neck,t);const neckAcc=J&&(J.acc==='bandana'||J.acc==='scarf');if(W2.head&&CSM[W2.head]){if(neckAcc&&!W2.neck&&ACC[J.acc])ACC[J.acc](c,0,0,8.5,J,t);drawCos(c,L,W2.head,t)}else if(J&&ACC[J.acc]&&!(neckAcc&&W2.neck&&CSM[W2.neck]))ACC[J.acc](c,0,0,8.5,J,t);if(W2.face)drawCos(c,L,W2.face,t);if(W2.aura&&CSM[W2.aura]&&CSM[W2.aura].kind!=='rainbow')drawCos(c,L,W2.aura,t)}}catch(e){}
   c.restore()}
-function drawPlayerDoodle(p){ctx.save();ctx.translate(p.x,p.y+2);drawDogDoodle(ctx,G.skin,G.t,p.face,p.mv,.62,SV.wear,G.job);ctx.restore()}
+function drawPlayerDoodle(p){ctx.save();ctx.translate(p.x,p.y+2);try{drawDog.wpn=G.coop?null:curWpn();const an=p.anim;drawDog.wsw=an?Math.sin(Math.min(1,an.t/an.d)*Math.PI)*1.1:0;drawDogDoodle(ctx,G.skin,G.t,p.face,p.mv,.62,SV.wear,G.job)}finally{drawDog.wpn=null;drawDog.wsw=0}ctx.restore()}
 function enemySpriteDoodle(type,fr){const n=Math.ceil(EC_SZ*2*EC_RES),cv2=document.createElement('canvas');cv2.width=cv2.height=n;const c=cv2.getContext('2d');c.translate(n/2,n/2);c.scale(EC_RES,EC_RES);
   dSeed=31+Math.floor(fr/2)*131+type.length*7;const ph=fr/EC_FR*TAU,w=1.7,ox=1.3,oy=1;c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(0,11,10,2.6,0,0,TAU);c.fill();
   const face=(y,mean)=>{for(const ex of [-4,4]){c.fillStyle=DOL;c.beginPath();c.ellipse(ex,y,1.7,2.3,0,0,TAU);c.fill()}if(mean){dLine(c,[[-7,y-4.5],[-2,y-3]],0,w*.8);dLine(c,[[2,y-3],[7,y-4.5]],0,w*.8)}};
