@@ -908,3 +908,4 @@
 - 99 以後每級：屬性點 +8、傷害 +0.6%、生命 +3；defK 用 min(blv,99)
 - 轉生奧義 ULT（3/6/10 轉各 3 選 1，自動施放）；SV.rult、SV.bpk（練回最高等級前經驗 ×3）
 - v7 SQL：stat_total、saves_guard blv≤300、leaderboard lv≤300、score 轉生×1e9＋等級×1e6＋巔峰、wb_cap
+- 改版：轉生奧義拿掉，改成四轉職業專屬奧義 JULT（15 招、冷卻 75 秒、全屏特效、奧義鈕／R 鍵／自動）；Lv 100 以上要 10 轉後才開（blvCap）
