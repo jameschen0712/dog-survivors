@@ -1164,5 +1164,20 @@
  "深淵結晶 ×1": "Cristal abisal ×1",
  "<div class=\"gch\"><h3 style=\"margin:0\">💰 金幣商店</h3>{0}<span class=\"jpts\">💰 {1}</span></div><div class=\"bsg\">{2}</div>": "<div class=\"gch\"><h3 style=\"margin:0\">💰 Tienda de oro</h3>{0}<span class=\"jpts\">💰 {1}</span></div><div class=\"bsg\">{2}</div>",
  "💰 金幣商店": "💰 Tienda de oro",
- "<p>每天換新｜價格 ∝ 等級</p>": "<p>Se renueva cada día｜precio ∝ nivel</p>"
+ "<p>每天換新｜價格 ∝ 等級</p>": "<p>Se renueva cada día｜precio ∝ nivel</p>",
+ "<div class=\"box statbox\"><div class=\"sth\"><strong>📊 基礎屬性{0}</strong>{1}<span class=\"sdt\">主 {2}</span><span class=\"jpts{3}\">⭐ {4}</span></div>\n   <div class=\"sgrid\">{5}</div>\n   <div style=\"display:flex;gap:6px;flex-wrap:wrap;margin-top:8px\"><button class=\"btn sm\" id=\"stAuto\" {6}>⚡ 自動配點</button><button class=\"btn sm ghost\" id=\"stReset\">↺ 重置</button>{7}</div></div>{8}{9}": "<div class=\"box statbox\"><div class=\"sth\"><strong>📊 Atributos{0}</strong>{1}<span class=\"sdt\">Principal {2}</span><span class=\"jpts{3}\">⭐ {4}</span></div>\n   <div class=\"sgrid\">{5}</div>\n   <div style=\"display:flex;gap:6px;flex-wrap:wrap;margin-top:8px\"><button class=\"btn sm\" id=\"stAuto\" {6}>⚡ Auto</button><button class=\"btn sm ghost\" id=\"stReset\">↺ Reiniciar</button>{7}</div></div>{8}{9}",
+ "<div class=\"spl\">{0}</div>\n  <p class=\"note\" style=\"margin-top:8px\">{1}｜每 2 點 → 局內學到 +1 級</p>": "<div class=\"spl\">{0}</div>\n  <p class=\"note\" style=\"margin-top:8px\">{1}｜cada 2 puntos → +1 nivel al aprenderla en la partida</p>",
+ "⚙️ 技能樹 → 照 1 → 2 → 3 點滿": "⚙️ Árbol → maximiza en orden 1 → 2 → 3",
+ "⚡ 已自動照這個順序點好": "⚡ Asignado automáticamente en este orden",
+ "經驗 +20%、技能點 +1、奧義第 3 格": "EXP +20%, punto de habilidad +1, 3.ª ranura de clave",
+ "稱號「傳說之犬」": "Título «Perro legendario»",
+ "稱號「彩虹橋守護神」、金色光環": "Título «Guardián del Puente Arcoíris», halo dorado",
+ "掉寶": "Botín",
+ "<div class=\"box rbt\"><strong>🌈 彩虹之印</strong>{0}<span class=\"jpts{1}\">⭐ {2}</span>\n  <div class=\"rbg\">{3}</div><button class=\"btn sm ghost\" data-rbt=\"reset\">↺</button></div>": "<div class=\"box rbt\"><strong>🌈 Sellos arcoíris</strong>{0}<span class=\"jpts{1}\">⭐ {2}</span>\n  <div class=\"rbg\">{3}</div><button class=\"btn sm ghost\" data-rbt=\"reset\">↺</button></div>",
+ "🌈 彩虹之印": "🌈 Sellos arcoíris",
+ "<p>每轉：❤️ 生命 +{0}%・⚔️ 最終傷害 +{1}%（現在 +{2}%／+{3}%）</p><p>每轉 +{4} 點 → 下面自己選｜每項最多 5 點｜重置免費</p>": "<p>Por renacimiento: ❤️ PV +{0}% · ⚔️ daño final +{1}% (ahora +{2}% / +{3}%)</p><p>Por renacimiento +{4} puntos → elige abajo｜máx. 5 c/u｜reinicio gratis</p>",
+ "{0} {1}・技能點順序": "{0} {1} · Orden de puntos",
+ "<p>走過彩虹橋的光，再一次從小狗開始。</p><ul style=\"text-align:left;line-height:1.7;margin:6px 0\"><li>🔄 <b>Base Lv → 1</b>，屬性點退回重配</li><li>❤️ 生命 +{0}%・⚔️ 最終傷害 +{1}%（轉生後共 +{2}%／+{3}%）</li><li>🌈 彩虹之印 +{4} 點（自己選加成）</li><li>📊 屬性點 +{5}（共 +{6}）</li><li>⏩ 練回 Lv99 前：經驗 ×{7}</li><li>🛡️ 裝備等級需求 −{8}</li><li>✅ 職業、Job、技能樹、裝備、卡片、時裝、寵物、巔峰<b>全部保留</b></li>{9}</ul>": "<p>Cruza la luz del Puente Arcoíris y vuelve a empezar como cachorro.</p><ul style=\"text-align:left;line-height:1.7;margin:6px 0\"><li>🔄 <b>Nivel base → 1</b>, se devuelven los puntos de atributo</li><li>❤️ PV +{0}% · ⚔️ daño final +{1}% (total tras renacer +{2}% / +{3}%)</li><li>🌈 Sellos arcoíris +{4} puntos (elige tu bonificación)</li><li>📊 Puntos de atributo +{5} (total +{6})</li><li>⏩ Hasta volver a Nv99: EXP ×{7}</li><li>🛡️ Requisito de nivel del equipo −{8}</li><li>✅ Clase, nivel de clase, árbol, equipo, cartas, atuendos, mascotas y Cumbre <b>se conservan</b></li>{9}</ul>",
+ "你現在是 <b>{0} 轉</b>的狗狗了：❤️ +{1}%・⚔️ +{2}%・⏩ 經驗 ×{3}<br>🌈 彩虹之印有 {4} 點可以選，📊 屬性點記得重新分配！": "Ahora eres un perro de <b>renacimiento {0}</b>: ❤️ +{1}% · ⚔️ +{2}% · ⏩ EXP ×{3}<br>🌈 Tienes {4} puntos de Sellos arcoíris, ¡y reasigna tus 📊 atributos!",
+ "Π(專屬裝 ×1.02/件, 轉生 ×(1+0.03×轉))": "Π(exclusivos ×1,02 c/u, renacimiento ×(1+0,03×n))"
 }

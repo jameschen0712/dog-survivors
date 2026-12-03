@@ -2,7 +2,7 @@
 -- 原因：排行榜的等級／轉生／巔峰／塔層是玩家端送上來的，改瀏覽器就能亂填。
 -- 改法：寫入排行榜時，拿「同一個帳號的雲端存檔」裡所有狗狗的最高值當上限，超過就壓回上限。
 --       存檔本身已經有 saves_guard（v5）擋一次暴增，所以這裡只要對齊存檔即可。
--- 在 Supabase → SQL Editor 整份貼上執行一次即可（可重複執行）。需要先執行過 security_v2.sql 與 v5_char_guard.sql。
+-- 在 Supabase → SQL Editor 整份貼上執行一次即可（可重複執行）。需要先執行過 security_v2.sql、security_v3.sql 與 v5_char_guard.sql。
 
 create or replace function public.rank_caps(uid uuid) returns jsonb
 language plpgsql stable security definer set search_path = public as $$

@@ -1165,5 +1165,20 @@
  "深淵結晶 ×1": "深淵の結晶 ×1",
  "<div class=\"gch\"><h3 style=\"margin:0\">💰 金幣商店</h3>{0}<span class=\"jpts\">💰 {1}</span></div><div class=\"bsg\">{2}</div>": "<div class=\"gch\"><h3 style=\"margin:0\">💰 ゴールドショップ</h3>{0}<span class=\"jpts\">💰 {1}</span></div><div class=\"bsg\">{2}</div>",
  "💰 金幣商店": "💰 ゴールドショップ",
- "<p>每天換新｜價格 ∝ 等級</p>": "<p>毎日入れ替え｜価格 ∝ レベル</p>"
+ "<p>每天換新｜價格 ∝ 等級</p>": "<p>毎日入れ替え｜価格 ∝ レベル</p>",
+ "<div class=\"box statbox\"><div class=\"sth\"><strong>📊 基礎屬性{0}</strong>{1}<span class=\"sdt\">主 {2}</span><span class=\"jpts{3}\">⭐ {4}</span></div>\n   <div class=\"sgrid\">{5}</div>\n   <div style=\"display:flex;gap:6px;flex-wrap:wrap;margin-top:8px\"><button class=\"btn sm\" id=\"stAuto\" {6}>⚡ 自動配點</button><button class=\"btn sm ghost\" id=\"stReset\">↺ 重置</button>{7}</div></div>{8}{9}": "<div class=\"box statbox\"><div class=\"sth\"><strong>📊 基礎ステータス{0}</strong>{1}<span class=\"sdt\">メイン {2}</span><span class=\"jpts{3}\">⭐ {4}</span></div>\n   <div class=\"sgrid\">{5}</div>\n   <div style=\"display:flex;gap:6px;flex-wrap:wrap;margin-top:8px\"><button class=\"btn sm\" id=\"stAuto\" {6}>⚡ 自動振り</button><button class=\"btn sm ghost\" id=\"stReset\">↺ リセット</button>{7}</div></div>{8}{9}",
+ "<div class=\"spl\">{0}</div>\n  <p class=\"note\" style=\"margin-top:8px\">{1}｜每 2 點 → 局內學到 +1 級</p>": "<div class=\"spl\">{0}</div>\n  <p class=\"note\" style=\"margin-top:8px\">{1}｜2 pt ごと → ラン中に習得時 +1 Lv</p>",
+ "⚙️ 技能樹 → 照 1 → 2 → 3 點滿": "⚙️ スキルツリー → 1 → 2 → 3 の順に最大まで",
+ "⚡ 已自動照這個順序點好": "⚡ この順番で自動で振り済み",
+ "經驗 +20%、技能點 +1、奧義第 3 格": "経験値 +20%、スキルポイント +1、奥義 3 枠目",
+ "稱號「傳說之犬」": "称号「伝説の犬」",
+ "稱號「彩虹橋守護神」、金色光環": "称号「虹の橋の守護神」、金色の光輪",
+ "掉寶": "ドロップ",
+ "<div class=\"box rbt\"><strong>🌈 彩虹之印</strong>{0}<span class=\"jpts{1}\">⭐ {2}</span>\n  <div class=\"rbg\">{3}</div><button class=\"btn sm ghost\" data-rbt=\"reset\">↺</button></div>": "<div class=\"box rbt\"><strong>🌈 虹の印</strong>{0}<span class=\"jpts{1}\">⭐ {2}</span>\n  <div class=\"rbg\">{3}</div><button class=\"btn sm ghost\" data-rbt=\"reset\">↺</button></div>",
+ "🌈 彩虹之印": "🌈 虹の印",
+ "<p>每轉：❤️ 生命 +{0}%・⚔️ 最終傷害 +{1}%（現在 +{2}%／+{3}%）</p><p>每轉 +{4} 點 → 下面自己選｜每項最多 5 點｜重置免費</p>": "<p>転生ごと：❤️ HP +{0}%・⚔️ 最終ダメージ +{1}%（現在 +{2}%／+{3}%）</p><p>転生ごと +{4} pt → 下から選ぶ｜各最大 5｜リセット無料</p>",
+ "{0} {1}・技能點順序": "{0} {1}・スキルポイントの順番",
+ "<p>走過彩虹橋的光，再一次從小狗開始。</p><ul style=\"text-align:left;line-height:1.7;margin:6px 0\"><li>🔄 <b>Base Lv → 1</b>，屬性點退回重配</li><li>❤️ 生命 +{0}%・⚔️ 最終傷害 +{1}%（轉生後共 +{2}%／+{3}%）</li><li>🌈 彩虹之印 +{4} 點（自己選加成）</li><li>📊 屬性點 +{5}（共 +{6}）</li><li>⏩ 練回 Lv99 前：經驗 ×{7}</li><li>🛡️ 裝備等級需求 −{8}</li><li>✅ 職業、Job、技能樹、裝備、卡片、時裝、寵物、巔峰<b>全部保留</b></li>{9}</ul>": "<p>虹の橋の光をくぐって、もう一度子犬から。</p><ul style=\"text-align:left;line-height:1.7;margin:6px 0\"><li>🔄 <b>Base Lv → 1</b>、ステータスポイントは振り直し</li><li>❤️ HP +{0}%・⚔️ 最終ダメージ +{1}%（転生後合計 +{2}%／+{3}%）</li><li>🌈 虹の印 +{4} pt（ボーナスを自分で選ぶ）</li><li>📊 ステータスポイント +{5}（合計 +{6}）</li><li>⏩ Lv99 に戻るまで：経験値 ×{7}</li><li>🛡️ 装備のレベル条件 −{8}</li><li>✅ 職業・Job・スキルツリー・装備・カード・衣装・ペット・頂点は<b>すべて保持</b></li>{9}</ul>",
+ "你現在是 <b>{0} 轉</b>的狗狗了：❤️ +{1}%・⚔️ +{2}%・⏩ 經驗 ×{3}<br>🌈 彩虹之印有 {4} 點可以選，📊 屬性點記得重新分配！": "<b>{0} 回転生</b>の犬になった：❤️ +{1}%・⚔️ +{2}%・⏩ 経験値 ×{3}<br>🌈 虹の印が {4} pt、📊 ステータスの振り直しも忘れずに！",
+ "Π(專屬裝 ×1.02/件, 轉生 ×(1+0.03×轉))": "Π(専用装備 ×1.02/個, 転生 ×(1+0.03×回))"
 }
