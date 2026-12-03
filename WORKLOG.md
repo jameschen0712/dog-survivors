@@ -942,3 +942,10 @@
 - 屬性特效：SKR 第 4 欄 = 屬性（火/冰/雷/毒/聖/土/水/風/影/音/花/愛心/金屬/物理，依招式名判定）。hurt() → hitFx（每幀最多 9 個、FXLOW 時略過）；新 fx：emb/ish/snow/flash/bub/twk/rk/drop/gust/wsp/snd/ptl/slx。
 - 子彈／法球依屬性換外觀（drawElProj）；風暴（stormEl）、落雷（lovEl）、天降魔法（fallEl）、隕石、隕石預警圈重畫；ring 光暈調淡。
 - 效能：36 隻怪＋7 招同時，headless 約 55 fps。
+
+## V0.99.0 (12/03)
+- 全職業特效：fx() 建立時 fxSkin 依 G.curSk 套屬性色票（elPal；物理招用招式本色深淺），並在 ring/swing/thrust/cross/fist/impact/pillar/beam 產生屬性粒子（elBit）。
+- drawFX 前置：色票替換、揮砍/連斬加深色描邊、ring 屬性紋（ringMotif）、shard 換屬性形狀（shardEl）。
+- 子彈（劍氣、迴旋鏢、箭、刀）套色票＋屬性拖尾；吐息依屬性（冰霧/毒泡…）；光環、標記、蓄力、衝刺殘影、反擊架勢、陷阱、藥水地、箭雨落點、法球環繞全部重畫；召喚夥伴改用技能圖示寶石。
+- 屬性判定修正：骨頭類 → 物理、吼/吠震波 → 音波、驅散亡靈 → 聖。
+- QA：54 職業逐一截圖（每職業 9 招同時）＋ 36 種招式類型單招截圖。
