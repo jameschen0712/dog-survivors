@@ -3350,7 +3350,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"受け取れる実績がある","<b>「実績」</b>タブで犬の骨を受け取ろう。骨はコスチューム・毛色ガチャやペットの卵に使える。")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.92.0';
+const VERSION='0.92.1';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3364,6 +3364,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.92.1',d:'12/03',t:'轉生可以換職業',items:[['調整','轉生像 RO 一樣：回到見習、Job Lv 1、技能樹清空，可以重選職業線（練回 Lv99 前 Base／Job 經驗都 ×3）'],['調整','裝備、卡片、時裝、寵物、巔峰、彩虹之印都保留；之前已經轉生的狗狗職業不受影響']]},
  {v:'0.92.0',d:'12/03',t:'轉生大改・流派技能點提示',items:[['新增','🌈 轉生：每轉永久 ❤️ 生命 +5%、⚔️ 最終傷害 +3%（10 轉 = +50%／+30%）'],['新增','🌈 彩虹之印：每轉 +3 點，自己選 傷害／生命／冷卻／爆擊／金幣／掉寶／經驗／撿取範圍（每項最多 5 點，重置免費）；已經轉生過的狗狗直接補發'],['調整','轉生後練回 Lv99 前經驗 ×3；裝備等級需求 −(25 + 5×轉)'],['修正','5 轉、10 轉原本寫「傷害 +10%」實際只有 ×1.03，改成上面的新加成'],['新增','點選流派時會跳出技能點順序：先點哪幾招、目前點了幾點'],['調整','轉職要 Job 滿等才能轉（一轉 40、二轉 50、三轉 50），每級經驗同步下修，總時間差不多'],['調整','後段關卡掉的金幣變少；金幣商店每日數量增加'],['調整','招式平衡微調：隕石、蓄力、風暴調弱；連鎖閃電、召喚、光環、標記、反擊調強']]},
  {v:'0.91.0',d:'12/03',t:'平衡大調整',items:[['調整','開局只帶 2 招（職業招＋流派第 1 招），其他招式升級時再挑'],['調整','技能樹：每 2 點 → 局內學到時直接 +1 級（最高 Lv3）、升級時更常出現'],['調整','Job 經驗需求下修：二轉、三轉都更快'],['調整','招式平衡：風暴、隕石、光柱、落雷、蓄力調弱；突刺、連斬、召喚、連鎖閃電、獵鷹、環繞球、光環等調強'],['調整','獵鷹俯衝會波及周圍；連鎖閃電範圍變大'],['調整','幾個特別強／特別弱的流派個別調整'],['調整','雷鳥：雷雲、旋轉光束、落雷變慢、更好閃'],['調整','自動戰鬥：近戰會貼近打怪；會閃子彈、躲自爆怪和快爆的紅圈'],['新增','💰 金幣商店：每天用金幣買礦石、碎片、保護卷、升階石、深淵結晶（限量）'],['調整','出戰頁：目前關卡排最上面，已通關的收進 ✅'],['修正','小屋的「出門」按鈕不再重複；轉職所頁面整理']]},
  {v:'0.90.4',d:'12/03',t:'修正',items:[['修正','結算畫面的流派熟練度不再顯示舊的「均衡流」名稱']]},
@@ -4116,8 +4117,10 @@ function openStoryLog(){const av=STORY_ORDER.filter(storyAvail);$('stLogL').inne
 
 let bldOpen=false;
 function drawHalo(c,x,y,t,n){if(!n)return;c.save();c.translate(x,y);const cols=n>=10?['#fff6b0','#ffe27a','#ffd35a','#f5c542','#e8b030','#ffe27a']:['#ff7a7a','#ffb347','#ffe066','#7fd86a','#6bb8ff','#b48cff'];c.lineWidth=2;for(let i=0;i<Math.min(6,n+1);i++){c.strokeStyle=cols[i];c.globalAlpha=.85;c.beginPath();c.ellipse(0,0,11-i*1.2,3.6-i*.35,0,0,TAU);c.stroke()}c.globalAlpha=1;for(let i=0;i<n;i++){const a=t*2+i*TAU/n;circ(c,Math.cos(a)*12,Math.sin(a)*4,1.6,'#fff')}c.restore()}
-function openRebirth(){const r=(SV.reb||0)+1;$('rebT').textContent=`${r} 回目の転生`;$('rebB').innerHTML=`<p>虹の橋の光をくぐって、もう一度子犬から。</p><ul style="text-align:left;line-height:1.7;margin:6px 0"><li>🔄 <b>Base Lv → 1</b>、ステータスポイントは振り直し</li><li>❤️ HP +${REB_HP*100}%・⚔️ 最終ダメージ +${REB_DM*100}%（転生後合計 +${Math.round(REB_HP*r*100)}%／+${Math.round(REB_DM*r*100)}%）</li><li>🌈 虹の印 +${RBT_PER} pt（ボーナスを自分で選ぶ）</li><li>📊 ステータスポイント +${REB_PTS}（合計 +${REB_PTS*r}）</li><li>⏩ Lv99 に戻るまで：経験値 ×${REB_RELV}</li><li>🛡️ 装備のレベル条件 −${25+5*r}</li><li>✅ 職業・Job・スキルツリー・装備・カード・衣装・ペット・頂点は<b>すべて保持</b></li>${REB_PERKS.filter(x=>x[0]===r).map(x=>`<li>🎁 <b>${x[1]}</b></li>`).join('')}</ul>`;$('rebov').classList.remove('hide')}
-function doRebirth(){if(SV.blv<99||(SV.reb||0)>=REB_MAX)return;SV.reb=(SV.reb||0)+1;if(SV.reb===1)SV.tpe++;SV.blv=1;SV.bxp=0;SV.stats={};save();$('rebov').classList.add('hide');sfx('win');try{netRetrack()}catch(e){}renderHub();showTip('reb'+SV.reb,"転生成功！",`<b>${SV.reb} 回転生</b>の犬になった：❤️ +${Math.round(REB_HP*SV.reb*100)}%・⚔️ +${Math.round(REB_DM*SV.reb*100)}%・⏩ 経験値 ×${REB_RELV}<br>🌈 虹の印が ${rbtLeft()} pt、📊 ステータスの振り直しも忘れずに！`,true)}
+function openRebirth(){const r=(SV.reb||0)+1;$('rebT').textContent=`${r} 回目の転生`;$('rebB').innerHTML=`<p>虹の橋の光をくぐって、もう一度子犬から。</p><ul style="text-align:left;line-height:1.7;margin:6px 0"><li>🔄 <b>Base Lv → 1</b>、ステータスポイントは振り直し</li><li>❤️ HP +${REB_HP*100}%・⚔️ 最終ダメージ +${REB_DM*100}%（転生後合計 +${Math.round(REB_HP*r*100)}%／+${Math.round(REB_DM*r*100)}%）</li><li>🌈 虹の印 +${RBT_PER} pt（ボーナスを自分で選ぶ）</li><li>📊 ステータスポイント +${REB_PTS}（合計 +${REB_PTS*r}）</li><li>⏩ Lv99 に戻るまで：経験値 ×${REB_RELV}</li><li>🛡️ 装備のレベル条件 −${25+5*r}</li><li>🐣 職業は<b>見習い</b>に戻り、Job Lv 1、スキルツリーはリセット → <b>職業ルートを選び直せる</b></li><li>✅ 装備・カード・衣装・ペット・頂点・虹の印は<b>保持</b></li>${REB_PERKS.filter(x=>x[0]===r).map(x=>`<li>🎁 <b>${x[1]}</b></li>`).join('')}</ul>`;$('rebov').classList.remove('hide')}
+function doRebirth(){if(SV.blv<99||(SV.reb||0)>=REB_MAX)return;SV.reb=(SV.reb||0)+1;SV.blv=1;SV.bxp=0;SV.stats={};
+  /* 像 RO：回到見習，可以重選職業線；裝備、卡片、時裝、寵物、巔峰、彩虹之印保留 */
+  SV.job='novice';SV.jlv=1;SV.jxp=0;SV.tpe=1;SV.jst={};SV.tal={};SV.tierLv={};SV.maxTier=0;SV.styNew=0;save();$('rebov').classList.add('hide');sfx('win');try{netRetrack()}catch(e){}renderHub();showTip('reb'+SV.reb,"転生成功！",`<b>${SV.reb} 回転生</b>の犬になった：❤️ +${Math.round(REB_HP*SV.reb*100)}%・⚔️ +${Math.round(REB_DM*SV.reb*100)}%・⏩ 経験値 ×${REB_RELV}<br>🐣 見習いから再出発、Job 10 → 新しい職業ルートを選ぼう<br>🌈 虹の印が ${rbtLeft()} pt、📊 ステータスの振り直しも忘れずに！`,true)}
 function statBox(){const left=statLeft(),reb=SV.reb||0,c0=calcStats(),lo=c0.lo||.75;
   const info=itip('stat',"📊 基礎ステータス",`<p>レベルごとのポイント = 3 + ⌊Lv ÷ 5⌋<br>1 ポイントのコスト = 2 + ⌊(ステータス − 1) ÷ 10⌋｜上限 ${STAT_MAX}</p><p>⚔️ ダメージ幅 ${Math.round(lo*DMG_NORM*100)}%～${Math.round(DMG_NORM*100)}%（会心 = 最大値）｜DEX と転職が多いほど安定</p><p>${reb<REB_MAX?`転生（Base Lv 99）：Lv → 1、ステータスポイント +${REB_PTS}（最大 ${REB_MAX} 転）`:"最大転生に到達"}${reb?`<br>${reb} 転：経験値 +${Math.round((.2+.1*(reb-1))*100)}%${reb>=3?"、開始時のレベルアップ +1":''}${reb>=5?"、スキルダメージ +10%":''}${reb>=7?"、HP +10%":''}${reb>=10?"、ダメージさらに +10%":''}`:''}</p>`);
   return `<div class="box statbox"><div class="sth"><strong>📊 基礎ステータス${reb?`<span class="rebb">${reb} 転</span>`:''}</strong>${info}<span class="sdt">メイン ${dtTag({dt:jobDT(SV.job)})}</span><span class="jpts${left?' has':''}">⭐ ${left}</span></div>
