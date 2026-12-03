@@ -131,6 +131,7 @@ h1{font:900 clamp(28px,4vw,40px)/1.05 "Noto Sans JP",sans-serif;margin:0;color:v
 .spok{position:absolute;top:-8px;right:-6px;background:#2f9e4a;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
 .spn{margin:4px 0 0}
 .ulr{display:flex;gap:8px;align-items:stretch;margin-top:8px}.ulr.off{opacity:.45}.ulr>b.ult{writing-mode:horizontal-tb;min-width:44px;display:grid;place-items:center;font-weight:900;color:#8a5ad8}.ulg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ulc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 3px;border-radius:12px;border:2px solid #e3d3b0;background:#fffaf0;font:inherit;cursor:pointer;text-align:center}.ulc.on{border-color:#c9a2ff;background:linear-gradient(160deg,#fff5f5,#fffbe6,#f2fff0,#eef8ff,#f7f0ff);box-shadow:0 0 0 2px #e8d8ff}.ulc i{font-style:normal;font-size:24px}.ulc b{font-size:13px}.ulc small{font-size:11px;color:#6a5a3a;line-height:1.3}
+.crg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}.crc{display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center;padding:6px 8px;border-radius:10px;border:2px solid var(--c);background:#fffaf0}.crc i{grid-row:span 3;font-style:normal;font-size:24px}.crc b{font-size:13px}.crc small{color:#6a5a3a}.crc span{display:flex;gap:4px}
 .rbg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.rbc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:2px solid #e3d3b0;background:#fffaf0;font:inherit;cursor:pointer}.rbc.on{border-color:#c9a2ff;background:linear-gradient(160deg,#fff5f5,#fffbe6,#f2fff0,#eef8ff,#f7f0ff)}.rbc:disabled{opacity:.75;cursor:default}.rbc i{font-style:normal;font-size:22px}.rbc b{font-size:13px}.rbc small{font-weight:800;color:#5a4a34}.rbc u{text-decoration:none;font-size:11px;color:#8a7a5a}@media(max-width:420px){.rbg{grid-template-columns:repeat(4,1fr)}.rbc b{font-size:12px}}
 .spl{display:flex;flex-direction:column;gap:6px}.splr{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:#f6efe0}.splr.hot{background:#fff3c4;box-shadow:inset 0 0 0 2px #e8b93a}.splr u{text-decoration:none;font-weight:900;min-width:16px;color:#8a6a2a}.splr em{font-style:normal;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:18px;flex:none}.splr b{flex:1;font-size:15px}.splr small{font-weight:800;color:#6a5a3a;white-space:nowrap}
 .stgdone{grid-column:1/-1;margin-top:6px}.stgdone>summary{cursor:pointer;font-weight:900;padding:6px 10px;border-radius:10px;background:#f3ead6;list-style:none}.stgdone>.stages{margin-top:8px}
@@ -663,7 +664,7 @@ const MECH={
  cross:{b:37,cd:3.4,d:v=>`自分中心に十字の聖光を放つ、ダメージ ${v}`},
  breath:{b:12.5,cd:2.8,d:v=>`前方に炎のブレスを吐く、継続ダメージ ${v}`},
  bolt:{b:18,cd:1.1,d:(v,l)=>{const [n,k]=boltN(l);return `追尾弾を ${n} 発発射、1 発で ${2+(l>>2)} 体貫通、ダメージ ${Math.round(v*k)}`}}};
-const skDmg=(s,l,inRun)=>Math.round((inRun?smDm(s.id)*bMul(s.k)*((G.st&&G.st[s.dt==='mag'?'mgc':s.dt])||1):1)*(l>=8?1.25:1)*Math.round(MECH[s.k].b*s.m*(1+BAL.skg*(l-1))*(s.x.big?1.3:1)*(inRun&&s.sig?G.st.sig:1)*(inRun&&G.focSk===s.id?1.3:1)*(inRun&&G.castMul?G.castMul:1)*(inRun&&G.st&&G.st.skn&&G.st.skn[s.id]?1+.08*G.st.skn[s.id]:1)*(inRun&&G.st&&G.st.skb&&G.st.skb[s.id]?1+G.st.skb[s.id]:1)*(inRun&&G.wep&&G.wep[s.id]&&G.wep[s.id].pv?profMul(G.wep[s.id].pv):1)));
+const skDmg=(s,l,inRun)=>Math.round((inRun?smDm(s.id)*bMul(s.k)*((G.st&&G.st[s.dt==='mag'?'mgc':s.dt])||1):1)*(l>=8?1.25:1)*Math.round(MECH[s.k].b*s.m*(1+BAL.skg*(l-1))*(s.x.big?1.3:1)*(inRun&&s.sig?G.st.sig:1)*(inRun&&G.focSk===s.id?1.3:1)*(inRun&&G.castMul?G.castMul:1)*(inRun&&G.st&&G.st.skn&&G.st.skn[s.id]?1+.1*G.st.skn[s.id]:1)*(inRun&&G.st&&G.st.cor&&G.st.cor[s.id]?1+CORE_PER*G.st.cor[s.id]:1)*(inRun&&G.st&&G.st.skb&&G.st.skb[s.id]?1+G.st.skb[s.id]:1)*(inRun&&G.wep&&G.wep[s.id]&&G.wep[s.id].pv?profMul(G.wep[s.id].pv):1)));
 /* 熟練度：招式滿級（Lv5／進化）後，每打倒怪物累積熟練；熟練每級約 +3%，越高加越少（10 級 +24%、20 級 +40%、30 級 +51%） */
 const profNeed=n=>25+15*n,profMul=v=>1+.03*v/(1+v/40);
 function profKill(){if(!G||!G.wep)return;for(const w of Object.values(G.wep)){if(!w||w.l<5)continue;w.pk=(w.pk||0)+1;if(w.pk>=profNeed(w.pv||0)){w.pk-=profNeed(w.pv||0);w.pv=(w.pv||0)+1;if(G.p&&(w.pv%5===0||w.pv<=3))txt(G.p.x,G.p.y-62,`${w.s.n} 熟練 ${w.pv}（+${Math.round((profMul(w.pv)-1)*100)}%）`,'#ffd35a',true)}}}
@@ -694,7 +695,7 @@ const STAGES=[
  {n:"くらやみの森",rec:15,hp:2.5,dmg:1.5,rw:2.4,boss:"大蜘蛛の女王",bt:'spiderq',pool:['shroom','wisp','spider','owl','knight'],g:['#3c6b3a','#2c5229','#4b7d45'],col:'#2c5a3a'},
  {n:"溶岩洞窟",rec:30,hp:5.5,dmg:2.4,rw:5,boss:"溶岩巨人",bt:'lavagiant',pool:['lavablob','imp','bat','golem','knight'],g:['#6a4a3a','#4f3428','#8a5a3a'],col:'#8a3a22'},
  {n:"氷霜山脈",rec:40,hp:9.5,dmg:3.4,rw:9,boss:"雪原マンモス",bt:'mammoth',pool:['penguin','yeti','wisp','owl','golem'],g:['#9fb8c8','#7f98a8','#c8dce6'],col:'#4a7a9a'},
- {n:"天空の城",rec:60,hp:18,dmg:5.5,rw:15,boss:"サンダーバード",bt:'thunderbird',pool:['cloud','gargoyle','imp','owl','knight'],g:['#a8c8e8','#88a8d0','#d8e8f8'],col:'#5a6ab8'},
+ {n:"天空の城",rec:55,hp:16,dmg:5,rw:15,boss:"サンダーバード",bt:'thunderbird',pool:['cloud','gargoyle','imp','owl','knight'],g:['#a8c8e8','#88a8d0','#d8e8f8'],col:'#5a6ab8'},
  {n:"黄砂のピラミッド",rec:75,hp:31,dmg:8,rw:24,boss:"ファラオ猫王",bt:'pharaoh',pool:['scarab','cactus','mummy','sandworm','gargoyle'],g:['#e2c68c','#c9a86a','#f2deb0'],col:'#b8863a'},
  {n:"おもちゃの時計塔",rec:90,hp:78,dmg:15,rw:38,boss:"時計魔王",bt:'clockking',pool:['balloon','gearbot','tinsoldier','toybox','cloud'],g:['#dcc4ea','#bc9ccc','#f2e2fa'],col:'#8a5ab8'}];
 /* V0.63 難度加強：真人比機器人會走位，第二張地圖起怪物血量 +30%、傷害 +25%（魔王一起） */
@@ -719,7 +720,7 @@ const CM={};for(const r of CARDS)CM[r[0]]={id:r[0],n:r[1],slot:r[2],mods:r[3],sr
 const MODN={atk:["ダメージ",'%'],cd:["CT短縮",'%'],spd:["移動速度",'%'],area:["範囲",'%'],hp:["HP",''],regen:["回復/秒",''],mag:["拾得範囲",'%'],crit:["会心率",'%'],exp:["経験値",'%'],zeny:["ゴールド",'%'],dr:["被ダメ軽減",'%'],critD:["会心ダメージ",'%'],ls:["吸血",'%']};
 const modTxt=mods=>mods.map(([k,v])=>`${MODN[k][0]} ${k==='cd'?'-':'+'}${v}${MODN[k][1]}`).join('、');
 function applyMod(st,k,v){if(k==='atk')st.dmg+=v/100;else if(k==='cd')st.cd*=1-v/100;else if(k==='spd')st.spd+=v/100;else if(k==='area')st.area+=v/100;else if(k==='hp')st.hp+=v;else if(k==='regen')st.regen+=v;else if(k==='ls')st.ls=(st.ls||0)+v/100;else if(k==='mag')st.mag*=1+v/100;else if(k==='crit')st.crit+=v/100;else if(k==='exp')st.exp+=v/100;else if(k==='zeny')st.zeny+=v/100;else if(k==='dr')st.dr+=v/100;else if(k==='critD')st.critD+=v/100}
-const CARD_RATE={normal:.00002,elite:.003,boss:.03};
+const CARD_RATE={normal:.00002,elite:.003,boss:.03},CPITY=5;
 
 /* ---------- pets ---------- */
 const PETS=[['chick',"ひよこ",'#ffe27a',['mag',25],0],['bird',"青い小鳥",'#7fc8ff',['cd',4],0],['turtle',"ちびガメ",'#6ab070',['dr',4],0],['bunny',"白うさぎ",'#ffffff',['spd',5],1],['fox',"子ギツネ",'#ff9a4a',['crit',3],1],['owlet',"子フクロウ",'#a8865a',['exp',12],1],['penguin2',"子ペンギン",'#2a3040',['area',6],2],['wyvern',"子ドラゴン",'#ff5a3a',['atk',8],3],['cat_silver',"ゼニゼニ",'#dfe3ea',['zeny',18],3],['cat_calico',"ミイ",'#e8954a',['crit',4],2],['cat_grey',"カード",'#8f98a6',['hp',30],1],['pup_gold',"キンキン",'#e0a94a',['atk',6],2],['pup_malt',"ワタワタ",'#fbf8f2',['spd',6],2]];
@@ -835,7 +836,7 @@ let MOVED=0;
   localStorage.setItem(SAVE_KEY,JSON.stringify(d.s));if(d.r)localStorage.setItem('dog-run-v1',d.r);else localStorage.removeItem('dog-run-v1');MOVED=1}catch(e){}})();
 let SV=loadSave();
 /* ---------- 多隻狗狗角色：每隻各自的職業、等級、技能樹、屬性、身上裝備；其他東西帳號共用 ---------- */
-const CHAR_KEYS=['cid','para','pxp','pAlloc','inv','name','breed','job','blv','bxp','jlv','jxp','tpe','tal','stats','reb','eq','wear','maxTier','tierLv','jobsGot','builds','towerBest','best','elem','keys','bm','rbt','rult','bpk'];
+const CHAR_KEYS=['cid','para','pxp','pAlloc','inv','name','breed','job','blv','bxp','jlv','jxp','tpe','tal','stats','reb','eq','wear','maxTier','tierLv','jobsGot','builds','towerBest','best','elem','keys','bm','rbt','rult','bpk','core'];
 const SLOT_MAX=9,SLOT_COSTS=[20,30,45,60,80,100],slotCost=()=>SLOT_COSTS[Math.max(0,Math.min(SLOT_COSTS.length-1,(SV.slots||3)-3))];
 const newCharData=()=>({cid:Math.random().toString(36).slice(2,10),para:0,pxp:0,pAlloc:{},inv:[],name:'',breed:null,job:'novice',blv:1,bxp:0,jlv:1,jxp:0,tpe:0,tal:{},stats:{},reb:0,eq:{weapon:null,armor:null,acc:null},wear:{},maxTier:0,tierLv:{},jobsGot:[],builds:{},towerBest:0,best:{}});
 function charSnap(){const o={};for(const k of CHAR_KEYS)o[k]=SV[k]===undefined?null:JSON.parse(JSON.stringify(SV[k]));return o}
@@ -1072,7 +1073,7 @@ function critRoom(sl){try{return Math.max(0,CRIT_CAP-(calcStats0().crit-itemCrit
 function itemScore(it,room){let v=mainVal(it)*(SW[MAINK[it.slot]||'hp']||0);const aw=AFFW[it.slot]||1,cw=CARDW[it.slot]||1;for(const [k,x] of it.aff)v+=x*aw*(k==='crit'?CRIT_AFF:1)*(SW[k]||0);for(const cid of (it.cards||[]))if(CM[cid])for(const [k,x] of CM[cid].mods)v+=x*cw*(SW[k]||0);if(room!==undefined){const c=itemCrit(it);if(c>room)v-=(c-room)*100*SW.crit}return (v+(it.slots-(it.cards||[]).length)*2)*(it.uq?1.4:it.set!==undefined?1.15:1)}
 function powerOf(st){st=st||calcStats0();const dt=jobDT(SV.job),sm=dt==='mag'?st.mgc:dt==='rng'?st.rng:st.phy;
   const off=st.dmg*(st.fdm||1)*(sm||1)*(1+Math.min(CRIT_CAP,st.crit)*(st.critD-1))/Math.max(.38,st.cd)*(.7+.3*st.area)*(1+(st.bossDmg||0)*.3);
-  let sb=0;{const my=(JM[SV.job].sk||[]).filter(Boolean);if(st.skn&&my.length)sb+=my.reduce((a,x)=>a+(st.skn[x.id]||0)*.08,0)/my.length/.35}if(st.skb){const my=new Set((JM[SV.job].sk||[]).filter(Boolean).map(x=>x.id));for(const k in st.skb)if(my.has(k))sb+=st.skb[k]}
+  let sb=0;{const my=(JM[SV.job].sk||[]).filter(Boolean);if(st.skn&&my.length)sb+=my.reduce((a,x)=>a+(st.skn[x.id]||0)*.1,0)/my.length/.35}if(st.skb){const my=new Set((JM[SV.job].sk||[]).filter(Boolean).map(x=>x.id));for(const k in st.skb)if(my.has(k))sb+=st.skb[k]}
   const off2=off*(1+sb*.35);
   const tough=st.hp/((1-Math.min(.6,st.dr))*(1-(st.ddr||0))*(1-(st.dodge||0))*(st.tkn||1))*(1+(st.regen||0)*.02+(st.leech||0)*.02);return {off:off2,tough,p:Math.pow(off2,.65)*Math.pow(tough,.35)}}
 const MODS={crowd:["👥 モンスター大軍","モンスター数 +40%",.25],swift:["💨 俊敏","モンスター移動速度 +15%",.2],elite:["💀 エリート横行","エリートがより頻繁に出現（間隔 -40%）",.25],glass:["💔 ガラスのハート","被ダメージ +30%",.3]};
@@ -1221,7 +1222,34 @@ const JP={
 const JT_ROWS=[[['atk','hp','cd']],[['crit','spd','regen'],['mAtk','mArea','mHp']],[['dr','critD','cd2'],['ougi','undying']],[['boss','hpPct','area'],['genius']],[['leech','crit2','zeny'],['nose','greed']]];
 const JT_REQ=[0,0,5,12,20];
 const jsr=k=>(SV.jst||{})[k]||0;
-const skMax=s=>(JM[s.job]&&JM[s.job].tier===0)?3:5;
+const SK5=new Set(['buff','heal','summon','counter','sanct','aura']);
+const skMax=s=>(JM[s.job]&&JM[s.job].tier===0)||SK5.has(s.k)?5:10;
+/* 像 RO 的技能樹：流派第 2 招要第 1 招 Lv3；職業被動要職業招 Lv3 */
+function skPre(s){if(s.st){const S=styOf(s.job);if(S&&S.sk[1]===s)return S.sk[0]}return null}
+/* Lv100 以後的強化核心：每升 1 級得 1 點，強化一招 每級 +2% 傷害（最多 20 級） */
+const CORE_PER=.02,CORE_MAX=20,corePts=()=>Math.max(0,(SV.blv||1)-99),coreSpent=()=>Object.values(SV.core||{}).reduce((a,b)=>a+b,0),coreLeft=()=>corePts()-coreSpent();
+function coreHTML(){if(blvCap()<=99&&!coreSpent())return '';const left=coreLeft(),C=SV.core||{},sk=jtSkills().filter(styOn);
+  return `<div class="box core"><strong>💎 強化コア</strong>${itip('core',"💎 強化コア","<p>Lv 100 以降 1 レベルごとに 1 pt｜1 段階ごとに その技のダメージ +2%｜1 技最大 20｜リセット無料</p>")}<span class="jpts${left>0?' has':''}">💎 ${left}</span>
+  <div class="crg">${sk.map(s=>{const v=C[s.id]||0;return `<div class="crc" style="--c:${s.c||'#c9a2ff'}"><i>${s.g}</i><b>${s.n}</b><small>${v}/${CORE_MAX}｜+${v*CORE_PER*100}%</small><span><button class="btn sm" data-core="${s.id}" ${left>0&&v<CORE_MAX?'':'disabled'}>＋</button><button class="btn sm ghost" data-coresub="${s.id}" ${v>0?'':'disabled'}>－</button></span></div>`}).join('')}</div>
+  <div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" data-core="auto" ${left>0?'':'disabled'}>⚡ 自動</button><button class="btn sm ghost" data-core="reset">↺</button></div></div>`}
+function coreAdd(id){SV.core=SV.core||{};if(id==='reset'){SV.core={};return}if(id==='auto'){const sk=jtSkills().filter(styOn);let g=0;while(coreLeft()>0&&g++<999){const s=sk.filter(x=>(SV.core[x.id]||0)<CORE_MAX).sort((a,b)=>(SV.core[a.id]||0)-(SV.core[b.id]||0))[0];if(!s)break;SV.core[s.id]=(SV.core[s.id]||0)+1}return}if(coreLeft()>0&&(SV.core[id]||0)<CORE_MAX)SV.core[id]=(SV.core[id]||0)+1}
+/* 職業被動（每個職業 1 個）：一轉 精通、二轉 專長、三轉 增益（局內自動開）、四轉 奧祕 */
+const JPAS={
+ sw:[["剣術熟練",'⚔️','atk',1.5],["HP 回復",'💗','regen',.3],["不撓",'❤️','hp',20],["闘志高揚",'⏩','haste'],["狂戦士の心",'💥','critD',3],["挑発",'🛡️','guard'],["鋼の体",'🛡️','dr',1],["戦神",'⚔️','atk',1]],
+ mg:[["魔力熟練",'🔮','atk',1.5],["詠唱短縮",'⏱️','cd',1],["魔力障壁",'🔰','dr',.8],["魔力増幅",'💪','atk'],["元素熟練",'🌟','critD',3],["魔力加速",'⏩','haste'],["大魔導",'🌀','area',1.5],["奥秘",'🔮','atk',1]],
+ ar:[["弓術熟練",'🏹','atk',1.5],["鋭い目",'🎯','crit',1],["身軽",'💨','spd',1.5],["集中",'🎯','crit'],["致命射撃",'💥','critD',3],["疾走",'💨','speed'],["遠見",'🔭','area',1.5],["神射",'🏹','atk',1]],
+ ac:[["信念",'✨','atk',1.5],["癒しの心",'💗','regen',.3],["神の加護",'❤️','hp',20],["天使の賜物",'🛡️','guard'],["聖光",'🌟','critD',3],["再生",'💚','regen'],["神聖守護",'🙏','dr',1],["大天使",'✨','atk',1]],
+ th:[["短剣熟練",'🗡️','atk',1.5],["軽やかな足取り",'💨','spd',1.5],["回避",'🌫️','dr',.8],["疾風",'💨','speed'],["暗殺術",'💀','critD',3],["血に飢えた",'🩸','leech'],["影の刃",'🎯','crit',1],["幻影",'🗡️','atk',1]],
+ me:[["斧術熟練",'🪓','atk',1.5],["商才",'💰','zeny',3],["頑強",'❤️','hp',20],["熱血",'💪','atk'],["匠の技",'🔧','area',1.5],["疾速",'⏩','haste'],["精密",'🎯','crit',1],["匠の心",'🪓','atk',1]],
+ gs:[["銃術熟練",'🔫','atk',1.5],["高速装填",'⏱️','cd',1],["援護",'🔰','dr',.8],["ロックオン",'🎯','crit'],["名ガンマン",'💥','critD',3],["疾走",'💨','speed'],["貫通",'🌀','area',1.5],["伝説",'🔫','atk',1]],
+ sn:[["万能",'🌈','atk',1.5],["好奇心",'📚','exp',3],["タフネス",'❤️','hp',20],["興奮",'💪','atk'],["超越",'🌟','crit',1],["守護",'🛡️','guard'],["奇跡",'💥','critD',3],["限界突破",'🌈','atk',1]]};
+const JMODN={atk:"ダメージ",regen:"毎秒回復",cd:"CT短縮",crit:"会心率",critD:"会心ダメージ",dr:"被ダメージ −",spd:"移動速度",zeny:"ゴールド",exp:"経験値",area:"範囲",hp:"HP"},JMODU={regen:'',hp:''};
+function jpq(jid,i){const J=JM[jid];if(!J||J.tier<1)return null;const R=(JPAS[J.line]||[])[(Math.min(4,J.tier)-1)*2+(+i||0)];if(!R)return null;const [n,g,k,per]=R;
+  if(per==null){const B=BFN[k]||['✨',''];return {n,g,mx:5,buf:k,d:v=>v?`28 秒ごとに ${B[0]} ${B[1]} が自動発動、${jbDur(v)} 秒持続`:`${B[0]} ${B[1]}（28 秒ごとに自動発動）`,ap:(st,v)=>{(st.jbuf=st.jbuf||[]).push([k,jbDur(v)])}}}
+  const u=JMODU[k]??'%';return {n,g,mx:10,d:v=>`${JMODN[k]} +${Math.round(per*v*10)/10}${u}`,ap:(st,v)=>{if(k==='cd')st.cd*=1-per*v/100;else applyMod(st,k,per*v)}}}
+const jpqs=jid=>[0,1].filter(i=>jpq(jid,i));
+const jbDur=v=>4+1.2*v;
+function jbTick(dt){const L=G.st&&G.st.jbuf;if(!L||!L.length||G.coop)return;G.jbT=(G.jbT??6)-dt;if(G.jbT<=0){G.jbT=28;L.forEach((B,i)=>ultLater(i*1.5,()=>{try{bfOn(B[0],B[1],'#ffe27a')}catch(e){}}))}}
 /* 招式改造：每種招式 3 個改造，點滿招式後選 1 個（換選免費） */
 const LEECH="1 撃ごとに回復 = ダメージの 3%（≤HP 1%）",BURN="燃焼 3 秒 = その一撃 ×35%",PSN="1 撃ごとに毒 +1 層（1 層毎秒 3%）",SLW="スロー 1.5 秒｜ダメージ ×1.1";
 const SKMOD={
@@ -1320,7 +1348,8 @@ const genOpen=t=>jobTier()>=t&&genSpent()>=JT_REQ[t];
 function jtSpent(){let n=0;for(const k in (SV.jst||{})){if(k.startsWith('js:'))continue;const v=SV.jst[k]||0;n+=/^(m|rk):/.test(k)?(v?1:0):v}return n}
 const jtSkills=()=>chain(SV.job).filter(id=>id!=='novice'||SV.job==='novice').slice().reverse().flatMap(id=>[...(JM[id].sk||[]),...(styOf(id)?styOf(id).sk:[])].filter(Boolean));
 function jtNode(id){const [p,a]=id.split(':'),cur=rtCur();
-  if(p==='k'){const s=SKL[a];return s?{max:skMax(s),open:chain(SV.job).includes(s.job)&&styOn(s)}:null}
+  if(p==='k'){const s=SKL[a];if(!s)return null;const pr=skPre(s);return {max:skMax(s),open:chain(SV.job).includes(s.job)&&styOn(s)&&(!pr||jsr('k:'+pr.id)>=3),pre:pr}}
+  if(p==='q'){const J=JM[a],qi=+id.split(':')[2]||0,Q=jpq(a,qi);if(!Q)return null;const s0=(J.sk||[])[0];if(qi){const Q0=jpq(a,0);return {max:Q.mx,open:chain(SV.job).includes(a)&&jsr('q:'+a+':0')>=3,pre:Q0}}return {max:Q.mx,open:chain(SV.job).includes(a)&&(!s0||jsr('k:'+s0.id)>=3),pre:s0}}
   if(p==='m'){const s=SKL[a];return s&&SKMOD[s.k]?{max:3,pick:1,open:chain(SV.job).includes(s.job)&&styOn(s)&&jsr('k:'+a)>=skMax(s)}:null}
   if(p==='p'){const P=JP[a],r=genRows().find(r=>r.nodes.includes(a));return P&&r?{max:P[2],open:genOpen(r.t)}:null}
   if(p==='js')return JSTY[a]?{max:3,pick:1,open:1}:null;return null;
@@ -1339,9 +1368,11 @@ function jstMig3(){if(!(SV.jstV>=2)||SV.jstV>=3)return;SV.jstV=3;const J=SV.jst|
 function jstMigrate(){jstMig3();if(SV.jstV>=2)return;SV.jstV=2;SV.jstMig=1;const had=Object.keys(SV.jst||{}).length;SV.jst={};const b=(SV.builds||{})[(JM[SV.job]||{}).line];if(ROUTES.includes(b)&&(SV.tpe||0)>0)SV.jst['r:'+b]=1;if(had)SV.jstNote=2}
 function jstApply(st){jstMigrate();if(SV.jmode!=='manual'&&SV.tpe-jtSpent()>0)try{jstAutoStyle(null,true)}catch(e){}const ok=new Set(chain(SV.job)),cb=curBuild();st.skn={};
   for(const id in (SV.jst||{})){const v=SV.jst[id];if(!v)continue;const [p,a,i]=id.split(':');
-    if(p==='k'){const s=SKL[a];if(s&&ok.has(s.job)&&styOn(s)){st.skn[s.id]=v;if(v>=skMax(s))(st.skm=st.skm||{})[s.id]=1}}
+    if(p==='k'){const s=SKL[a];if(s&&ok.has(s.job)&&styOn(s)){st.skn[s.id]=v*5/skMax(s);if(v>=skMax(s))(st.skm=st.skm||{})[s.id]=1}}
+    else if(p==='q'){const Q=jpq(a,i);if(Q&&ok.has(a))Q.ap(st,Math.min(v,Q.mx))}
     else if(p==='p'){const P=JP[a];if(P)P[4](st,v)}
-    else if(p==='rs'&&a===cb){const R=rtOf(SV.job,a),k=R&&R.st[+i];if(k&&RST[k[1]])RST[k[1]][2](st,v)}}}
+    else if(p==='rs'&&a===cb){const R=rtOf(SV.job,a),k=R&&R.st[+i];if(k&&RST[k[1]])RST[k[1]][2](st,v)}}
+  {const C=SV.core||{};st.cor={};for(const id in C){const s=SKL[id];if(s&&ok.has(s.job)&&C[id]>0)st.cor[id]=Math.min(CORE_MAX,C[id])}}}
 const jtFlag=()=>false;
 function jstAuto(){jstAutoStyle(null,true)}
 /* ---- 每局開場：招式改造、路線大節點 ---- */
@@ -1394,6 +1425,7 @@ function jstAutoStyle(b,keep){SV.jst=SV.jst||{};if(!keep){for(const k of Object.
   for(const s of sk)if(left()>0&&!jsr('k:'+s.id))jstAdd('k:'+s.id,1);
   const full=s=>{fill('k:'+s.id);if(left()>0&&SKMOD[s.k]&&!jsr('m:'+s.id)&&jsr('k:'+s.id)>=skMax(s))jstPick('m:'+s.id,modPick(cat,s))};
   for(const s of sk)full(s);
+  for(const jid of chain(SV.job).slice().reverse())for(const i of jpqs(jid))fill('q:'+jid+':'+i);
   for(const pk of GPRI[cat]||GPRI.melee)fill('p:'+pk);
   let g=0;while(left()>0&&g++<5000){if(!jstAdd(['p:mAtk','p:mHp','p:mArea'][g%3],1))break}}
 function jtStyleHTMLOld(){const cur=rtCur();return `<div class="sty3">${ROUTES.map(b=>{const R=rtOf(SV.job,b),bs=buildSkill(SV.job,b),on=cur===b,m=bmInfo(b),K=R[jsr('rk:'+b)===2?'kb':'ka'];return `<div class="sty1${on?' on':''}" style="--c:${bs?bs.c:'#ffd35a'}"><div class="sth1"><i>${RBG[b]}</i><b>${buildName(SV.job,b)}</b>${m.l?`<small>📈 Lv${m.l}</small>`:''}</div>
@@ -1407,7 +1439,7 @@ const jpName=pk=>((JPN[JM[SV.job].line]||{})[pk])||JP[pk][0];
 const jtB=(sel,cls,c,g,nm,sub,attr)=>`<button class="jtn${cls}${jtSel===sel?' sel':''}" ${attr} style="--c:${c}"><i>${g}</i><b>${nm}</b>${sub!==''?`<small>${sub}</small>`:''}</button>`;
 function jtSkHTML(){let h='';for(const jid of chain(SV.job).filter(id=>id!=='novice'||SV.job==='novice').slice().reverse()){const J=JM[jid];
   h+=`<div class="jsk"><div class="jskh">${TIERN[J.tier]||''}・${J.n}</div><div class="jskr">${[...(J.sk||[]),...(styOf(jid)?styOf(jid).sk:[])].filter(Boolean).map(s=>{const v=jsr('k:'+s.id),mx=skMax(s),full=v>=mx,mv=jsr('m:'+s.id);
-    return `<div class="jskc">${jtB('k:'+s.id,`${v?' on':''}${full?' mx':''}`,s.c,s.g,s.n,`${v}/${mx}`,`data-jtn="k:${s.id}"`)}<div class="jmods${full?'':' lock'}">${(SKMOD[s.k]||[]).map((m,i)=>`<button class="jmod${mv===i+1?' on':''}${jtSel==='m:'+s.id+'#'+(i+1)?' sel':''}" data-jtp="m:${s.id}#${i+1}" style="--c:${s.c}" title="${m[0]}">${full?m[1]:'🔒'}</button>`).join('')}</div></div>`}).join('')}</div></div>`}
+    return `<div class="jskc">${jtB('k:'+s.id,`${v?' on':''}${full?' mx':''}`,s.c,s.g,s.n,`${v}/${mx}`,`data-jtn="k:${s.id}"`)}<div class="jmods${full?'':' lock'}">${(SKMOD[s.k]||[]).map((m,i)=>`<button class="jmod${mv===i+1?' on':''}${jtSel==='m:'+s.id+'#'+(i+1)?' sel':''}" data-jtp="m:${s.id}#${i+1}" style="--c:${s.c}" title="${m[0]}">${full?m[1]:'🔒'}</button>`).join('')}</div></div>`}).join('')}${jpqs(jid).map(i=>{const Q=jpq(jid,i),id='q:'+jid+':'+i,N=jtNode(id),v=jsr(id);return `<div class="jskc">${jtB(id,`${v?' on':''}${v>=Q.mx?' mx':''}${N&&N.open?'':' lock'}`,'#ffe27a',N&&N.open?Q.g:'🔒',Q.n,`${v}/${Q.mx}`,`data-jtn="${id}"`)}</div>`}).join('')}</div></div>`}
   return h}
 function jtRtHTML(){const cur=rtCur(),ln=(JM[SV.job]||{}).line;let h=`<div class="rtg">`;
   for(const b of ROUTES){const R=rtOf(SV.job,b),on=cur===b,off=cur&&!on,pts=rtPts(b),bs=buildSkill(SV.job,b),kv=jsr('rk:'+b),lk=n=>on&&pts>=n?'':' lock',lt=n=>on&&pts>=n?'':'🔒',lsub=n=>on&&pts>=n?'':`<small>${n} pt</small>`;
@@ -1423,7 +1455,8 @@ function jtGenHTML(){let h='<div class="jtgrid">';genRows().forEach((r,ri)=>{con
 function jtDet(){const left=SV.tpe-jtSpent();if(!jtSel)return `<p class="note jthint">👆 アイコンをタップで説明｜もう一度 = ＋1</p>`;
   const [id,pv]=jtSel.split('#'),[p,a,i]=id.split(':'),N=p==='ks'||p==='el'?{open:1,max:1}:jtNode(id);if(!N)return '';const v=jsr(id);let ic='',t='',d='',btn='';
   const plus=`<button class="btn sm" data-jtadd="${id}" ${N.open&&left>0&&v<N.max?'':'disabled'}>＋1</button><button class="btn sm ghost" data-jtsub="${id}" ${v>0?'':'disabled'}>－1</button>`;
-  if(p==='k'){const s=SKL[a],mx=skMax(s);ic=s.g;t=s.n;d=`1 pt ごと ダメージ +8%｜2 pt ごと → ラン中に習得時 +1 Lv（最大 Lv3）・出現しやすい｜${mx} pt → CT −15%・🔓 改造`;btn=plus}
+  if(p==='k'){const s=SKL[a],mx=skMax(s),pr=skPre(s);ic=s.g;t=s.n;d=`1 pt ごと ダメージ +${50/mx}%｜${mx*2/5} pt ごと → ラン中に習得時 +1 Lv（最大 Lv3）・出現しやすい｜${mx} pt → CT −15%・🔓 改造${pr&&!N.open?`<br>🔒 ${pr.n} Lv3`:''}`;btn=plus}
+  else if(p==='q'){const Q=jpq(a,i);ic=Q.g;t=Q.n;d=`${Q.d(v)}${v<Q.mx?`<br>＋1 → ${Q.d(v+1)}`:''}${N.open?'':`<br>🔒 ${N.pre?N.pre.n:''} Lv3`}`;btn=plus}
   else if(p==='m'){const s=SKL[a],m=SKMOD[s.k][+pv-1];ic=m[1];t=`${s.n} → ${m[0]}`;d=m[2]+(N.open?'':`<br>🔒 ${s.n} を ${skMax(s)} まで上げる`);btn=`<button class="btn sm" data-jtpk="${jtSel}" ${N.open&&(v||left>0)?'':'disabled'}>${v===+pv?"キャンセル":"これにする"}</button>`}
   else if(p==='p'){const P=JP[a];ic=P[1];t=jpName(a);d=`${v?P[3](v):"未習得"}${v<P[2]?`<br>＋1 → ${P[3](v+1)}`:''}`;btn=plus}
   else if(p==='r'){const bs=buildSkill(SV.job,a);ic=RBG[a];t=buildName(SV.job,a);d=`${BUILDS[a].d}${bs?`<br>流派技：${bs.g} ${bs.n}`:''}<br><span class="note">ルート変更 → 前のルートのポイントは全部返却</span>`;btn=`<button class="btn sm" data-jtrt="${a}">${rtCur()===a?"ルートを解除":"このルートにする"}</button>`}
@@ -1433,7 +1466,7 @@ function jtDet(){const left=SV.tpe-jtSpent();if(!jtSel)return `<p class="note jt
   else if(p==='el'){const E=ELEM[a];ic=E?E.g:'⭕';t=E?E.n:"属性なし";d=(E?E.d:"効果なし")+(elemOK()?'':'<br>🔒 Base Lv 15');const on=(SV.elem||'')===(E?a:'')||(!E&&!ELEM[SV.elem]);btn=`<button class="btn sm" data-elem="${E?a:''}" ${elemOK()&&!on?'':'disabled'}>${on?"✔ 使用中":"これにする"}</button>`}
   else if(p==='ks'){const K=KEYS[a];ic=K.g;t=K.n;d=K.d;btn=`<button class="btn sm" data-ks="${a}">${activeKeys().includes(a)?"外す":"付ける"}</button>`}
   return `<div class="jtdet"><i class="jdi">${ic}</i><div><b>${t}</b><br>${d}</div><div class="jtdb">${btn}</div></div>`}
-function jstHTML(){jstMigrate();if(SV.jmode!=='manual'){if(SV.tpe-jtSpent()>0){jstAutoStyle(null,true);save()}const left=SV.tpe-jtSpent();return `<div class="jt"><div class="jthead"><b>🛤️ 流派</b><span class="jpts${left>0?' has':''}">⭐ ${left}</span></div>${SV.styNew?"<p class=\"lvtip\">🌟 新：職業ごとに 3 つの流派</p>":''}${jtStyleHTML()}</div>`}
+function jstHTML(){jstMigrate();if(SV.jmode!=='manual'){if(SV.tpe-jtSpent()>0){jstAutoStyle(null,true);save()}const left=SV.tpe-jtSpent();return `<div class="jt"><div class="jthead"><b>🛤️ 流派</b><span class="jpts${left>0?' has':''}">⭐ ${left}</span></div>${SV.styNew?"<p class=\"lvtip\">🌟 新：職業ごとに 3 つの流派</p>":''}${jtStyleHTML()}</div>${coreHTML()}`}
   const left=SV.tpe-jtSpent();if(!['sk','rt','gen'].includes(jtPg))jtPg='sk';
   const tabs=[['sk',"🐾 技"],['rt',"🛤️ 流派"],['gen',"⭐ 共通"]];
   let h=`<div class="jt"><div class="jthead"><b>スキルツリー</b><span class="jpts${left>0?' has':''}">⭐ ${left}</span><span class="jtbtns"><button class="btn sm ghost" data-jtadv="0">← 流派</button><button class="btn sm" id="jtAuto" ${left>0?'':'disabled'}>⚡ 自動</button><button class="btn sm ghost" id="jtReset">↺ リセット</button></span></div>`;
@@ -1441,7 +1474,7 @@ function jstHTML(){jstMigrate();if(SV.jmode!=='manual'){if(SV.tpe-jtSpent()>0){j
   h+=`<div class="jtpgs">${tabs.map(([k,n])=>`<button class="btn sm ${jtPg===k?'':'ghost'}" data-jtpg="${k}">${n}</button>`).join('')}</div>`;
   h+=`<div class="jtstick">${jtDet()}</div>`;
   h+=jtPg==='sk'?`<div class="jtgrid">${jtSkHTML()}</div>`:jtPg==='rt'?jtStyleHTML(1):jtGenHTML();
-  h+=`</div>`;return h}
+  h+=`</div>`+coreHTML();return h}
 
 function calcStats0(){
   const t=k=>0;
@@ -1965,7 +1998,7 @@ function cluster(){const v=inView();if(!v.length)return null;let best=v[0],bc=-1
 function show(id){for(const x of ['breedov','hub','jobov','lvlup','pause','over'])$(x).classList.toggle('hide',x!==id)}
 const towerStage=f=>Math.min(STAGES.length-1,Math.floor((f-1)/10));
 function towerMul(f){const k=f>50?f-41:(f-1)%10;return{hp:Math.pow(1.09,k),dmg:Math.pow(1.05,k),rw:1+k*.12,exp:1,zeny:1,card:1}}
-const DUNG={gold:{n:"ゴールドダンジョン",d:"ゴールド ×3、エリート増加",mul:{zeny:3}},card:{n:"カードダンジョン",d:"カードドロップ率 ×6、ボスは必ずカードを落とす",mul:{card:6}},exp:{n:"経験値ダンジョン",d:"Base／Job 経験値 ×3",mul:{exp:3}}};
+const DUNG={gold:{n:"ゴールドダンジョン",d:"ゴールド ×3、エリート増加",mul:{zeny:3}},card:{n:"カードダンジョン",d:"カードドロップ ×6｜ボスカード 20%、外れたら欠片、5 回で確定",mul:{card:6}},exp:{n:"経験値ダンジョン",d:"Base／Job 経験値 ×3",mul:{exp:3}}};
 const dungStage=()=>Math.min(STAGES.length-1,Math.max(0,(SV.cleared||0)-1));
 function dailyLeft(){const d=tdStr();if(!SV.daily||SV.daily.d!==d)SV.daily={d,n:3};return SV.daily.n}
 const tE=()=>G.mode==='tower'?Math.min(240,70+G.ft*1.2+((G.floor-1)%10)*6):G.t;
@@ -1984,7 +2017,7 @@ function offerResume(){const r=loadRun();if(!r){clearRun();return}const g=r.g;
   $('resumeov').classList.remove('hide')}
 /* 四轉職業整體傷害校正（站著不動也能清光小怪 → 下修） */
 const JDMG={dknight:.8,gun4:.8,snov4:.8,mech:.85,chaser:.85,maestro:.85,fist:.85,star:.85,wander:.85,bishop:.85,gcross:.85,elem:.85,genetic:.85,guard:.85,ranger:.85};
-function mkRunSt(st){return {fdm:st.fdm||1,dmg:st.dmg*(JDMG[st.job||SV.job]||1),cd:st.cd,area:st.area,mag:st.mag,regen:st.regen,spd:st.spd,crit:st.crit,critD:st.critD,sig:st.sig,dr:Math.min(.6,st.dr),ddr:st.ddr||0,ls:st.ls||0,exp:st.exp,zeny:st.zeny,bossDmg:st.bossDmg,leech:st.leech,phy:st.phy||1,rng:st.rng||1,mgc:st.mgc||1,dodge:st.dodge||0,lo:st.lo||.75,skb:st.skb||null,skn:st.skn||null,skm:st.skm||null,tkn:st.tkn||1}}
+function mkRunSt(st){return {fdm:st.fdm||1,dmg:st.dmg*(JDMG[st.job||SV.job]||1),cd:st.cd,area:st.area,mag:st.mag,regen:st.regen,spd:st.spd,crit:st.crit,critD:st.critD,sig:st.sig,dr:Math.min(.6,st.dr),ddr:st.ddr||0,ls:st.ls||0,exp:st.exp,zeny:st.zeny,bossDmg:st.bossDmg,leech:st.leech,phy:st.phy||1,rng:st.rng||1,mgc:st.mgc||1,dodge:st.dodge||0,lo:st.lo||.75,skb:st.skb||null,skn:st.skn||null,skm:st.skm||null,tkn:st.tkn||1,jbuf:st.jbuf||null,cor:st.cor||null}}
 function initLoadout(g,job,bk,lv0){g.build='balance';g.bfav=null;g.bdm=1;g.bcd=1;const S=g.ss?styOf(job,g.ss):null,cur=JM[job].sk[0];
   g.wep[cur.id]={l:lv0,cd:.3,a:0,tick:0,s:cur};
   if(S){g.bsk=S.sk[0];g.wep[g.bsk.id]={l:lv0+1,cd:.5,a:0,tick:0,s:g.bsk}}
@@ -2198,7 +2231,7 @@ function kill(e){
   const sg=SG(),xp=e.boss?(G.duelOn&&!e.guard?900:200):e.elite?20:(e.xpv||ET[e.type].xp);
   const xm=2.25*sg.rw*G.st.exp*Math.min(G.mul.rw,1.6)*G.mul.exp;G.rw.bxp+=xp*xm*(e.guard?.4:1);G.rw.jxp+=xp*xm*.6*(e.guard?.4:1);
   {const zv=Math.round((e.boss?(e.guard?150:600):e.elite?60:R(1,4)/.4)*zRw(sg.rw)*G.st.zeny*G.mul.rw*G.mul.zeny),nc=e.boss?10:e.elite?5:(Math.random()<.4?1:0);for(let i=0;i<nc;i++)G.J.push({x:e.x+R(-18,18),y:e.y+R(-18,18),v:0,coin:Math.max(1,Math.round(zv/nc)),m:false})}
-  if(!G.trial){const cr=(G.dtype==='card'&&e.boss&&!e.guard)?1:(e.boss?(e.guard?.01:CARD_RATE.boss):e.mimic?.02:e.elite?CARD_RATE.elite:CARD_RATE.normal)*G.mul.card*G.cur.drop;if(Math.random()<cr){const cid=e.boss?(G.xmasRun?'c_xknight':'c_b'+G.stage):'c_'+e.type;if(CM[cid]){G.rw.cards.push(cid);txt(e.x,e.y-44,`${CM[cid].n} 獲得！`,'#ff9ec4',true);sfx('job');fx({k:'ring',x:e.x,y:e.y,R:60,c:'#ff9ec4',life:.5,max:.5,fill:1})}}
+  if(!G.trial){const cdb=G.dtype==='card'&&e.boss&&!e.guard;if(cdb){SV.cdPity=SV.cdPity||0}const cr=cdb?(SV.cdPity>=CPITY-1?1:.2):(e.boss?(e.guard?.01:CARD_RATE.boss):e.mimic?.02:e.elite?CARD_RATE.elite:CARD_RATE.normal)*G.mul.card*G.cur.drop;const cok=Math.random()<cr;if(cdb){if(cok)SV.cdPity=0;else{SV.cdPity++;G.rw.m2=G.rw.m2||{};G.rw.m2.shard=(G.rw.m2.shard||0)+15;txt(e.x,e.y-44,`🧩 カードの欠片 +15（天井 ${SV.cdPity}/${CPITY}）`,'#ff9ec4',true)}}if(cok){const cid=e.boss?(G.xmasRun?'c_xknight':'c_b'+G.stage):'c_'+e.type;if(CM[cid]){G.rw.cards.push(cid);txt(e.x,e.y-44,`${CM[cid].n} 獲得！`,'#ff9ec4',true);sfx('job');fx({k:'ring',x:e.x,y:e.y,R:60,c:'#ff9ec4',life:.5,max:.5,fill:1})}}
     if(!G.trial&&!G.coop&&(e.elite||e.boss)){const M=G.rw.m2=G.rw.m2||{},add=(k,n)=>{if(n<=0)return;M[k]=(M[k]||0)+n;txt(e.x+R(-20,20),e.y-60-Math.random()*20,`${M2N[k][1]} ${M2N[k][0]} +${n}`,k==='asc'?'#7fe3ff':k==='prot'?'#ffe27a':k==='shard'?'#ff9ec4':'#d8d0c0',k!=='shard');if(k==='asc'||k==='prot'){fx({k:'pillar',x:e.x,y:e.y,c:k==='asc'?'#7fe3ff':'#ffe27a',life:1.4,max:1.4});sfx('job')}},hb=1+.25*(G.heat||0);
       if(e.guard){add('ore',Math.random()<.5?1:0)}
       else if(e.boss){add('shard',3);if(hiDrop())add('void',Math.random()<.15?1:0);add('ore',2+Math.floor(G.stage/2));add('asc',Math.random()<.25*hb?1:0);add('prot',Math.random()<.08*hb?1:0);if(G.mode!=='tower'&&!G.xmasRun&&UNIQ[G.stage]&&Math.random()<UNIQ_RATE*hb){const u=genUnique(G.stage);G.rw.items.push(u);dropShow(u,e.x,e.y);banner(`🌟 ボス専用装備ドロップ：${u.n}！`);flash=.5;G.shake=Math.max(G.shake,.4)}}
@@ -2561,7 +2594,7 @@ const skNameOf=id=>{const w=G.wep[id];if(w)return w.s;for(const j in JM){const f
 function dmgTable(){const D=G.dst||{},ks=Object.keys(D).sort((a,b)=>D[b]-D[a]);if(!ks.length)return '';const tot=ks.reduce((a,k)=>a+D[k],0),mx=D[ks[0]],T=Math.max(1,G.t);
   return `<div class="dtab"><h4>ダメージ統計 <small>合計 ${fmtN(tot)}・毎秒 ${fmtN(tot/T)}</small></h4>`+ks.slice(0,8).map(k=>{const s=skNameOf(k),n=s?s.n:k,c=s?s.c:'#bbb',g=s?s.g:'?';return `<div class="drow"><b style="background:${c}">${g}</b><span class="dn">${n}</span><span class="db"><i style="width:${(D[k]/mx*100).toFixed(1)}%;background:${c}"></i></span><span class="dv">${(D[k]/tot*100).toFixed(0)}%</span></div>`}).join('')+'</div>'}
 const fmtN=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(1)+'K':Math.round(v)+'';
-function updWeapons(dt){const p=G.p;try{ultTick(dt)}catch(e){}
+function updWeapons(dt){const p=G.p;try{ultTick(dt)}catch(e){}try{jbTick(dt)}catch(e){}
   const ar=G.st.area;tagMark();
   try{jtTick(dt)}catch(e){}
   if(!G.coop){try{bfTick(dt);ctrTick()}catch(e){}}
@@ -3421,7 +3454,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"受け取れる実績がある","<b>「実績」</b>タブで犬の骨を受け取ろう。骨はコスチューム・毛色ガチャやペットの卵に使える。")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.94.1';
+const VERSION='0.95.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3435,6 +3468,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.95.0',d:'12/03',t:'技能樹大改版（參考 RO）',items:[['調整','攻擊招式最高 10 級（輔助類 5 級）：每點傷害效果變一半、點滿總效果更高；每 4 點 → 局內學到時 +1 級'],['新增','每個職業多 2 個職業技能：精通／專長類被動（傷害、爆擊、回復、冷卻…）＋增益（局內每 28 秒自動開，例如雙手快攻、集中、魔力增幅）'],['新增','前置技能：流派第 2 招要第 1 招 Lv3；職業技能要職業招 Lv3，第 2 個要第 1 個 Lv3'],['新增','💎 強化核心：10 轉 Lv 100 以後每升 1 級得 1 點，強化任一招式（每級 +2% 傷害，最多 20 級）'],['調整','卡片副本：魔王卡改成 20%，沒掉給 15 個卡片碎片，5 次一定掉'],['調整','天空之城推薦等級 60 → 55，怪物變弱一點']]},
  {v:'0.94.1',d:'12/03',t:'必殺技冷卻縮短・前期減壓',items:[['調整','必殺技冷卻：一～三轉 90 → 45 秒、四轉 75 → 50 秒，開局 15 秒就能放'],['調整','幽暗森林、熔岩洞窟變簡單一點；樹蛛、石像鬼、玩具箱怪傷害降低；等級壓制每級 2% → 1.5%'],['修正','Job 經驗顯示超過門檻卻沒升級（例如 90438/60520）：回到城鎮會自動補升級']]},
  {v:'0.94.0',d:'12/03',t:'爽感強化',items:[['新增','一轉～三轉也有必殺技（依職業線，冷卻 90 秒，越後面越強）；四轉換成專屬必殺技'],['調整','第 4～6 關怪物變弱一點，不會一直卡關；等級壓制改成低 8 級以內不影響'],['調整','傷害數字：同一個位置的數字合併成一個，畫面不再被數字蓋滿'],['新增','短時間大量擊殺跳出「💥 連殺！」＋震動音效；打倒關卡魔王有慢動作＋閃光']]},
  {v:'0.93.0',d:'12/03',t:'四轉專屬奧義・10 轉開放 Lv 300',items:[['新增','✨ 四轉職業必殺技：15 個四轉職業各有一招，冷卻 75 秒，放的時候全屏特效＋短暫停頓；右下角必殺技鈕（電腦按 R），自動戰鬥時會自己放'],['調整','Lv 72～98 升級經驗下修、變得平均：Lv 1→99 大約少 4 成時間'],['新增','10 轉之後 Base Lv 上限 99 → 300：Lv 99 之後每級 屬性點 +8、傷害 +0.6%、生命 +3；巔峰等級改成在等級上限才累積'],['調整','轉生後經驗 ×3 一直到練回轉生前的最高等級'],['調整','排行榜：轉生 → 等級 → 巔峰 依序排名']]},
@@ -3939,6 +3973,7 @@ function hubClick(e){
   if(e.target.id==='autoSellChk'){SV.autoSell=e.target.checked;save();return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tm){teamClick(b,d.tm);return}
+  if(d.core){coreAdd(d.core);save();sfx('click');const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}if(d.coresub){SV.core=SV.core||{};if(SV.core[d.coresub]>0)SV.core[d.coresub]--;save();const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.rbt){SV.rbt=SV.rbt||{};if(d.rbt==='reset')SV.rbt={};else{const R=RBT.find(x=>x[0]===d.rbt);if(R&&rbtLeft()>0&&rbtN(R[0])<R[4])SV.rbt[R[0]]=rbtN(R[0])+1}save();sfx('click');const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.para){SV.pAlloc=SV.pAlloc||{};if(d.para==='reset')SV.pAlloc={};else if(paraLeft()>0)SV.pAlloc[d.para]=(SV.pAlloc[d.para]||0)+1;save();const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.ch){charClick(d.ch);return}
