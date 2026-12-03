@@ -5,6 +5,7 @@ src=open('index.html',encoding='utf-8').read()
 names=set(re.findall(r"\['([a-z0-9-]+)','",src[src.index('const SKR='):src.index('const SKX=')]))
 names|=set(re.findall(r"\['([a-z0-9-]+)','",src[src.index('const SKI_ID='):src.index('const SKI_ID=')+300]))
 names|=set(re.findall(r':"([a-z0-9-]+)"',src[src.index('const PSI='):src.index('const KICO=')]))
+names|=set(re.findall(r":'([a-z0-9-]+)'",src[src.index('const ULTI='):src.index('const LULT_K=')]))
 ic=json.load(open(sys.argv[1]));al=ic.get('aliases',{})
 def body(n):
     o=ic['icons'].get(n) or ic['icons'][al[n]['parent']]
