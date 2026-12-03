@@ -685,15 +685,15 @@ const ET={
  xginger:{hp:10,spd:70,r:11,dmg:6,xp:1},xsock:{hp:20,spd:62,r:12,dmg:8,xp:2},xcandy:{hp:12,spd:96,r:10,dmg:6,xp:1},xsnow:{hp:60,spd:38,r:18,dmg:13,xp:4},xgift:{hp:40,spd:54,r:15,dmg:10,xp:3},xnut:{hp:85,spd:52,r:16,dmg:14,xp:5},
  mimic:{hp:30,spd:128,r:16,dmg:0,xp:20},sprout:{hp:9,spd:52,r:12,dmg:6,xp:1},bat:{hp:6,spd:92,r:10,dmg:5,xp:1},shroom:{hp:22,spd:44,r:14,dmg:8,xp:2},
  wisp:{hp:16,spd:74,r:12,dmg:8,xp:2},golem:{hp:70,spd:34,r:20,dmg:14,xp:4},knight:{hp:120,spd:58,r:18,dmg:16,xp:5},
- beetle:{hp:14,spd:60,r:12,dmg:6,xp:1},spider:{hp:20,spd:82,r:13,dmg:8,xp:2},owl:{hp:18,spd:72,r:12,dmg:7,xp:2},lavablob:{hp:30,spd:46,r:14,dmg:9,xp:2},imp:{hp:26,spd:86,r:12,dmg:9,xp:3},
- yeti:{hp:62,spd:44,r:17,dmg:13,xp:4},penguin:{hp:28,spd:62,r:12,dmg:8,xp:2},cloud:{hp:24,spd:76,r:13,dmg:8,xp:2},gargoyle:{hp:90,spd:64,r:17,dmg:15,xp:5},
+ beetle:{hp:14,spd:60,r:12,dmg:6,xp:1},spider:{hp:20,spd:74,r:13,dmg:7,xp:2},owl:{hp:18,spd:72,r:12,dmg:7,xp:2},lavablob:{hp:30,spd:46,r:14,dmg:9,xp:2},imp:{hp:26,spd:86,r:12,dmg:9,xp:3},
+ yeti:{hp:62,spd:44,r:17,dmg:13,xp:4},penguin:{hp:28,spd:62,r:12,dmg:8,xp:2},cloud:{hp:24,spd:76,r:13,dmg:8,xp:2},gargoyle:{hp:90,spd:64,r:17,dmg:12,xp:5},
  scarab:{hp:22,spd:80,r:12,dmg:8,xp:2},cactus:{hp:40,spd:40,r:14,dmg:11,xp:3},mummy:{hp:80,spd:50,r:16,dmg:14,xp:4},sandworm:{hp:110,spd:56,r:18,dmg:16,xp:5},
- balloon:{hp:20,spd:84,r:12,dmg:8,xp:2},gearbot:{hp:45,spd:66,r:13,dmg:11,xp:3},tinsoldier:{hp:85,spd:58,r:16,dmg:15,xp:4},toybox:{hp:120,spd:54,r:18,dmg:17,xp:5}};
+ balloon:{hp:20,spd:84,r:12,dmg:8,xp:2},gearbot:{hp:45,spd:66,r:13,dmg:11,xp:3},tinsoldier:{hp:85,spd:58,r:16,dmg:15,xp:4},toybox:{hp:120,spd:54,r:18,dmg:14,xp:5}};
 const STAGES=[
  {n:'青青草原',rec:1,hp:1,dmg:1,rw:1,boss:'古樹王',bt:'treant',pool:['sprout','bat','beetle','shroom','golem'],g:['#5a9a46','#467f36','#6fae58'],col:'#3f8f4e'},
- {n:'幽暗森林',rec:15,hp:3,dmg:1.8,rw:2.4,boss:'巨蛛女王',bt:'spiderq',pool:['shroom','wisp','spider','owl','knight'],g:['#3c6b3a','#2c5229','#4b7d45'],col:'#2c5a3a'},
- {n:'熔岩洞窟',rec:30,hp:6.5,dmg:2.8,rw:5,boss:'熔岩巨人',bt:'lavagiant',pool:['lavablob','imp','bat','golem','knight'],g:['#6a4a3a','#4f3428','#8a5a3a'],col:'#8a3a22'},
- {n:'冰霜山脈',rec:45,hp:9.5,dmg:3.4,rw:9,boss:'雪原猛獁',bt:'mammoth',pool:['penguin','yeti','wisp','owl','golem'],g:['#9fb8c8','#7f98a8','#c8dce6'],col:'#4a7a9a'},
+ {n:'幽暗森林',rec:15,hp:2.5,dmg:1.5,rw:2.4,boss:'巨蛛女王',bt:'spiderq',pool:['shroom','wisp','spider','owl','knight'],g:['#3c6b3a','#2c5229','#4b7d45'],col:'#2c5a3a'},
+ {n:'熔岩洞窟',rec:30,hp:5.5,dmg:2.4,rw:5,boss:'熔岩巨人',bt:'lavagiant',pool:['lavablob','imp','bat','golem','knight'],g:['#6a4a3a','#4f3428','#8a5a3a'],col:'#8a3a22'},
+ {n:'冰霜山脈',rec:40,hp:9.5,dmg:3.4,rw:9,boss:'雪原猛獁',bt:'mammoth',pool:['penguin','yeti','wisp','owl','golem'],g:['#9fb8c8','#7f98a8','#c8dce6'],col:'#4a7a9a'},
  {n:'天空之城',rec:60,hp:18,dmg:5.5,rw:15,boss:'雷鳥',bt:'thunderbird',pool:['cloud','gargoyle','imp','owl','knight'],g:['#a8c8e8','#88a8d0','#d8e8f8'],col:'#5a6ab8'},
  {n:'黃沙金字塔',rec:75,hp:31,dmg:8,rw:24,boss:'法老貓王',bt:'pharaoh',pool:['scarab','cactus','mummy','sandworm','gargoyle'],g:['#e2c68c','#c9a86a','#f2deb0'],col:'#b8863a'},
  {n:'玩具時計塔',rec:90,hp:78,dmg:15,rw:38,boss:'時計魔王',bt:'clockking',pool:['balloon','gearbot','tinsoldier','toybox','cloud'],g:['#dcc4ea','#bc9ccc','#f2e2fa'],col:'#8a5ab8'}];
@@ -1117,7 +1117,7 @@ const REB_PERKS=[[1,'經驗 +20%、技能點 +1、奧義第 3 格'],[2,'經驗�
 const rebTitle=r=>r>=10?'彩虹橋守護神':r>=7?'傳說之犬':r>=3?'轉生勇者':'';
 function rebMods(st){const r=SV.reb||0;if(!r)return;st.exp+=.2+.1*(r-1);if(r>=3)st.freePick=1;st.fdm*=1+REB_DM*r;st.hpPct+=REB_HP*r;rbtMods(st)}
 /* 四轉職業必殺技：每個四轉職業一招，冷卻長、全屏特效、按鈕或自動施放 */
-const ULT_CD=75,ULT_FIRST=25;
+const ULT_CD=50,ULT_FIRST=15;
 const JULT={
  dknight:{g:'⚔️',n:'戰神裂地斬',c:'#e0503a',d:'十字裂地 ×30、無敵 3 秒',f:B=>{ultCross(B*30,70);ultInv(3)}},
  guard:{g:'🛡️',n:'不破城牆',c:'#5a8ad8',d:'無敵 6 秒、回復 50%、震退 ×20',f:B=>{ultInv(6);heal(G.p.max*.5);ultNova(300,B*20,320)}},
@@ -1135,7 +1135,7 @@ const JULT={
  gun4:{g:'🔫',n:'正午決鬥',c:'#d8a04a',d:'全部定住 1.5 秒後 畫面上全部 ×22',f:B=>{ultStop(1.5);ultLater(1.2,()=>ultScreen(B*22,B*11))}},
  snov4:{g:'🌈',n:'彩虹奇蹟',c:'#ff9ad8',d:'畫面上全部 ×15、回復 50%、10 秒冷卻快 2 倍',f:B=>{ultScreen(B*15,B*8);heal(G.p.max*.5);G.ovrT=10}}};
 /* 一轉～三轉：依職業線的必殺技（威力 一轉 35%／二轉 55%／三轉 75%，冷卻 90 秒） */
-const LULT_K=[0,.35,.55,.75],LULT_RN=['','Ⅰ','Ⅱ','Ⅲ'];
+const LULT_K=[0,.25,.4,.55],LULT_RN=['','Ⅰ','Ⅱ','Ⅲ'];
 const LULT={
  sw:k=>({g:'🔥',n:'怒吼震地',c:'#e0503a',d:`身邊大範圍 ×${Math.round(18*k)}、小怪暈 1 秒`,f:B=>{ultNova(260,B*18*k,240);ultStop(1)}}),
  mg:k=>({g:'☄️',n:'流星群',c:'#7a6ad8',d:`10 顆流星 各 ×${Math.round(10*k)}`,f:B=>ultRain(10,100,B*10*k,['#ff8a3a','#c9a2ff'])}),
@@ -1145,7 +1145,7 @@ const LULT={
  me:k=>({g:'💣',n:'爆裂工具箱',c:'#d8a04a',d:`8 顆炸彈 各 ×${Math.round(9*k)}`,f:B=>ultRain(8,140,B*9*k,['#ffb03a','#ff6a3a'])}),
  gs:k=>({g:'🔫',n:'彈幕掃射',c:'#c08a3a',d:`10 輪掃射 每輪最近 4 隻 ×${Math.round(4*k)}`,f:B=>ultWaves(10,.1,()=>ultNear(4,560,B*4*k,'#ffd36b'))}),
  sn:k=>({g:'🌈',n:'彩虹衝擊',c:'#ff9ad8',d:`身邊大範圍 ×${Math.round(16*k)}、回復 20%`,f:B=>{ultNova(300,B*16*k,220);heal(G.p.max*.2)}})};
-function ultFor(jid){const J=JM[jid];if(!J||J.tier<1)return null;if(J.tier>=4)return JULT[jid]?Object.assign({cd:ULT_CD},JULT[jid]):null;const F=LULT[J.line];if(!F)return null;const U=F(LULT_K[J.tier]);U.n+=' '+LULT_RN[J.tier];U.cd=90;return U}
+function ultFor(jid){const J=JM[jid];if(!J||J.tier<1)return null;if(J.tier>=4)return JULT[jid]?Object.assign({cd:ULT_CD},JULT[jid]):null;const F=LULT[J.line];if(!F)return null;const U=F(LULT_K[J.tier]);U.n+=' '+LULT_RN[J.tier];U.cd=45;return U}
 const jult=()=>{if(!G||G.coop||!G.job)return null;if(G._ultJ!==G.job){G._ultJ=G.job;G._ult=ultFor(G.job)}return G._ult};
 function ultBase(){let b=0;for(const w of Object.values(G.wep||{}))if(w&&w.s&&MECH[w.s.k])try{b=Math.max(b,skDmg(w.s,w.l,true))}catch(e){}return Math.max(20,b)}
 const ultLive=()=>G.E.filter(e=>!e.dead&&!e.under&&!e.ally);
@@ -1989,7 +1989,7 @@ function initLoadout(g,job,bk,lv0){g.build='balance';g.bfav=null;g.bdm=1;g.bcd=1
   else{g.bsk=null;const f=styJobs(job).map(id=>JM[id].sk[0]).find(x=>x!==cur);if(f)g.wep[f.id]={l:lv0,cd:.6,a:0,tick:0,s:f}}
   g.wcap=wepCap(job)}
 const wepCap=job=>{const t=JM[job]?JM[job].tier:1;return 4+(t>=3?1:0)+(t>=4?1:0)},PAS_CAP=4;
-const GAP_HP=0,GAP_DMG=.02,GAP_PEN=.02,GAP_FREE=8,GAP_MAX=.5,DMG_NORM=1/.9;
+const GAP_HP=0,GAP_DMG=.02,GAP_PEN=.015,GAP_FREE=8,GAP_MAX=.5,DMG_NORM=1/.9;
 const gapMul=g=>g>0?Math.max(1-GAP_MAX,1-GAP_PEN*g):1;
 const gapEff=gap=>Math.max(0,gap-GAP_FREE),gapPct=gap=>Math.round(Math.min(GAP_MAX,GAP_PEN*gapEff(gap))*100);
 const gapTxt=gap=>gapPct(gap)?`等級壓制：你的傷害 -${gapPct(gap)}%、受到傷害 +${gapPct(gap)}%`:'';
@@ -3416,7 +3416,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.94.0';
+const VERSION='0.94.1';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3430,6 +3430,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.94.1',d:'12/03',t:'必殺技冷卻縮短・前期減壓',items:[['調整','必殺技冷卻：一～三轉 90 → 45 秒、四轉 75 → 50 秒，開局 15 秒就能放'],['調整','幽暗森林、熔岩洞窟變簡單一點；樹蛛、石像鬼、玩具箱怪傷害降低；等級壓制每級 2% → 1.5%'],['修正','Job 經驗顯示超過門檻卻沒升級（例如 90438/60520）：回到城鎮會自動補升級']]},
  {v:'0.94.0',d:'12/03',t:'爽感強化',items:[['新增','一轉～三轉也有必殺技（依職業線，冷卻 90 秒，越後面越強）；四轉換成專屬必殺技'],['調整','第 4～6 關怪物變弱一點，不會一直卡關；等級壓制改成低 8 級以內不影響'],['調整','傷害數字：同一個位置的數字合併成一個，畫面不再被數字蓋滿'],['新增','短時間大量擊殺跳出「💥 連殺！」＋震動音效；打倒關卡魔王有慢動作＋閃光']]},
  {v:'0.93.0',d:'12/03',t:'四轉專屬奧義・10 轉開放 Lv 300',items:[['新增','✨ 四轉職業必殺技：15 個四轉職業各有一招，冷卻 75 秒，放的時候全屏特效＋短暫停頓；右下角必殺技鈕（電腦按 R），自動戰鬥時會自己放'],['調整','Lv 72～98 升級經驗下修、變得平均：Lv 1→99 大約少 4 成時間'],['新增','10 轉之後 Base Lv 上限 99 → 300：Lv 99 之後每級 屬性點 +8、傷害 +0.6%、生命 +3；巔峰等級改成在等級上限才累積'],['調整','轉生後經驗 ×3 一直到練回轉生前的最高等級'],['調整','排行榜：轉生 → 等級 → 巔峰 依序排名']]},
  {v:'0.92.1',d:'12/03',t:'轉生可以換職業',items:[['調整','轉生像 RO 一樣：回到見習、Job Lv 1、技能樹清空，可以重選職業線（練回 Lv99 前 Base／Job 經驗都 ×3）'],['調整','裝備、卡片、時裝、寵物、巔峰、彩虹之印都保留；之前已經轉生的狗狗職業不受影響']]},
@@ -3751,7 +3752,9 @@ function charDot(k){try{if(k==='stat')return statLeft()>0;if(k==='tal')return SV
 const charAnyDot=()=>['stat','tal'].some(charDot);
 const COL_TABS=[['card','卡片'],['skin','毛色'],['cos','時裝'],['pet','寵物'],['shop','商店']];let colLast='card';
 function renderHub(){renderHub0();try{for(const el of $('hbody').querySelectorAll('[data-vol]'))el.value=AU.vol[el.dataset.vol]}catch(e){}if(tab==='dogs')try{paintRoster()}catch(e){}if(COL_TABS.some(t=>t[0]===tab)){colLast=tab;$('hbody').insertAdjacentHTML('afterbegin',`<div class="ctabs">${COL_TABS.map(([k,n])=>`<button class="btn sm ${tab===k?'':'ghost'}" data-ctab="${k}">${n}</button>`).join('')}</div>`)}if(CHAR_TABS.some(t=>t[0]===tab)&&!(tab==='eq'&&smithMode)){$('hbody').insertAdjacentHTML('afterbegin',`<div class="ctabs">${CHAR_TABS.map(([k,n])=>`<button class="btn sm ${tab===k?'':'ghost'}" data-ctab="${k}">${n}${charDot(k)?'<i class="cdot"></i>':''}</button>`).join('')}</div>`)}}
-function renderHub0(){try{if(state!=='play')$('ultb').classList.add('hide')}catch(e){}
+/* 經驗公式調整後，已經超過門檻的經驗補升級 */
+function lvNorm(){try{if(!SV||!SV.breed)return;const tier=JM[SV.job].tier,cap=JCAP[tier];let g=0;while(SV.jlv<cap&&SV.jxp>=jNeed(SV.jlv,tier)&&g++<200){SV.jxp-=jNeed(SV.jlv,tier);SV.jlv++;SV.tpe++}if(SV.jlv>=cap)SV.jxp=0;g=0;while(SV.blv<blvCap()&&SV.bxp>=bNeed(SV.blv)&&g++<400){SV.bxp-=bNeed(SV.blv);SV.blv++}}catch(e){}}
+function renderHub0(){lvNorm();try{if(state!=='play')$('ultb').classList.add('hide')}catch(e){}
   const j=JM[SV.job],tier=j.tier,cap=JCAP[tier],pts=SV.tpe-tSpent();
   $('hinfo').innerHTML=`<strong class="${starTot()>=STAR_MAXT()?'goldname':''}">${esc(dogName())}</strong><small>${TIERN[tier]} · ${j.n}</small>
     <div class="blab"><span>Base Lv ${SV.blv}${SV.para?` ★${SV.para}`:''}${rebTitle(SV.reb||0)?`・${rebTitle(SV.reb)}`:''}${starTitle()?`・${starTitle()}`:''}${wbTitle()?`・🏆${wbTitle()}`:''}</span><span>${SV.blv>=blvCap()?`巔峰 ${SV.pxp||0}/${pNeed(SV.para||0)}`:`${SV.bxp}/${bNeed(SV.blv)}`}</span></div><div class="bar"><i style="width:${Math.min(100,SV.blv>=blvCap()?(SV.pxp||0)/pNeed(SV.para||0)*100:SV.bxp/bNeed(SV.blv)*100)}%"></i></div>
