@@ -954,3 +954,8 @@
 - 必殺技：ULTEL（屬性）、ULTI（專屬圖示）；ultNova/ultScreen/ultRain/ultNear/ultCross/ultStop/ultPull 都改成屬性光柱、爆炸粒子、斬痕；ultRain 改成依序落下；ultStop 加時間停止濾鏡＋時鐘。
 - drawUlt：放射集中線、漸層帶、專屬圖示寶石、彩色描邊字；十字斬改漸層光帶。必殺按鈕與說明卡用 ultIco。
 - 三/四轉腳下光環（jobAura）取代 drawDog 內的平面圓（被 artPolish 描邊成深色圓影）。
+
+## V0.99.2 (12/03) — 需先跑 supabase/v8_dungeons.sql
+- 素材副本：DUNG.asc（通關第 3 關解鎖，通關必得 💎 2+floor(關卡/2)，菁英 8% 💎）、DUNG.void（第 5 關解鎖，血 2.2/攻 1.6，通關必得 🔮 1～2，魔王 30% +1）。
+- 各自每天 2 次（SV.daily2，伺服器 kind dasc/dvoid cap 2），不佔每日副本 3 次。
+- 模擬（打到第 5～6 關的帳號）：兩種副本 16/16 全勝，升階石副本每場 💎 4～8、深淵副本每場 🔮 1～3。
