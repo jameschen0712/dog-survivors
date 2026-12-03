@@ -502,6 +502,119 @@ const JM={},SKL={};
 /* 職業平衡 (V0.24 模擬結果): 太弱的職業招式加傷害, 太強的稍微降 */
 const JTUNE={"priest":0.88,"smith":0.92,"sage":1.06,"hunter":0.88,"dancer":2.0,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.5,"rogue":1.1,"snov2":0.78,"gun2":2.3,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.85,"snov":0.9,"gun":1.15,"sword":0.95,"archer":1.25,"aco":1.5,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.5};
 for(const r of JOBS){const j={id:r[0],n:r[1],line:r[2],tier:r[3],p:r[4],c:r[5],acc:r[6]};j.sk=r[7].map((s,i)=>{const o={id:r[0]+'_'+i,n:s[0],g:s[1],k:s[2],c:s[3],x:s[4]||{},m:TM[r[3]]*(JTUNE[r[0]]||1),sig:i===0,job:r[0]};SKL[o.id]=o;return o});JM[j.id]=j}
+/* RO 對照補齊: 每個職業依 RO 同位職業的技能表補上的主動技 ([名稱,圖示,招式種類,顏色,{mx:最高等級,pre:[前置招序號,等級],bf:增益}]) */
+const JADD={
+ novice:[["Play Dead",'😵','buff','#d8d0c0',{bf:'guard',mx:5}]],
+ sword:[["Fatal Pounce",'💢','charge','#ff8a5a',{mx:5,pre:[0,5]}]],
+ knight:[["Charge Pounce",'🐎','dash','#ffcf7a',{mx:5,pre:[1,3]}]],
+ lknight:[["Aura Blade",'🗡️','buff','#ffe27a',{bf:'atk',mx:5}],["Parry",'🛡️','counter','#9fd3ff',{mx:10,pre:[0,3]}],["Rending Pounce",'🩸','bash','#ff6a6a',{mx:5,pre:[1,3]}],["Vital Thrust",'🎯','wave','#cfe3ff',{mx:10,pre:[0,5]}]],
+ dknight:[["Sonic Shockwave",'〰️','wave','#9fd3ff',{mx:10}],["Whirlwind Slash",'🌪️','burst','#bfefff',{mx:5,pre:[1,3]}],["Flame Burst",'💥','nova','#ff7a2e',{mx:5,pre:[0,3]}],["Phantom Thrust",'👻','pierce','#cfe3ff',{mx:5,pre:[1,5]}],["Frost Breath",'❄️','breath','#9fe0ff',{mx:10,pre:[0,5]}],["Magic Blade",'✨','buff','#c9a2ff',{bf:'atk',mx:10}],["Full Sprint",'🔥','buff','#ff9a6a',{bf:'speed',mx:5,pre:[7,3]}]],
+ crus:[["Healing Lick",'💚','heal','#9bffb0',{mx:10}],["Shield Reflect",'🪞','counter','#9fd3ff',{mx:10,pre:[1,3]}],["Defending Aura",'🔰','buff','#ffe27a',{bf:'guard',mx:5,pre:[3,3]}],["Spear Quicken",'⏩','buff','#ffcf7a',{bf:'haste',mx:10}]],
+ paladin:[["Falling Holy Cross",'✝️','holy','#fff3b0',{mx:5,pre:[0,3]}],["Martyr Strike",'💔','charge','#ff6a6a',{mx:5,pre:[1,3]}],["Battle Chant",'📯','buff','#ffe27a',{bf:'atk',mx:10}]],
+ guard:[["Moon Slash",'🌙','burst','#cfe3ff',{mx:5}],["Cannon Spear",'📏','pierce','#ffe27a',{mx:5,pre:[1,3]}],["Vanishing Point",'💫','wave','#9fd3ff',{mx:10,pre:[1,5]}],["Exceed Strike",'💢','charge','#ff8a5a',{mx:5,pre:[0,3]}],["Earth Shield Slam",'🪨','nova','#c8a86a',{mx:5,pre:[0,5]}],["Genesis Ray",'🌟','holy','#fff6b0',{mx:10,pre:[1,5]}],["Royal Inspiration",'👑','buff','#ffd36b',{bf:'atk',mx:5}],["Prestige",'🦁','buff','#ffcf7a',{bf:'guard',mx:5,pre:[8,3]}]],
+ mage:[["Fire Wall",'🧱','trap','#ff7a2e',{mx:10}],["Frost Dive",'🧊','bolt','#9fe0ff',{mx:10,pre:[1,3]}],["Psychic Shot",'🔮','ball','#c9a2ff',{mx:10}],["Soul Strike",'👻','bolt','#d8c8ff',{mx:10,pre:[5,3]}],["Thunderstorm",'⛈️','storm','#ffe45a',{mx:10,pre:[2,5]}],["Safety Barrier",'🔰','buff','#9fd3ff',{bf:'guard',mx:10}],["Stone Gaze",'🗿','mark','#c8c0b0',{mx:10,pre:[1,5]}],["Energy Coat",'🧥','buff','#a8c8ff',{bf:'guard',mx:5,pre:[8,3]}]],
+ wizard:[["Earth Spikes",'🪨','rain','#c8a86a',{mx:5}],["Ground Heave",'⛰️','nova','#c8a86a',{mx:5,pre:[3,3]}],["Frost Nova",'❄️','nova','#9fe0ff',{mx:10,pre:[0,3]}],["Thunder Orb",'⚡','ball','#ffe45a',{mx:10,pre:[2,3]}],["Water Ball Volley",'💧','bolt','#7fc8ff',{mx:5,pre:[0,3]}],["Quagmire",'🟫','mark','#a88a5a',{mx:5}],["Fire Ring",'🔥','burst','#ff7a2e',{mx:10,pre:[1,3]}]],
+ elem:[["Crimson Rock",'☄️','meteor','#ff6a3a',{mx:5}],["Hell Flame",'🔥','ball','#ff4a2a',{mx:5,pre:[2,3]}],["Comet",'🌠','meteor','#c9a2ff',{mx:5,pre:[2,5]}],["Frost Mist",'🌫️','storm','#bfefff',{mx:5,pre:[1,3]}],["Frost Blast",'❄️','nova','#9fe0ff',{mx:5,pre:[5,3]}],["Chain Lightning",'⚡','chain','#ffe45a',{mx:5}],["Earth Rift",'🪨','wave','#c8a86a',{mx:5,pre:[0,3]}],["Life Drain",'💉','bolt','#ff6a8a',{mx:5}],["Intensify",'📈','buff','#c9a2ff',{bf:'atk',mx:5}],["Spell Insight",'🧠','buff','#ffd36b',{bf:'crit',mx:5,pre:[10,3]}],["White Prison",'⬜','mark','#ffffff',{mx:5}]],
+ hwiz:[["Gravity Field",'🌀','aura','#8a6ad8',{mx:5,pre:[0,3]}],["Psychic Barrage",'🔮','rain','#c9a2ff',{mx:5,pre:[0,3]}],["Magic Amplify",'📈','buff','#c9a2ff',{bf:'atk',mx:10}],["Staff Smash",'🪄','bash','#d8c8ff',{mx:5}]],
+ star:[["Crystal Dust Storm",'💎','storm','#bfefff',{mx:5,pre:[1,3]}],["Earth Grave",'🪦','rain','#c8a86a',{mx:5}],["Thunder God's Spear",'🔱','lov','#ffe45a',{mx:10,pre:[0,3]}],["Fire Trail",'👣','aura','#ff7a2e',{mx:5}],["Psychic Wave",'🌊','wave','#d8a8ff',{mx:5,pre:[4,3]}],["Poison Cloud",'☁️','trap','#9be36b',{mx:5,pre:[3,3]}],["Spell Fist",'👊','buff','#c9a2ff',{bf:'atk',mx:10}],["Element Insignia",'🔆','buff','#ffd36b',{bf:'crit',mx:5,pre:[8,3]}]],
+ sage:[["Spike Spell",'🪨','rain','#c8a86a',{mx:5}],["Flood Zone",'🌊','aura','#7fc8ff',{mx:5,pre:[0,3]}],["Random Magic",'🎲','meteor','#ff9ad8',{mx:10,pre:[1,5]}],["Magic Absorb",'🌀','counter','#c9a2ff',{mx:5}],["Element Endow",'🔥','buff','#ff9a6a',{bf:'atk',mx:5,pre:[1,3]}]],
+ savant:[["Double Bolt",'✨','bolt','#d8c8ff',{mx:5,pre:[0,3]}],["Web Bind",'🕸️','mark','#d8d0c0',{mx:5}],["Foresight",'🔮','buff','#c9a2ff',{bf:'haste',mx:5}],["Mind Break",'🧠','nova','#ff9ad8',{mx:5,pre:[1,3]}],["Blinding Mist",'🌫️','aura','#c8d0d8',{mx:5,pre:[3,3]}]],
+ archer:[["Repel Arrow",'💨','bowl','#9be36b',{mx:5,pre:[0,3]}]],
+ hunter:[["Ankle Snare",'🪤','mark','#c8a86a',{mx:5}],["Blast Mine",'💣','trap','#ff7a2e',{mx:5,pre:[0,3]}],["Freeze Trap",'🧊','trap','#9fe0ff',{mx:5,pre:[0,3]}],["Sleep Powder",'💤','aura','#d8c8ff',{mx:5,pre:[2,3]}]],
+ sniper:[["Piercing Snipe",'🎯','pierce','#9be36b',{mx:5,pre:[0,5]}]],
+ ranger:[["Camouflage",'🌿','buff','#7fd3a0',{bf:'crit',mx:5}],["Wolf Charge",'🐺','dash','#c8b8a0',{mx:5}],["Wolf Bite",'🦷','mark','#ff6a6a',{mx:5,pre:[3,3]}],["Fire Trap",'🔥','trap','#ff7a2e',{mx:5}],["Ice Trap",'❄️','trap','#9fe0ff',{mx:5,pre:[5,3]}],["Fear Breeze",'🌬️','buff','#bfefff',{bf:'haste',mx:5,pre:[1,3]}],["No Limits",'♾️','buff','#ffd36b',{bf:'atk',mx:5,pre:[2,3]}]],
+ bard:[["Melody Strike",'🎵','arrow','#ffb0e0',{mx:5}],["Noise Vortex",'🌀','storm','#d8a8ff',{mx:5,pre:[0,3]}],["Magic Strings",'🎻','buff','#c9a2ff',{bf:'haste',mx:10}],["Perfect Score",'📜','buff','#ffe27a',{bf:'guard',mx:10,pre:[4,3]}],["Song of Life",'💗','buff','#9bffb0',{bf:'regen',mx:10,pre:[4,3]}]],
+ dancer:[["Whip Arrow",'🏹','arrow','#ffb0e0',{mx:5}],["Lucky Dance",'🍀','buff','#9be36b',{bf:'crit',mx:10}],["Focus Ballet",'🩰','buff','#ffcf7a',{bf:'haste',mx:10,pre:[3,3]}],["Charming Kiss",'💋','buff','#ff9ad8',{bf:'regen',mx:10,pre:[3,3]}],["Slow Dance",'🐢','mark','#9fd3ff',{mx:10}],["Dazzling Dance",'✨','nova','#ffe27a',{mx:5,pre:[0,3]}]],
+ clown:[["Song of Freedom",'🕊️','buff','#bfefff',{bf:'speed',mx:5}],["Shelter Movement",'🎼','buff','#ffe27a',{bf:'guard',mx:5,pre:[2,3]}]],
+ maestro:[["Echo Blast",'📣','ball','#ffb0e0',{mx:5}],["Metallic Sound",'🔔','bolt','#d8d0c0',{mx:10,pre:[2,3]}],["Rainstorm Movement",'🌧️','shower','#7fc8ff',{mx:5,pre:[1,3]}],["Windmill Rush",'🌬️','buff','#bfefff',{bf:'speed',mx:5}],["Echo Song",'🔊','buff','#ffe27a',{bf:'guard',mx:5,pre:[5,3]}],["Goddess Song",'👼','buff','#9bffb0',{bf:'regen',mx:5,pre:[5,3]}],["Song of Despair",'🖤','mark','#8a6ad8',{mx:5,pre:[0,3]}]],
+ diva:[["Kiss Barrage",'💋','arrow','#ff9ad8',{mx:10,pre:[1,3]}],["Fate Card",'🃏','boomer','#ffe27a',{mx:5}],["Dance of Freedom",'🕊️','buff','#bfefff',{bf:'speed',mx:5}]],
+ wander:[["Echo Dance",'📣','ball','#ffb0e0',{mx:5}],["Shrill Sound",'🔔','bolt','#d8d0c0',{mx:10,pre:[2,3]}],["Rainstorm Dance",'🌧️','shower','#7fc8ff',{mx:5,pre:[1,3]}],["Swing Dance",'💃','buff','#ffcf7a',{bf:'haste',mx:5}],["Moonlight Serenade",'🌙','buff','#d8c8ff',{bf:'atk',mx:5,pre:[5,3]}],["Lovers' Symphony",'💞','buff','#ff9ad8',{bf:'guard',mx:5,pre:[5,3]}],["Siren's Voice",'🧜','mark','#7fc8ff',{mx:5,pre:[0,3]}]],
+ aco:[["Holy Reveal",'🔆','nova','#fff3b0',{mx:5}],["Wind Ward",'🌬️','buff','#bfefff',{bf:'guard',mx:5,pre:[0,3]}],["Cross Sign",'✚','mark','#fff3b0',{mx:10,pre:[1,3]}],["Slow Spell",'🐢','aura','#9fd3ff',{mx:10}]],
+ priest:[["Turn Undead",'👻','holy','#fff3b0',{mx:10,pre:[0,3]}],["Magnificat",'🎶','buff','#9bffb0',{bf:'regen',mx:5}],["Gloria",'🌟','buff','#ffe27a',{bf:'crit',mx:5,pre:[3,3]}],["Divine Hand",'🙌','buff','#ffd36b',{bf:'atk',mx:5,pre:[3,3]}],["Divine Silence",'🤫','mark','#d8d0c0',{mx:10}],["Holy Barrier",'🔰','buff','#fffbe0',{bf:'guard',mx:10,pre:[1,3]}]],
+ hpriest:[],
+ bishop:[["Holy Judgment",'⚖️','rain','#fff3b0',{mx:10,pre:[0,3]}],["Light of Renewal",'💚','buff','#9bffb0',{bf:'regen',mx:5}],["Group Shelter",'🛡️','buff','#fffbe0',{bf:'guard',mx:10,pre:[3,3]}],["Tree of Life",'🌳','sanct','#9be36b',{mx:5,pre:[3,3]}],["Holy Chant",'🎶','mark','#fff3b0',{mx:10}],["Silentium",'🤫','nova','#d8d0c0',{mx:5,pre:[1,3]}],["Blade of Atonement",'🗡️','buff','#ffe27a',{bf:'crit',mx:5,pre:[6,3]}]],
+ monk:[["Ultimate Paw Fist",'💥','asura','#ff6a4a',{mx:5,pre:[0,5]}],["Inner Strike",'✋','bash','#ffb36b',{mx:5,pre:[1,3]}],["Quad Blow",'👊','flurry','#ffb36b',{mx:5,pre:[0,3]}],["Dragon Thrust",'🐉','charge','#ff7a2e',{mx:5,pre:[4,3]}],["Snap Step",'💨','dash','#ffcf7a',{mx:5}]],
+ champ:[["Glacier Fist",'🧊','bash','#9fe0ff',{mx:5,pre:[1,3]}],["Zen",'🧘','buff','#ffe27a',{bf:'atk',mx:5}]],
+ fist:[["Flying Fist",'🥊','bowl','#ffb36b',{mx:10}],["Earth Shaker",'🌋','nova','#c8a86a',{mx:5,pre:[0,3]}],["Lion's Roar",'🦁','wave','#ffcf7a',{mx:5,pre:[2,3]}],["Dragon Combo",'🐉','combo','#ff7a2e',{mx:10}],["Sky Breaker",'💢','bash','#ff6a4a',{mx:10,pre:[5,3]}],["Rising Dragon",'🔥','buff','#ff9a6a',{bf:'atk',mx:10}],["Crescent Elbow",'🌙','counter','#cfe3ff',{mx:5,pre:[7,3]}],["Binding Circle",'⭕','mark','#8a6ad8',{mx:5}]],
+ merch:[["Loud Hawking",'📢','buff','#ffd36b',{bf:'atk',mx:5}]],
+ smith:[["Power Maximize",'💪','buff','#ffb36b',{bf:'crit',mx:5,pre:[0,3]}],["Power Thrust",'⬆️','buff','#ffd36b',{bf:'atk',mx:5,pre:[2,3]}]],
+ wsmith:[["Maximum Power",'💪','buff','#ff9a6a',{bf:'atk',mx:5}],["Shattering Strike",'🔨','mark','#c8c0b0',{mx:10,pre:[0,3]}]],
+ mech:[["Rocket Fist",'🚀','bowl','#ffb36b',{mx:5}],["Flamethrower",'🔥','breath','#ff7a2e',{mx:5,pre:[1,3]}],["Freeze Spray",'❄️','breath','#9fe0ff',{mx:5,pre:[3,3]}],["Axe Boomerang",'🪓','boomer','#d8d0c0',{mx:5}],["Power Swing",'🪓','bash','#ffb36b',{mx:10,pre:[5,3]}],["Lava Flow",'🌋','aura','#ff6a3a',{mx:5,pre:[3,3]}],["Mech Self-Destruct",'💥','nova','#ff6a4a',{mx:5,pre:[1,5]}],["Neutral Barrier",'🔰','buff','#9fd3ff',{bf:'guard',mx:5}],["Mech Boost",'⚙️','buff','#ffcf7a',{bf:'speed',mx:5,pre:[9,3]}]],
+ alch:[["Potion Pitch",'🧪','heal','#9bffb0',{mx:5}],["Marine Sphere",'🫧','trap','#7fc8ff',{mx:5,pre:[0,3]}]],
+ creator:[["Condensed Potion",'💊','heal','#9bffb0',{mx:10}],["Full Protection",'🧥','buff','#ffe27a',{bf:'guard',mx:5,pre:[2,3]}]],
+ genetic:[["Cart Tornado",'🌪️','burst','#ffcf7a',{mx:10,pre:[1,3]}],["Demonic Fire",'🔥','aura','#ff6a3a',{mx:5}],["Thorn Wall",'🌵','trap','#7fd3a0',{mx:5,pre:[0,3]}],["Blood Plant",'🌱','mark','#9be36b',{mx:5,pre:[0,3]}],["Cart Boost",'🛒','buff','#ffcf7a',{bf:'speed',mx:5}]],
+ thief:[["Sand Toss",'⏳','nova','#d8c098',{mx:5}],["Back Slide",'💨','dash','#d8d0c0',{mx:5}],["Pickpocket",'💰','coin','#ffd36b',{mx:10,pre:[0,3]}]],
+ assassin:[["Ground Fang",'🦷','pierce','#c9a2ff',{mx:5,pre:[0,3]}],["Venom Burst",'☠️','mark','#9be36b',{mx:10,pre:[1,3]}],["Poison React",'🐍','counter','#9be36b',{mx:10}],["Venom Knife",'🗡️','arrow','#9be36b',{mx:5}]],
+ across:[],
+ gcross:[["Phantom Menace",'👻','nova','#c9a2ff',{mx:5}],["Dark Illusion",'🌑','dash','#8a6ad8',{mx:5,pre:[0,3]}],["Venom Pressure",'☠️','bash','#9be36b',{mx:5}],["Poison Smoke",'💨','storm','#9be36b',{mx:5,pre:[4,3]}],["Hallucination Walk",'👣','buff','#c9a2ff',{bf:'speed',mx:5}],["Weapon Block",'⚔️','counter','#9fd3ff',{mx:5,pre:[1,3]}]],
+ rogue:[["Double Shot",'🏹','arrow','#9be36b',{mx:10}],["Blinding Strike",'🙈','nova','#d8c098',{mx:5,pre:[0,3]}],["Divest",'🛡️','mark','#c8c0b0',{mx:5,pre:[1,3]}]],
+ stalker:[["Stealth",'🥷','buff','#8a6ad8',{bf:'speed',mx:5}]],
+ chaser:[["Fatal Menace",'💀','burst','#c9a2ff',{mx:10}],["Mask Curse",'🎭','mark','#ff9ad8',{mx:5,pre:[0,3]}],["Manhole Trap",'🕳️','trap','#8a8a8a',{mx:5}],["Blood Lust",'🩸','buff','#ff6a6a',{bf:'atk',mx:5,pre:[1,3]}],["Invisibility",'🌫️','buff','#c8d0d8',{bf:'guard',mx:5}],["Reproduce",'📋','bolt','#d8c8ff',{mx:10,pre:[1,5]}]],
+ snov:[["Puppy Roar",'💥','burst','#ff9a6a',{mx:10}],["Puppy Heal",'💚','heal','#9bffb0',{mx:10}],["Puppy Coin",'💰','coin','#ffd36b',{mx:10,pre:[1,3]}],["Puppy Double Hit",'✌️','flurry','#c9a2ff',{mx:10,pre:[1,3]}],["Puppy Blessing",'🙏','buff','#ffe27a',{bf:'atk',mx:10}],["Puppy Haste",'💨','buff','#bfefff',{bf:'speed',mx:10,pre:[7,3]}]],
+ snov2:[["Help, Angel!",'😇','heal','#fff3b0',{mx:5}]],
+ snov3:[["Transcend",'🌟','buff','#ffd36b',{bf:'atk',mx:5}]],
+ snov4:[],
+ gun:[["Magic Bullet",'🔮','bolt','#c9a2ff',{mx:5}],["Bull's Eye",'🎯','charge','#ff6a6a',{mx:5,pre:[0,3]}],["Flash Cracker",'💫','nova','#fff27a',{mx:5}],["Coin Fling",'🪙','coin','#ffd36b',{mx:5}],["Last Stand",'🔥','buff','#ff9a6a',{bf:'atk',mx:5,pre:[1,3]}],["Precise Aim",'🎯','buff','#9be36b',{bf:'crit',mx:5}]],
+ gun2:[["Full Blast",'💥','charge','#ff7a2e',{mx:10,pre:[1,3]}],["Wounding Shot",'🩸','pierce','#ff6a6a',{mx:5,pre:[0,3]}],["Disarm Shot",'🔫','mark','#c8c0b0',{mx:5}]],
+ gun3:[["Fire Dance",'🔥','nova','#ff7a2e',{mx:5}],["Round Trip",'🌀','bowl','#ffcf7a',{mx:5,pre:[0,3]}],["Binding Trap",'🪤','trap','#c8a86a',{mx:5,pre:[1,3]}],["Hit Barrel",'⏩','buff','#ffcf7a',{bf:'haste',mx:5}]],
+ gun4:[["God's Hammer",'🔨','charge','#ffe27a',{mx:5,pre:[1,3]}],["Dragon Tail Missiles",'🐉','rain','#ff7a2e',{mx:5}],["Spiral Bullet",'🌀','pierce','#cfe3ff',{mx:5,pre:[0,3]}],["Anti-Material Shot",'💢','bolt','#ff6a6a',{mx:5}],["Quick Draw",'🔫','arrow','#ffd36b',{mx:5}],["Vanishing Buster",'✖️','mark','#c8c0b0',{mx:5}],["Eternal Chain",'⛓️','buff','#ffe27a',{bf:'crit',mx:10}],["Platinum Altar",'🏛️','buff','#fffbe0',{bf:'guard',mx:5,pre:[8,3]}]]};
+/* 職業被動 (RO 同位職業的精通類被動): [名稱,圖示,加成,每點,最高等級] */
+const JPS={
+ novice:[["Basics",'📘','atk',1.5,5],["First Aid",'🩹','regen',.2,5]],
+ sword:[["Claw Mastery",'⚔️','atk',1.5,10],["Two-Paw Mastery",'💥','critD',3,10],["HP Recovery",'💗','regen',.3,10]],
+ knight:[["Spear Mastery",'📏','atk',1.5,10],["Riding Mastery",'🐎','spd',1.5,5]],
+ lknight:[["Relax",'😌','regen',.4,5],["Knight's Soul",'⚔️','critD',3,10]],
+ dknight:[["Dragon Training",'🐉','spd',1.5,5],["Rune Mastery",'🔣','atk',1.5,10]],
+ crus:[["Faith",'✨','hp',20,10],["Demon Bane",'🔆','atk',1,10],["Holy Guard",'🙏','dr',.8,10]],
+ paladin:[["Paladin Mastery",'⚔️','atk',1,10],["Guardian Heart",'🛡️','dr',.8,10]],
+ guard:[["Vanguard Force",'❤️','hp',20,5],["Shield Mastery",'🛡️','dr',.8,10],["Spear Mastery",'📏','atk',1,10]],
+ mage:[["Mana Recovery",'💧','cd',1,10],["Mana Affinity",'🔮','atk',1,10]],
+ wizard:[["Element Affinity",'🌀','atk',1,10],["Quick Cast",'⏱️','cd',1,10]],
+ elem:[["Spellbook Reading",'📖','cd',1,10],["Spell Radius",'⭕','area',1.5,5]],
+ hwiz:[["Soul Drain",'👻','regen',.3,10],["Archmage",'🔮','atk',1,10]],
+ star:[["Spirit Sympathy",'🧚','atk',1,5],["Star Mastery",'🌟','critD',3,10]],
+ sage:[["Study",'📖','atk',2,5],["Free Cast",'🏃','spd',1.5,10],["Dragonology",'🐲','critD',3,5]],
+ savant:[["Indulge",'💗','regen',.3,5],["Scholar",'🎓','atk',1,10]],
+ archer:[["Owl's Eye",'🦉','crit',1,10],["Vulture's Eye",'🦅','area',1.5,10]],
+ hunter:[["Steel Hawk",'🦅','atk',1.5,10],["Beast Bane",'🐾','critD',3,10]],
+ sniper:[["Sniping Mastery",'🎯','critD',3,10],["Gale",'💨','spd',1.5,10]],
+ ranger:[["Ranger Mastery",'🏹','atk',1,10],["Trap Research",'🪤','area',1.5,10],["Wolf Fangs",'🐺','critD',3,10]],
+ bard:[["Music Lessons",'🎵','atk',1.5,10]],
+ dancer:[["Dance Lessons",'💃','atk',1.5,10]],
+ clown:[["Performance Mastery",'🎺','critD',3,10],["Voice",'🎤','atk',1,10]],
+ maestro:[["Voice Lessons",'🎶','cd',1,10]],
+ diva:[["Stage Charm",'🌟','critD',3,10],["Dancer's Heart",'💃','atk',1,10]],
+ wander:[["Voice Lessons",'🎶','cd',1,10]],
+ aco:[["Exorcist Power",'🔆','atk',1,10],["Divine Protection",'🙏','dr',.8,10]],
+ priest:[["Mace Mastery",'🔨','atk',1,10],["Meditation",'🧘','cd',1,10]],
+ hpriest:[["Way of Meditation",'🧘','regen',.4,10],["Spiritual Thrift",'💧','cd',1,5]],
+ bishop:[["Archbishop's Might",'✨','atk',1,10]],
+ monk:[["Knuckle Mastery",'🥊','atk',1.5,10],["Flee",'💨','spd',1.5,10],["Breathing",'🫁','regen',.3,5]],
+ champ:[["Fighting Spirit",'🔥','critD',3,10]],
+ fist:[["Asura Body",'❤️','hp',20,5],["Pressure Point",'👉','atk',1,5]],
+ merch:[["Trade Sense",'💰','zeny',3,10],["Load Training",'🏋️','hp',20,10],["Cart Mastery",'🛒','area',1.5,10]],
+ smith:[["Weaponry Research",'🔧','atk',1.5,10],["Skin Tempering",'🔥','dr',.8,5],["Hilt Binding",'🎗️','critD',3,5]],
+ wsmith:[["Master Forging",'⚒️','critD',3,10]],
+ mech:[["Axe Mastery",'🪓','atk',1.5,10],["Mech License",'🪪','spd',1.5,5],["Frame Remodel",'🔩','dr',.8,5]],
+ alch:[["Axe Mastery",'🪓','atk',1.5,10],["Potion Research",'⚗️','regen',.3,10]],
+ creator:[["Chemistry Mastery",'🧪','critD',3,10]],
+ genetic:[["Cart Remodel",'🛒','area',1.5,5],["Sword Training",'⚔️','atk',1,5]],
+ thief:[["Double Attack",'✌️','crit',1,10],["Improve Dodge",'💨','spd',1.5,10]],
+ assassin:[["Katar Mastery",'🗡️','atk',1.5,10],["Right-Paw Mastery",'🫱','crit',1,5],["Left-Paw Mastery",'🫲','critD',3,5]],
+ across:[["Advanced Katar Mastery",'🗡️','critD',3,5]],
+ gcross:[["New Poison Research",'☠️','atk',1,10],["Concealment",'🌫️','dr',.8,5]],
+ rogue:[["Dagger Mastery",'🗡️','atk',1.5,10],["Haggle",'💰','zeny',3,5],["Gank",'🫳','crit',1,10]],
+ stalker:[["Phantom Thief Mastery",'🎩','critD',3,10]],
+ chaser:[["Shadow Mastery",'🌑','atk',1,10]],
+ snov:[["Guardian Angel",'😇','regen',.3,10],["Never Give Up",'💪','dr',.8,10]],
+ snov2:[["Breakthrough",'💥','atk',1.5,5]],
+ snov3:[["True Super Puppy",'🌟','crit',1,10]],
+ snov4:[["Ultimate Body",'❤️','hp',20,10]],
+ gun:[["Single Action",'🔫','atk',1.5,10],["Snake Eyes",'🐍','area',1.5,10],["Chain Action",'⛓️','crit',1,10]],
+ gun2:[["Firearm Mastery",'🔫','critD',3,10]],
+ gun3:[["Rebel Spirit",'🔥','atk',1,10]],
+ gun4:[["Legendary Gunner",'🤠','critD',3,10]]};
+for(const jid in JADD){const j=JM[jid];if(!j)continue;const base=j.sk.length;JADD[jid].forEach((s,k)=>{const i=base+k,o={id:jid+'_'+i,n:s[0],g:s[1],k:s[2],c:s[3],x:s[4]||{},m:TM[j.tier]*(JTUNE[jid]||1),sig:false,job:jid,ro:1};SKL[o.id]=o;j.sk.push(o)})}
 const kids=id=>JOBS.filter(r=>r[4]===id).map(r=>r[0]);
 function chain(id){const a=[];while(id){a.unshift(id);id=JM[id].p}return a}
 /* 流派 builds */
@@ -630,7 +743,7 @@ function styleClick(e){const b=e.target.closest('button');if(!b)return;const d=b
   else if(d.ks){let k=activeKeys();if(k.includes(d.ks))k=k.filter(x=>x!==d.ks);else{if(!ksSlots()){say("The first Secret Art slot opens at Base Lv 30.");return}if(k.length>=ksSlots()){say(`Secret Art slots are full (${ksSlots()}). Remove one first.`);return}k.push(d.ks)}SV.keys=k}
   else return;
   sfx('ui');save();const sc=$('styBody').scrollTop;renderStyle();$('styBody').scrollTop=sc}
-const runSkills=()=>{const a=[];for(const jid of chain(G.job))if(jid==='novice'?G.job==='novice':1)a.push(...JM[jid].sk);if(G.ss&&!G.coop)a.push(...stySkills(G.job,G.ss));return a};
+const runSkills=()=>{const a=[],K=G.skn0||{},gate=!G.coop&&!G.trial&&Object.keys(K).length>0,lr=s=>!gate||s.sig||(K[s.id]||0)>0;for(const jid of chain(G.job))if(jid==='novice'?G.job==='novice':1){a.push(...JM[jid].sk.filter(lr));if(gate&&!G.coop)for(const S of (JSTY[jid]||[]))if(!G.ss||styOf(jid,G.ss)!==S)a.push(...S.sk.filter(s=>(K[s.id]||0)>0))}if(G.ss&&!G.coop)a.push(...stySkills(G.job,G.ss));return a};
 const bMul=k=>(G&&G.bfav?(G.bfav.includes(k)?G.bdm:BNF):G&&G.build==='balance'?1.2:1)*(G&&G.heat&&!BCAT.area.includes(k)?1+Math.min(.15,.015*G.heat):1);
 const LINES=[['sw',"Guard line"],['mg',"Wizard line"],['ar',"Hound line"],['ac',"Healer line"],['me',"Errand line"],['th',"Prankster line"],['sn',"Super Puppy line"],['gs',"Cowboy line"]];
 
@@ -1223,9 +1336,10 @@ const JT_ROWS=[[['atk','hp','cd']],[['crit','spd','regen'],['mAtk','mArea','mHp'
 const JT_REQ=[0,0,5,12,20];
 const jsr=k=>(SV.jst||{})[k]||0;
 const SK5=new Set(['buff','heal','summon','counter','sanct','aura']);
-const skMax=s=>(JM[s.job]&&JM[s.job].tier===0)||SK5.has(s.k)?5:10;
+const skMax=s=>s.x&&s.x.mx?s.x.mx:(JM[s.job]&&JM[s.job].tier===0)||SK5.has(s.k)?5:10;
 /* 像 RO 的技能樹: 流派第 2 招要第 1 招 Lv3；職業被動要職業招 Lv3 */
-function skPre(s){if(s.st){const S=styOf(s.job);if(S&&S.sk[1]===s)return S.sk[0]}return null}
+function skPre(s){if(s.x&&s.x.pre){const J=JM[s.job];return J&&J.sk[s.x.pre[0]]||null}if(s.st){const S=JSTY[s.job]&&JSTY[s.job][s.si];if(S&&S.sk[1]===s)return S.sk[0]}return null}
+function skPreLv(s){return s.x&&s.x.pre?s.x.pre[1]:3}
 /* Lv100 以後的強化核心: 每升 1 級得 1 點, 強化一招 每級 +2% 傷害 (最多 20 級) */
 const CORE_PER=.02,CORE_MAX=20,corePts=()=>Math.max(0,(SV.blv||1)-99),coreSpent=()=>Object.values(SV.core||{}).reduce((a,b)=>a+b,0),coreLeft=()=>corePts()-coreSpent();
 function coreHTML(){if(blvCap()<=99&&!coreSpent())return '';const left=coreLeft(),C=SV.core||{},sk=jtSkills().filter(styOn);
@@ -1244,10 +1358,9 @@ const JPAS={
  gs:[["Gun Mastery",'🔫','atk',1.5],["Quick Reload",'⏱️','cd',1],["Cover",'🔰','dr',.8],["Lock On",'🎯','crit'],["Sharpshooter",'💥','critD',3],["Swift Step",'💨','speed'],["Penetrate",'🌀','area',1.5],["Legend",'🔫','atk',1]],
  sn:[["All-Rounder",'🌈','atk',1.5],["Curiosity",'📚','exp',3],["Toughness",'❤️','hp',20],["Excited",'💪','atk'],["Transcend",'🌟','crit',1],["Guardian",'🛡️','guard'],["Miracle",'💥','critD',3],["Limit Break",'🌈','atk',1]]};
 const JMODN={atk:"Damage",regen:"Regen per sec",cd:"Cooldown",crit:"Crit rate",critD:"Crit damage",dr:"Damage taken −",spd:"Move speed",zeny:"Gold",exp:"EXP",area:"Area",hp:"HP"},JMODU={regen:'',hp:''};
-function jpq(jid,i){const J=JM[jid];if(!J||J.tier<1)return null;const R=(JPAS[J.line]||[])[(Math.min(4,J.tier)-1)*2+(+i||0)];if(!R)return null;const [n,g,k,per]=R;
-  if(per==null){const B=BFN[k]||['✨',''];return {n,g,mx:5,buf:k,d:v=>v?`Auto-activates ${B[0]} ${B[1]} every 28s for ${jbDur(v)}s`:`${B[0]} ${B[1]} (auto every 28s)`,ap:(st,v)=>{(st.jbuf=st.jbuf||[]).push([k,jbDur(v)])}}}
-  const u=JMODU[k]??'%';return {n,g,mx:10,d:v=>`${JMODN[k]} +${Math.round(per*v*10)/10}${u}`,ap:(st,v)=>{if(k==='cd')st.cd*=1-per*v/100;else applyMod(st,k,per*v)}}}
-const jpqs=jid=>[0,1].filter(i=>jpq(jid,i));
+function jpq(jid,i){const L=JPS[jid];const R=L&&L[+i||0];if(!R)return null;const [n,g,k,per,mx]=R;const u=JMODU[k]??'%';
+  return {n,g,mx,d:v=>`${JMODN[k]} +${Math.round(per*v*10)/10}${u}`,ap:(st,v)=>{if(k==='cd')st.cd*=1-per*v/100;else applyMod(st,k,per*v)}}}
+const jpqs=jid=>(JPS[jid]||[]).map((_,i)=>i);
 const jbDur=v=>4+1.2*v;
 function jbTick(dt){const L=G.st&&G.st.jbuf;if(!L||!L.length||G.coop)return;G.jbT=(G.jbT??6)-dt;if(G.jbT<=0){G.jbT=28;L.forEach((B,i)=>ultLater(i*1.5,()=>{try{bfOn(B[0],B[1],'#ffe27a')}catch(e){}}))}}
 /* 招式改造: 每種招式 3 個改造, 點滿招式後選 1 個 (換選免費) */
@@ -1346,11 +1459,11 @@ const genRows=()=>{const o=[];JT_ROWS.forEach((rs,t)=>{for(const r of rs)o.push(
 const genSpent=()=>{let n=0;for(const k in (SV.jst||{}))if(k.startsWith('p:'))n+=SV.jst[k]||0;return n};
 const genOpen=t=>jobTier()>=t&&genSpent()>=JT_REQ[t];
 function jtSpent(){let n=0;for(const k in (SV.jst||{})){if(k.startsWith('js:'))continue;const v=SV.jst[k]||0;n+=/^(m|rk):/.test(k)?(v?1:0):v}return n}
-const jtSkills=()=>chain(SV.job).filter(id=>id!=='novice'||SV.job==='novice').slice().reverse().flatMap(id=>[...(JM[id].sk||[]),...(styOf(id)?styOf(id).sk:[])].filter(Boolean));
+const jtSkills=()=>chain(SV.job).filter(id=>id!=='novice'||SV.job==='novice').slice().reverse().flatMap(id=>[...(JM[id].sk||[]),...(JSTY[id]||[]).flatMap(S=>S.sk)].filter(Boolean));
 function jtNode(id){const [p,a]=id.split(':'),cur=rtCur();
-  if(p==='k'){const s=SKL[a];if(!s)return null;const pr=skPre(s);return {max:skMax(s),open:chain(SV.job).includes(s.job)&&styOn(s)&&(!pr||jsr('k:'+pr.id)>=3),pre:pr}}
-  if(p==='q'){const J=JM[a],qi=+id.split(':')[2]||0,Q=jpq(a,qi);if(!Q)return null;const s0=(J.sk||[])[0];if(qi){const Q0=jpq(a,0);return {max:Q.mx,open:chain(SV.job).includes(a)&&jsr('q:'+a+':0')>=3,pre:Q0}}return {max:Q.mx,open:chain(SV.job).includes(a)&&(!s0||jsr('k:'+s0.id)>=3),pre:s0}}
-  if(p==='m'){const s=SKL[a];return s&&SKMOD[s.k]?{max:3,pick:1,open:chain(SV.job).includes(s.job)&&styOn(s)&&jsr('k:'+a)>=skMax(s)}:null}
+  if(p==='k'){const s=SKL[a];if(!s)return null;const pr=skPre(s);return {max:skMax(s),open:chain(SV.job).includes(s.job)&&(!pr||jsr('k:'+pr.id)>=skPreLv(s)),pre:pr,plv:skPreLv(s)}}
+  if(p==='q'){const J=JM[a],qi=+id.split(':')[2]||0,Q=jpq(a,qi);if(!Q)return null;const s0=(J.sk||[])[0];if(qi){const Q0=jpq(a,qi-1);return {max:Q.mx,open:chain(SV.job).includes(a)&&jsr('q:'+a+':'+(qi-1))>=3,pre:Q0}}return {max:Q.mx,open:chain(SV.job).includes(a)&&(!s0||jsr('k:'+s0.id)>=3),pre:s0}}
+  if(p==='m'){const s=SKL[a];return s&&SKMOD[s.k]?{max:3,pick:1,open:chain(SV.job).includes(s.job)&&jsr('k:'+a)>=skMax(s)}:null}
   if(p==='p'){const P=JP[a],r=genRows().find(r=>r.nodes.includes(a));return P&&r?{max:P[2],open:genOpen(r.t)}:null}
   if(p==='js')return JSTY[a]?{max:3,pick:1,open:1}:null;return null;
   if(p==='r')return {max:1,open:!cur||cur===a};
@@ -1365,10 +1478,11 @@ function jstAdd(id,d){const N=jtNode(id);if(!N)return false;SV.jst=SV.jst||{};co
 function jstPick(id,v){const N=jtNode(id);if(!N||!N.pick)return false;SV.jst=SV.jst||{};const cur=jsr(id);if(cur===v){delete SV.jst[id];jtFix();return true}if(!N.open)return false;if(!cur&&SV.tpe-jtSpent()<=0)return false;SV.jst[id]=v;return true}
 function rtSet(b){SV.jst=SV.jst||{};for(const x of ROUTES)if(x!==b)for(const k of Object.keys(SV.jst))if(k==='r:'+x||k.startsWith('rs:'+x+':')||k==='rk:'+x||k==='rc:'+x)delete SV.jst[k];if(ROUTES.includes(b)&&!jsr('r:'+b)){if(SV.tpe-jtSpent()<=0)return false;SV.jst['r:'+b]=1}return true}
 function jstMig3(){if(!(SV.jstV>=2)||SV.jstV>=3)return;SV.jstV=3;const J=SV.jst||{};const b=ROUTES.find(x=>J['r:'+x]);if(b)SV.styDef=b;for(const k of Object.keys(J))if(/^(r|rs|rk|rc):/.test(k))delete J[k];SV.styNew=1;SV.bm=SV.bm||{};SV.bm.balance=Math.max(...['balance','melee','ranged','area','crit'].map(x=>SV.bm[x]||0))}
-function jstMigrate(){jstMig3();if(SV.jstV>=2)return;SV.jstV=2;SV.jstMig=1;const had=Object.keys(SV.jst||{}).length;SV.jst={};const b=(SV.builds||{})[(JM[SV.job]||{}).line];if(ROUTES.includes(b)&&(SV.tpe||0)>0)SV.jst['r:'+b]=1;if(had)SV.jstNote=2}
+function jstMig4(){if(!(SV.jstV>=3)||SV.jstV>=4)return;SV.jstV=4;const J=SV.jst||{};for(const k of Object.keys(J))if(/^q:/.test(k))delete J[k]}
+function jstMigrate(){jstMig3();jstMig4();if(SV.jstV>=2)return;SV.jstV=2;SV.jstMig=1;const had=Object.keys(SV.jst||{}).length;SV.jst={};const b=(SV.builds||{})[(JM[SV.job]||{}).line];if(ROUTES.includes(b)&&(SV.tpe||0)>0)SV.jst['r:'+b]=1;if(had)SV.jstNote=2}
 function jstApply(st){jstMigrate();if(SV.jmode!=='manual'&&SV.tpe-jtSpent()>0)try{jstAutoStyle(null,true)}catch(e){}const ok=new Set(chain(SV.job)),cb=curBuild();st.skn={};
   for(const id in (SV.jst||{})){const v=SV.jst[id];if(!v)continue;const [p,a,i]=id.split(':');
-    if(p==='k'){const s=SKL[a];if(s&&ok.has(s.job)&&styOn(s)){st.skn[s.id]=v*5/skMax(s);if(v>=skMax(s))(st.skm=st.skm||{})[s.id]=1}}
+    if(p==='k'){const s=SKL[a];if(s&&ok.has(s.job)){st.skn[s.id]=v*5/skMax(s);if(v>=skMax(s))(st.skm=st.skm||{})[s.id]=1}}
     else if(p==='q'){const Q=jpq(a,i);if(Q&&ok.has(a))Q.ap(st,Math.min(v,Q.mx))}
     else if(p==='p'){const P=JP[a];if(P)P[4](st,v)}
     else if(p==='rs'&&a===cb){const R=rtOf(SV.job,a),k=R&&R.st[+i];if(k&&RST[k[1]])RST[k[1]][2](st,v)}}
@@ -1438,7 +1552,7 @@ const JPN={sw:{atk:"Sword Practice",hp:"Knight's Physique",crit:"See Weak Points
 const jpName=pk=>((JPN[JM[SV.job].line]||{})[pk])||JP[pk][0];
 const jtB=(sel,cls,c,g,nm,sub,attr)=>`<button class="jtn${cls}${jtSel===sel?' sel':''}" ${attr} style="--c:${c}"><i>${g}</i><b>${nm}</b>${sub!==''?`<small>${sub}</small>`:''}</button>`;
 function jtSkHTML(){let h='';for(const jid of chain(SV.job).filter(id=>id!=='novice'||SV.job==='novice').slice().reverse()){const J=JM[jid];
-  h+=`<div class="jsk"><div class="jskh">${TIERN[J.tier]||''}・${J.n}</div><div class="jskr">${[...(J.sk||[]),...(styOf(jid)?styOf(jid).sk:[])].filter(Boolean).map(s=>{const v=jsr('k:'+s.id),mx=skMax(s),full=v>=mx,mv=jsr('m:'+s.id);
+  h+=`<div class="jsk"><div class="jskh">${TIERN[J.tier]||''}・${J.n}</div><div class="jskr">${[...(J.sk||[]),...(JSTY[jid]||[]).flatMap(S=>S.sk)].filter(Boolean).map(s=>{const v=jsr('k:'+s.id),mx=skMax(s),full=v>=mx,mv=jsr('m:'+s.id);
     return `<div class="jskc">${jtB('k:'+s.id,`${v?' on':''}${full?' mx':''}`,s.c,s.g,s.n,`${v}/${mx}`,`data-jtn="k:${s.id}"`)}<div class="jmods${full?'':' lock'}">${(SKMOD[s.k]||[]).map((m,i)=>`<button class="jmod${mv===i+1?' on':''}${jtSel==='m:'+s.id+'#'+(i+1)?' sel':''}" data-jtp="m:${s.id}#${i+1}" style="--c:${s.c}" title="${m[0]}">${full?m[1]:'🔒'}</button>`).join('')}</div></div>`}).join('')}${jpqs(jid).map(i=>{const Q=jpq(jid,i),id='q:'+jid+':'+i,N=jtNode(id),v=jsr(id);return `<div class="jskc">${jtB(id,`${v?' on':''}${v>=Q.mx?' mx':''}${N&&N.open?'':' lock'}`,'#ffe27a',N&&N.open?Q.g:'🔒',Q.n,`${v}/${Q.mx}`,`data-jtn="${id}"`)}</div>`}).join('')}</div></div>`}
   return h}
 function jtRtHTML(){const cur=rtCur(),ln=(JM[SV.job]||{}).line;let h=`<div class="rtg">`;
@@ -1455,7 +1569,7 @@ function jtGenHTML(){let h='<div class="jtgrid">';genRows().forEach((r,ri)=>{con
 function jtDet(){const left=SV.tpe-jtSpent();if(!jtSel)return `<p class="note jthint">👆 Tap an icon for info｜tap again = +1</p>`;
   const [id,pv]=jtSel.split('#'),[p,a,i]=id.split(':'),N=p==='ks'||p==='el'?{open:1,max:1}:jtNode(id);if(!N)return '';const v=jsr(id);let ic='',t='',d='',btn='';
   const plus=`<button class="btn sm" data-jtadd="${id}" ${N.open&&left>0&&v<N.max?'':'disabled'}>+1</button><button class="btn sm ghost" data-jtsub="${id}" ${v>0?'':'disabled'}>－1</button>`;
-  if(p==='k'){const s=SKL[a],mx=skMax(s),pr=skPre(s);ic=s.g;t=s.n;d=`Each pt: damage +${50/mx}%｜every ${mx*2/5} pts → +1 level when learned in a run (max Lv3), shows up more often｜${mx} pts → cooldown −15%, 🔓 upgrade${pr&&!N.open?`<br>🔒 ${pr.n} Lv3`:''}`;btn=plus}
+  if(p==='k'){const s=SKL[a],mx=skMax(s),pr=skPre(s);ic=s.g;t=s.n;d=`Each pt: damage +${50/mx}%｜every ${mx*2/5} pts → +1 level when learned in a run (max Lv3), shows up more often｜${mx} pts → cooldown −15%, 🔓 upgrade${pr&&!N.open?`<br>🔒 ${pr.n} Lv${N.plv||3}`:''}`;btn=plus}
   else if(p==='q'){const Q=jpq(a,i);ic=Q.g;t=Q.n;d=`${Q.d(v)}${v<Q.mx?`<br>+1 → ${Q.d(v+1)}`:''}${N.open?'':`<br>🔒 ${N.pre?N.pre.n:''} Lv3`}`;btn=plus}
   else if(p==='m'){const s=SKL[a],m=SKMOD[s.k][+pv-1];ic=m[1];t=`${s.n} → ${m[0]}`;d=m[2]+(N.open?'':`<br>🔒 Max ${s.n} to ${skMax(s)}`);btn=`<button class="btn sm" data-jtpk="${jtSel}" ${N.open&&(v||left>0)?'':'disabled'}>${v===+pv?"Cancel":"Pick this"}</button>`}
   else if(p==='p'){const P=JP[a];ic=P[1];t=jpName(a);d=`${v?P[3](v):"Not learned"}${v<P[2]?`<br>+1 → ${P[3](v+1)}`:''}`;btn=plus}
@@ -3454,7 +3568,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"Achievements to claim","Claim Dog Bones in the <b>\"Achievements\"</b> tab; spend them on outfits, coats or pet eggs.")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.95.0';
+const VERSION='0.96.0';
 /* 版本檢查: 只在主城, 沒有任何視窗開著時才提醒, 絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3468,6 +3582,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.96.0',d:'12/03',t:'每個職業技能重新設計（對照 RO 原職業）',items:[['新增','每個職業都有自己的完整技能組：主動招式 8～19 個（RO 原職業技能改成狗狗版）＋1～3 個職業專屬被動'],['調整','3 個流派的招式都能點，不用先選流派'],['調整','局內只會出現已經學會的招式（還沒點的不會跳出來）'],['調整','被動改成每個職業各自的（例：長槍精通、騎乘精通），舊的被動點數已自動退回']]},
  {v:'0.95.0',d:'12/03',t:'技能樹大改版（參考 RO）',items:[['調整','攻擊招式最高 10 級（輔助類 5 級）：每點傷害效果變一半、點滿總效果更高；每 4 點 → 局內學到時 +1 級'],['新增','每個職業多 2 個職業技能：精通／專長類被動（傷害、爆擊、回復、冷卻…）＋增益（局內每 28 秒自動開，例如雙手快攻、集中、魔力增幅）'],['新增','前置技能：流派第 2 招要第 1 招 Lv3；職業技能要職業招 Lv3，第 2 個要第 1 個 Lv3'],['新增','💎 強化核心：10 轉 Lv 100 以後每升 1 級得 1 點，強化任一招式（每級 +2% 傷害，最多 20 級）'],['調整','卡片副本：魔王卡改成 20%，沒掉給 15 個卡片碎片，5 次一定掉'],['調整','天空之城推薦等級 60 → 55，怪物變弱一點']]},
  {v:'0.94.1',d:'12/03',t:'必殺技冷卻縮短・前期減壓',items:[['調整','必殺技冷卻：一～三轉 90 → 45 秒、四轉 75 → 50 秒，開局 15 秒就能放'],['調整','幽暗森林、熔岩洞窟變簡單一點；樹蛛、石像鬼、玩具箱怪傷害降低；等級壓制每級 2% → 1.5%'],['修正','Job 經驗顯示超過門檻卻沒升級（例如 90438/60520）：回到城鎮會自動補升級']]},
  {v:'0.94.0',d:'12/03',t:'爽感強化',items:[['新增','一轉～三轉也有必殺技（依職業線，冷卻 90 秒，越後面越強）；四轉換成專屬必殺技'],['調整','第 4～6 關怪物變弱一點，不會一直卡關；等級壓制改成低 8 級以內不影響'],['調整','傷害數字：同一個位置的數字合併成一個，畫面不再被數字蓋滿'],['新增','短時間大量擊殺跳出「💥 連殺！」＋震動音效；打倒關卡魔王有慢動作＋閃光']]},

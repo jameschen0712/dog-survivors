@@ -502,6 +502,119 @@ const JM={},SKL={};
 /* 職業平衡（V0.24 模擬結果）：太弱的職業招式加傷害，太強的稍微降 */
 const JTUNE={"priest":0.88,"smith":0.92,"sage":1.06,"hunter":0.88,"dancer":2.0,"alch":0.94,"assassin":1.5,"crus":0.95,"wizard":0.95,"bard":1.46,"monk":1.5,"rogue":1.1,"snov2":0.78,"gun2":2.3,"dknight":1.156,"wander":0.835,"bishop":0.47,"genetic":0.482,"guard":0.747,"maestro":0.805,"fist":0.75,"snov4":0.658,"gun4":0.645,"hwiz":0.93,"clown":1.5,"champ":1.59,"stalker":2,"snov3":0.93,"gun3":1.33,"sniper":0.95,"diva":1.43,"hpriest":0.92,"creator":0.85,"across":1.21,"mage":0.7,"merch":0.85,"snov":0.9,"gun":1.15,"sword":0.95,"archer":1.25,"aco":1.5,"savant":1.3,"chaser":0.771,"elem":0.759,"gcross":0.777,"mech":0.977,"ranger":0.725,"star":0.832,"thief":1.5};
 for(const r of JOBS){const j={id:r[0],n:r[1],line:r[2],tier:r[3],p:r[4],c:r[5],acc:r[6]};j.sk=r[7].map((s,i)=>{const o={id:r[0]+'_'+i,n:s[0],g:s[1],k:s[2],c:s[3],x:s[4]||{},m:TM[r[3]]*(JTUNE[r[0]]||1),sig:i===0,job:r[0]};SKL[o.id]=o;return o});JM[j.id]=j}
+/* RO 對照補齊：每個職業依 RO 同位職業的技能表補上的主動技（[名稱,圖示,招式種類,顏色,{mx:最高等級,pre:[前置招序號,等級],bf:增益}]） */
+const JADD={
+ novice:[['裝死','😵','buff','#d8d0c0',{bf:'guard',mx:5}]],
+ sword:[['致命撲擊','💢','charge','#ff8a5a',{mx:5,pre:[0,5]}]],
+ knight:[['衝鋒撲擊','🐎','dash','#ffcf7a',{mx:5,pre:[1,3]}]],
+ lknight:[['氣刃','🗡️','buff','#ffe27a',{bf:'atk',mx:5}],['格擋','🛡️','counter','#9fd3ff',{mx:10,pre:[0,3]}],['撕裂撲擊','🩸','bash','#ff6a6a',{mx:5,pre:[1,3]}],['要害突刺','🎯','wave','#cfe3ff',{mx:10,pre:[0,5]}]],
+ dknight:[['音速衝擊波','〰️','wave','#9fd3ff',{mx:10}],['旋風斬','🌪️','burst','#bfefff',{mx:5,pre:[1,3]}],['烈焰爆破','💥','nova','#ff7a2e',{mx:5,pre:[0,3]}],['幻影突刺','👻','pierce','#cfe3ff',{mx:5,pre:[1,5]}],['冰霜吐息','❄️','breath','#9fe0ff',{mx:10,pre:[0,5]}],['魔刃','✨','buff','#c9a2ff',{bf:'atk',mx:10}],['全力衝刺','🔥','buff','#ff9a6a',{bf:'speed',mx:5,pre:[7,3]}]],
+ crus:[['治療舔舔','💚','heal','#9bffb0',{mx:10}],['盾牌反射','🪞','counter','#9fd3ff',{mx:10,pre:[1,3]}],['防禦光環','🔰','buff','#ffe27a',{bf:'guard',mx:5,pre:[3,3]}],['長槍快攻','⏩','buff','#ffcf7a',{bf:'haste',mx:10}]],
+ paladin:[['天降聖十字','✝️','holy','#fff3b0',{mx:5,pre:[0,3]}],['捨身一擊','💔','charge','#ff6a6a',{mx:5,pre:[1,3]}],['戰鬥頌歌','📯','buff','#ffe27a',{bf:'atk',mx:10}]],
+ guard:[['月光斬','🌙','burst','#cfe3ff',{mx:5}],['砲擊長槍','📏','pierce','#ffe27a',{mx:5,pre:[1,3]}],['消失之點','💫','wave','#9fd3ff',{mx:10,pre:[1,5]}],['極限一擊','💢','charge','#ff8a5a',{mx:5,pre:[0,3]}],['大地震盾','🪨','nova','#c8a86a',{mx:5,pre:[0,5]}],['創世光線','🌟','holy','#fff6b0',{mx:10,pre:[1,5]}],['王者鼓舞','👑','buff','#ffd36b',{bf:'atk',mx:5}],['威嚴','🦁','buff','#ffcf7a',{bf:'guard',mx:5,pre:[8,3]}]],
+ mage:[['火焰牆','🧱','trap','#ff7a2e',{mx:10}],['冰凍術','🧊','bolt','#9fe0ff',{mx:10,pre:[1,3]}],['念力彈','🔮','ball','#c9a2ff',{mx:10}],['靈魂打擊','👻','bolt','#d8c8ff',{mx:10,pre:[5,3]}],['雷暴','⛈️','storm','#ffe45a',{mx:10,pre:[2,5]}],['安全屏障','🔰','buff','#9fd3ff',{bf:'guard',mx:10}],['石化凝視','🗿','mark','#c8c0b0',{mx:10,pre:[1,5]}],['魔力外衣','🧥','buff','#a8c8ff',{bf:'guard',mx:5,pre:[8,3]}]],
+ wizard:[['大地尖刺','🪨','rain','#c8a86a',{mx:5}],['大地隆起','⛰️','nova','#c8a86a',{mx:5,pre:[3,3]}],['冰霜新星','❄️','nova','#9fe0ff',{mx:10,pre:[0,3]}],['雷球','⚡','ball','#ffe45a',{mx:10,pre:[2,3]}],['水球連發','💧','bolt','#7fc8ff',{mx:5,pre:[0,3]}],['泥沼','🟫','mark','#a88a5a',{mx:5}],['烈焰環','🔥','burst','#ff7a2e',{mx:10,pre:[1,3]}]],
+ elem:[['赤紅隕岩','☄️','meteor','#ff6a3a',{mx:5}],['地獄烈焰','🔥','ball','#ff4a2a',{mx:5,pre:[2,3]}],['彗星','🌠','meteor','#c9a2ff',{mx:5,pre:[2,5]}],['冰霧','🌫️','storm','#bfefff',{mx:5,pre:[1,3]}],['冰霜爆','❄️','nova','#9fe0ff',{mx:5,pre:[5,3]}],['連鎖閃電','⚡','chain','#ffe45a',{mx:5}],['大地裂痕','🪨','wave','#c8a86a',{mx:5,pre:[0,3]}],['生命汲取','💉','bolt','#ff6a8a',{mx:5}],['強化術','📈','buff','#c9a2ff',{bf:'atk',mx:5}],['魔法認知','🧠','buff','#ffd36b',{bf:'crit',mx:5,pre:[10,3]}],['白色監牢','⬜','mark','#ffffff',{mx:5}]],
+ hwiz:[['重力場','🌀','aura','#8a6ad8',{mx:5,pre:[0,3]}],['念力連彈','🔮','rain','#c9a2ff',{mx:5,pre:[0,3]}],['魔力增幅','📈','buff','#c9a2ff',{bf:'atk',mx:10}],['法杖重擊','🪄','bash','#d8c8ff',{mx:5}]],
+ star:[['冰晶塵暴','💎','storm','#bfefff',{mx:5,pre:[1,3]}],['大地之墓','🪦','rain','#c8a86a',{mx:5}],['雷神之槍','🔱','lov','#ffe45a',{mx:10,pre:[0,3]}],['火焰足跡','👣','aura','#ff7a2e',{mx:5}],['心靈波','🌊','wave','#d8a8ff',{mx:5,pre:[4,3]}],['劇毒雲','☁️','trap','#9be36b',{mx:5,pre:[3,3]}],['魔拳','👊','buff','#c9a2ff',{bf:'atk',mx:10}],['元素徽章','🔆','buff','#ffd36b',{bf:'crit',mx:5,pre:[8,3]}]],
+ sage:[['地刺術','🪨','rain','#c8a86a',{mx:5}],['洪水領域','🌊','aura','#7fc8ff',{mx:5,pre:[0,3]}],['亂數魔法','🎲','meteor','#ff9ad8',{mx:10,pre:[1,5]}],['魔力吸收','🌀','counter','#c9a2ff',{mx:5}],['屬性附魔','🔥','buff','#ff9a6a',{bf:'atk',mx:5,pre:[1,3]}]],
+ savant:[['雙重魔彈','✨','bolt','#d8c8ff',{mx:5,pre:[0,3]}],['蛛網束縛','🕸️','mark','#d8d0c0',{mx:5}],['預知','🔮','buff','#c9a2ff',{bf:'haste',mx:5}],['心靈破壞','🧠','nova','#ff9ad8',{mx:5,pre:[1,3]}],['迷霧','🌫️','aura','#c8d0d8',{mx:5,pre:[3,3]}]],
+ archer:[['擊退箭','💨','bowl','#9be36b',{mx:5,pre:[0,3]}]],
+ hunter:[['捕獸夾','🪤','mark','#c8a86a',{mx:5}],['爆裂地雷','💣','trap','#ff7a2e',{mx:5,pre:[0,3]}],['冰凍陷阱','🧊','trap','#9fe0ff',{mx:5,pre:[0,3]}],['睡眠粉','💤','aura','#d8c8ff',{mx:5,pre:[2,3]}]],
+ sniper:[['貫穿狙擊','🎯','pierce','#9be36b',{mx:5,pre:[0,5]}]],
+ ranger:[['迷彩','🌿','buff','#7fd3a0',{bf:'crit',mx:5}],['戰狼突擊','🐺','dash','#c8b8a0',{mx:5}],['狼咬','🦷','mark','#ff6a6a',{mx:5,pre:[3,3]}],['火焰陷阱','🔥','trap','#ff7a2e',{mx:5}],['寒冰陷阱','❄️','trap','#9fe0ff',{mx:5,pre:[5,3]}],['恐懼之風','🌬️','buff','#bfefff',{bf:'haste',mx:5,pre:[1,3]}],['無限','♾️','buff','#ffd36b',{bf:'atk',mx:5,pre:[2,3]}]],
+ bard:[['旋律打擊','🎵','arrow','#ffb0e0',{mx:5}],['噪音漩渦','🌀','storm','#d8a8ff',{mx:5,pre:[0,3]}],['魔法弦律','🎻','buff','#c9a2ff',{bf:'haste',mx:10}],['完美樂譜','📜','buff','#ffe27a',{bf:'guard',mx:10,pre:[4,3]}],['生命之歌','💗','buff','#9bffb0',{bf:'regen',mx:10,pre:[4,3]}]],
+ dancer:[['甩鞭箭','🏹','arrow','#ffb0e0',{mx:5}],['幸運之舞','🍀','buff','#9be36b',{bf:'crit',mx:10}],['專注芭蕾','🩰','buff','#ffcf7a',{bf:'haste',mx:10,pre:[3,3]}],['魅力之吻','💋','buff','#ff9ad8',{bf:'regen',mx:10,pre:[3,3]}],['慢舞','🐢','mark','#9fd3ff',{mx:10}],['炫目舞','✨','nova','#ffe27a',{mx:5,pre:[0,3]}]],
+ clown:[['自由之歌','🕊️','buff','#bfefff',{bf:'speed',mx:5}],['庇護樂章','🎼','buff','#ffe27a',{bf:'guard',mx:5,pre:[2,3]}]],
+ maestro:[['回音爆','📣','ball','#ffb0e0',{mx:5}],['金屬音','🔔','bolt','#d8d0c0',{mx:10,pre:[2,3]}],['暴雨樂章','🌧️','shower','#7fc8ff',{mx:5,pre:[1,3]}],['風車疾走','🌬️','buff','#bfefff',{bf:'speed',mx:5}],['回聲之歌','🔊','buff','#ffe27a',{bf:'guard',mx:5,pre:[5,3]}],['女神之歌','👼','buff','#9bffb0',{bf:'regen',mx:5,pre:[5,3]}],['絕望之歌','🖤','mark','#8a6ad8',{mx:5,pre:[0,3]}]],
+ diva:[['連珠飛吻','💋','arrow','#ff9ad8',{mx:10,pre:[1,3]}],['命運飛牌','🃏','boomer','#ffe27a',{mx:5}],['自由之舞','🕊️','buff','#bfefff',{bf:'speed',mx:5}]],
+ wander:[['回音之舞','📣','ball','#ffb0e0',{mx:5}],['尖銳音','🔔','bolt','#d8d0c0',{mx:10,pre:[2,3]}],['暴雨之舞','🌧️','shower','#7fc8ff',{mx:5,pre:[1,3]}],['搖擺舞','💃','buff','#ffcf7a',{bf:'haste',mx:5}],['月光小夜曲','🌙','buff','#d8c8ff',{bf:'atk',mx:5,pre:[5,3]}],['戀人交響曲','💞','buff','#ff9ad8',{bf:'guard',mx:5,pre:[5,3]}],['海妖之聲','🧜','mark','#7fc8ff',{mx:5,pre:[0,3]}]],
+ aco:[['聖光顯現','🔆','nova','#fff3b0',{mx:5}],['風之結界','🌬️','buff','#bfefff',{bf:'guard',mx:5,pre:[0,3]}],['十字印記','✚','mark','#fff3b0',{mx:10,pre:[1,3]}],['緩速術','🐢','aura','#9fd3ff',{mx:10}]],
+ priest:[['驅散亡靈','👻','holy','#fff3b0',{mx:10,pre:[0,3]}],['聖母頌','🎶','buff','#9bffb0',{bf:'regen',mx:5}],['榮耀頌','🌟','buff','#ffe27a',{bf:'crit',mx:5,pre:[3,3]}],['神之手','🙌','buff','#ffd36b',{bf:'atk',mx:5,pre:[3,3]}],['神諭沉默','🤫','mark','#d8d0c0',{mx:10}],['聖光屏障','🔰','buff','#fffbe0',{bf:'guard',mx:10,pre:[1,3]}]],
+ hpriest:[],
+ bishop:[['聖光審判','⚖️','rain','#fff3b0',{mx:10,pre:[0,3]}],['再生之光','💚','buff','#9bffb0',{bf:'regen',mx:5}],['群體庇護','🛡️','buff','#fffbe0',{bf:'guard',mx:10,pre:[3,3]}],['生命之樹','🌳','sanct','#9be36b',{mx:5,pre:[3,3]}],['聖詠','🎶','mark','#fff3b0',{mx:10}],['靜默','🤫','nova','#d8d0c0',{mx:5,pre:[1,3]}],['贖罪之刃','🗡️','buff','#ffe27a',{bf:'crit',mx:5,pre:[6,3]}]],
+ monk:[['終極肉球拳','💥','asura','#ff6a4a',{mx:5,pre:[0,5]}],['發勁','✋','bash','#ffb36b',{mx:5,pre:[1,3]}],['四連拳','👊','flurry','#ffb36b',{mx:5,pre:[0,3]}],['猛龍拳','🐉','charge','#ff7a2e',{mx:5,pre:[4,3]}],['縮地','💨','dash','#ffcf7a',{mx:5}]],
+ champ:[['冰河拳','🧊','bash','#9fe0ff',{mx:5,pre:[1,3]}],['禪','🧘','buff','#ffe27a',{bf:'atk',mx:5}]],
+ fist:[['飛拳','🥊','bowl','#ffb36b',{mx:10}],['大地震擊','🌋','nova','#c8a86a',{mx:5,pre:[0,3]}],['獅吼','🦁','wave','#ffcf7a',{mx:5,pre:[2,3]}],['龍連擊','🐉','combo','#ff7a2e',{mx:10}],['崩天擊','💢','bash','#ff6a4a',{mx:10,pre:[5,3]}],['昇龍','🔥','buff','#ff9a6a',{bf:'atk',mx:10}],['新月肘','🌙','counter','#cfe3ff',{mx:5,pre:[7,3]}],['咒縛陣','⭕','mark','#8a6ad8',{mx:5}]],
+ merch:[['大聲吆喝','📢','buff','#ffd36b',{bf:'atk',mx:5}]],
+ smith:[['全力揮擊','💪','buff','#ffb36b',{bf:'crit',mx:5,pre:[0,3]}],['力量提升','⬆️','buff','#ffd36b',{bf:'atk',mx:5,pre:[2,3]}]],
+ wsmith:[['極限力量','💪','buff','#ff9a6a',{bf:'atk',mx:5}],['粉碎打擊','🔨','mark','#c8c0b0',{mx:10,pre:[0,3]}]],
+ mech:[['火箭拳','🚀','bowl','#ffb36b',{mx:5}],['火焰噴射器','🔥','breath','#ff7a2e',{mx:5,pre:[1,3]}],['冷凍噴射','❄️','breath','#9fe0ff',{mx:5,pre:[3,3]}],['迴力斧','🪓','boomer','#d8d0c0',{mx:5}],['強力揮斧','🪓','bash','#ffb36b',{mx:10,pre:[5,3]}],['熔岩流','🌋','aura','#ff6a3a',{mx:5,pre:[3,3]}],['機甲自爆','💥','nova','#ff6a4a',{mx:5,pre:[1,5]}],['中和屏障','🔰','buff','#9fd3ff',{bf:'guard',mx:5}],['機甲加速','⚙️','buff','#ffcf7a',{bf:'speed',mx:5,pre:[9,3]}]],
+ alch:[['藥水投擲','🧪','heal','#9bffb0',{mx:5}],['海洋球','🫧','trap','#7fc8ff',{mx:5,pre:[0,3]}]],
+ creator:[['濃縮藥水','💊','heal','#9bffb0',{mx:10}],['全面防護','🧥','buff','#ffe27a',{bf:'guard',mx:5,pre:[2,3]}]],
+ genetic:[['推車龍捲','🌪️','burst','#ffcf7a',{mx:10,pre:[1,3]}],['惡魔之火','🔥','aura','#ff6a3a',{mx:5}],['荊棘牆','🌵','trap','#7fd3a0',{mx:5,pre:[0,3]}],['吸血植物','🌱','mark','#9be36b',{mx:5,pre:[0,3]}],['推車加速','🛒','buff','#ffcf7a',{bf:'speed',mx:5}]],
+ thief:[['撒沙','⏳','nova','#d8c098',{mx:5}],['後跳','💨','dash','#d8d0c0',{mx:5}],['順手牽羊','💰','coin','#ffd36b',{mx:10,pre:[0,3]}]],
+ assassin:[['地牙','🦷','pierce','#c9a2ff',{mx:5,pre:[0,3]}],['毒爆','☠️','mark','#9be36b',{mx:10,pre:[1,3]}],['毒反擊','🐍','counter','#9be36b',{mx:10}],['毒刃投擲','🗡️','arrow','#9be36b',{mx:5}]],
+ across:[],
+ gcross:[['幻影威脅','👻','nova','#c9a2ff',{mx:5}],['暗影幻象','🌑','dash','#8a6ad8',{mx:5,pre:[0,3]}],['毒壓','☠️','bash','#9be36b',{mx:5}],['毒煙','💨','storm','#9be36b',{mx:5,pre:[4,3]}],['幻覺步','👣','buff','#c9a2ff',{bf:'speed',mx:5}],['武器格擋','⚔️','counter','#9fd3ff',{mx:5,pre:[1,3]}]],
+ rogue:[['雙連射','🏹','arrow','#9be36b',{mx:10}],['盲目衝擊','🙈','nova','#d8c098',{mx:5,pre:[0,3]}],['卸甲','🛡️','mark','#c8c0b0',{mx:5,pre:[1,3]}]],
+ stalker:[['潛行','🥷','buff','#8a6ad8',{bf:'speed',mx:5}]],
+ chaser:[['致命威脅','💀','burst','#c9a2ff',{mx:10}],['假面詛咒','🎭','mark','#ff9ad8',{mx:5,pre:[0,3]}],['人孔陷阱','🕳️','trap','#8a8a8a',{mx:5}],['血之狂熱','🩸','buff','#ff6a6a',{bf:'atk',mx:5,pre:[1,3]}],['完全隱身','🌫️','buff','#c8d0d8',{bf:'guard',mx:5}],['複製','📋','bolt','#d8c8ff',{mx:10,pre:[1,5]}]],
+ snov:[['幼犬怒吠','💥','burst','#ff9a6a',{mx:10}],['幼犬治療','💚','heal','#9bffb0',{mx:10}],['幼犬金幣','💰','coin','#ffd36b',{mx:10,pre:[1,3]}],['幼犬雙擊','✌️','flurry','#c9a2ff',{mx:10,pre:[1,3]}],['幼犬祝福','🙏','buff','#ffe27a',{bf:'atk',mx:10}],['幼犬加速','💨','buff','#bfefff',{bf:'speed',mx:10,pre:[7,3]}]],
+ snov2:[['天使救我','😇','heal','#fff3b0',{mx:5}]],
+ snov3:[['超越','🌟','buff','#ffd36b',{bf:'atk',mx:5}]],
+ snov4:[],
+ gun:[['魔法子彈','🔮','bolt','#c9a2ff',{mx:5}],['靶心','🎯','charge','#ff6a6a',{mx:5,pre:[0,3]}],['閃光彈','💫','nova','#fff27a',{mx:5}],['彈幣','🪙','coin','#ffd36b',{mx:5}],['背水一戰','🔥','buff','#ff9a6a',{bf:'atk',mx:5,pre:[1,3]}],['精準射擊','🎯','buff','#9be36b',{bf:'crit',mx:5}]],
+ gun2:[['全彈轟擊','💥','charge','#ff7a2e',{mx:10,pre:[1,3]}],['穿透傷','🩸','pierce','#ff6a6a',{mx:5,pre:[0,3]}],['繳械射擊','🔫','mark','#c8c0b0',{mx:5}]],
+ gun3:[['火之舞','🔥','nova','#ff7a2e',{mx:5}],['迴旋擊退','🌀','bowl','#ffcf7a',{mx:5,pre:[0,3]}],['束縛陷阱','🪤','trap','#c8a86a',{mx:5,pre:[1,3]}],['連發狂熱','⏩','buff','#ffcf7a',{bf:'haste',mx:5}]],
+ gun4:[['神之鎚','🔨','charge','#ffe27a',{mx:5,pre:[1,3]}],['龍尾飛彈','🐉','rain','#ff7a2e',{mx:5}],['螺旋彈','🌀','pierce','#cfe3ff',{mx:5,pre:[0,3]}],['反器材射擊','💢','bolt','#ff6a6a',{mx:5}],['快拔連射','🔫','arrow','#ffd36b',{mx:5}],['消散彈','✖️','mark','#c8c0b0',{mx:5}],['永恆連鎖','⛓️','buff','#ffe27a',{bf:'crit',mx:10}],['白金祭壇','🏛️','buff','#fffbe0',{bf:'guard',mx:5,pre:[8,3]}]]};
+/* 職業被動（RO 同位職業的精通類被動）：[名稱,圖示,加成,每點,最高等級] */
+const JPS={
+ novice:[['基本功','📘','atk',1.5,5],['急救知識','🩹','regen',.2,5]],
+ sword:[['爪術精通','⚔️','atk',1.5,10],['雙手爪術','💥','critD',3,10],['生命回復','💗','regen',.3,10]],
+ knight:[['長槍精通','📏','atk',1.5,10],['騎乘精通','🐎','spd',1.5,5]],
+ lknight:[['放鬆休息','😌','regen',.4,5],['騎士之魂','⚔️','critD',3,10]],
+ dknight:[['龍騎訓練','🐉','spd',1.5,5],['符文精通','🔣','atk',1.5,10]],
+ crus:[['信仰','✨','hp',20,10],['驅邪','🔆','atk',1,10],['神聖守護','🙏','dr',.8,10]],
+ paladin:[['聖騎精通','⚔️','atk',1,10],['守護之心','🛡️','dr',.8,10]],
+ guard:[['先鋒之力','❤️','hp',20,5],['盾牌精通','🛡️','dr',.8,10],['長槍精通','📏','atk',1,10]],
+ mage:[['魔力回復','💧','cd',1,10],['魔力親和','🔮','atk',1,10]],
+ wizard:[['元素親和','🌀','atk',1,10],['快速詠唱','⏱️','cd',1,10]],
+ elem:[['魔法書閱讀','📖','cd',1,10],['魔力範圍','⭕','area',1.5,5]],
+ hwiz:[['靈魂吸取','👻','regen',.3,10],['大魔導','🔮','atk',1,10]],
+ star:[['精靈共鳴','🧚','atk',1,5],['星辰精通','🌟','critD',3,10]],
+ sage:[['書本研究','📖','atk',2,5],['自由詠唱','🏃','spd',1.5,10],['龍學','🐲','critD',3,5]],
+ savant:[['精神轉換','💗','regen',.3,5],['學者','🎓','atk',1,10]],
+ archer:[['貓頭鷹之眼','🦉','crit',1,10],['禿鷹之眼','🦅','area',1.5,10]],
+ hunter:[['鋼鐵之鷹','🦅','atk',1.5,10],['獵獸','🐾','critD',3,10]],
+ sniper:[['狙擊精通','🎯','critD',3,10],['疾風','💨','spd',1.5,10]],
+ ranger:[['遊俠精通','🏹','atk',1,10],['陷阱研究','🪤','area',1.5,10],['狼牙','🐺','critD',3,10]],
+ bard:[['音樂課','🎵','atk',1.5,10]],
+ dancer:[['舞蹈課','💃','atk',1.5,10]],
+ clown:[['演奏精通','🎺','critD',3,10],['嗓音','🎤','atk',1,10]],
+ maestro:[['聲樂課','🎶','cd',1,10]],
+ diva:[['舞台魅力','🌟','critD',3,10],['舞者之心','💃','atk',1,10]],
+ wander:[['聲樂課','🎶','cd',1,10]],
+ aco:[['驅魔之力','🔆','atk',1,10],['神之守護','🙏','dr',.8,10]],
+ priest:[['錘術精通','🔨','atk',1,10],['冥想','🧘','cd',1,10]],
+ hpriest:[['冥想之道','🧘','regen',.4,10],['精神節約','💧','cd',1,5]],
+ bishop:[['大主教之力','✨','atk',1,10]],
+ monk:[['拳套精通','🥊','atk',1.5,10],['迴避術','💨','spd',1.5,10],['吐納','🫁','regen',.3,5]],
+ champ:[['鬥氣','🔥','critD',3,10]],
+ fist:[['修羅之軀','❤️','hp',20,5],['點穴','👉','atk',1,5]],
+ merch:[['生意經','💰','zeny',3,10],['載重訓練','🏋️','hp',20,10],['推車精通','🛒','area',1.5,10]],
+ smith:[['武器研究','🔧','atk',1.5,10],['淬火皮膚','🔥','dr',.8,5],['握柄綁帶','🎗️','critD',3,5]],
+ wsmith:[['大師鍛造','⚒️','critD',3,10]],
+ mech:[['斧術精通','🪓','atk',1.5,10],['機甲執照','🪪','spd',1.5,5],['機體改造','🔩','dr',.8,5]],
+ alch:[['斧術精通','🪓','atk',1.5,10],['藥水研究','⚗️','regen',.3,10]],
+ creator:[['化學精通','🧪','critD',3,10]],
+ genetic:[['推車改造','🛒','area',1.5,5],['劍術訓練','⚔️','atk',1,5]],
+ thief:[['二連擊','✌️','crit',1,10],['迴避強化','💨','spd',1.5,10]],
+ assassin:[['拳刃精通','🗡️','atk',1.5,10],['右手精通','🫱','crit',1,5],['左手精通','🫲','critD',3,5]],
+ across:[['進階拳刃精通','🗡️','critD',3,5]],
+ gcross:[['新毒研究','☠️','atk',1,10],['隱匿','🌫️','dr',.8,5]],
+ rogue:[['短劍精通','🗡️','atk',1.5,10],['討價','💰','zeny',3,5],['搶奪','🫳','crit',1,10]],
+ stalker:[['怪盜精通','🎩','critD',3,10]],
+ chaser:[['影之精通','🌑','atk',1,10]],
+ snov:[['守護天使','😇','regen',.3,10],['不放棄','💪','dr',.8,10]],
+ snov2:[['突破','💥','atk',1.5,5]],
+ snov3:[['真・超級幼犬','🌟','crit',1,10]],
+ snov4:[['極限體魄','❤️','hp',20,10]],
+ gun:[['單發精通','🔫','atk',1.5,10],['蛇眼','🐍','area',1.5,10],['連鎖射擊','⛓️','crit',1,10]],
+ gun2:[['槍械精通','🔫','critD',3,10]],
+ gun3:[['叛逆精神','🔥','atk',1,10]],
+ gun4:[['傳奇槍手','🤠','critD',3,10]]};
+for(const jid in JADD){const j=JM[jid];if(!j)continue;const base=j.sk.length;JADD[jid].forEach((s,k)=>{const i=base+k,o={id:jid+'_'+i,n:s[0],g:s[1],k:s[2],c:s[3],x:s[4]||{},m:TM[j.tier]*(JTUNE[jid]||1),sig:false,job:jid,ro:1};SKL[o.id]=o;j.sk.push(o)})}
 const kids=id=>JOBS.filter(r=>r[4]===id).map(r=>r[0]);
 function chain(id){const a=[];while(id){a.unshift(id);id=JM[id].p}return a}
 /* 流派 builds */
@@ -630,7 +743,7 @@ function styleClick(e){const b=e.target.closest('button');if(!b)return;const d=b
   else if(d.ks){let k=activeKeys();if(k.includes(d.ks))k=k.filter(x=>x!==d.ks);else{if(!ksSlots()){say('Base Lv 30 才會開第一格奧義。');return}if(k.length>=ksSlots()){say(`奧義格子滿了（${ksSlots()} 格），先點一個已裝上的拿下來。`);return}k.push(d.ks)}SV.keys=k}
   else return;
   sfx('ui');save();const sc=$('styBody').scrollTop;renderStyle();$('styBody').scrollTop=sc}
-const runSkills=()=>{const a=[];for(const jid of chain(G.job))if(jid==='novice'?G.job==='novice':1)a.push(...JM[jid].sk);if(G.ss&&!G.coop)a.push(...stySkills(G.job,G.ss));return a};
+const runSkills=()=>{const a=[],K=G.skn0||{},gate=!G.coop&&!G.trial&&Object.keys(K).length>0,lr=s=>!gate||s.sig||(K[s.id]||0)>0;for(const jid of chain(G.job))if(jid==='novice'?G.job==='novice':1){a.push(...JM[jid].sk.filter(lr));if(gate&&!G.coop)for(const S of (JSTY[jid]||[]))if(!G.ss||styOf(jid,G.ss)!==S)a.push(...S.sk.filter(s=>(K[s.id]||0)>0))}if(G.ss&&!G.coop)a.push(...stySkills(G.job,G.ss));return a};
 const bMul=k=>(G&&G.bfav?(G.bfav.includes(k)?G.bdm:BNF):G&&G.build==='balance'?1.2:1)*(G&&G.heat&&!BCAT.area.includes(k)?1+Math.min(.15,.015*G.heat):1);
 const LINES=[['sw','護衛犬系'],['mg','巫犬系'],['ar','獵犬系'],['ac','療癒犬系'],['me','跑腿犬系'],['th','搗蛋犬系'],['sn','超級幼犬系'],['gs','牛仔犬系']];
 
@@ -1223,9 +1336,10 @@ const JT_ROWS=[[['atk','hp','cd']],[['crit','spd','regen'],['mAtk','mArea','mHp'
 const JT_REQ=[0,0,5,12,20];
 const jsr=k=>(SV.jst||{})[k]||0;
 const SK5=new Set(['buff','heal','summon','counter','sanct','aura']);
-const skMax=s=>(JM[s.job]&&JM[s.job].tier===0)||SK5.has(s.k)?5:10;
+const skMax=s=>s.x&&s.x.mx?s.x.mx:(JM[s.job]&&JM[s.job].tier===0)||SK5.has(s.k)?5:10;
 /* 像 RO 的技能樹：流派第 2 招要第 1 招 Lv3；職業被動要職業招 Lv3 */
-function skPre(s){if(s.st){const S=styOf(s.job);if(S&&S.sk[1]===s)return S.sk[0]}return null}
+function skPre(s){if(s.x&&s.x.pre){const J=JM[s.job];return J&&J.sk[s.x.pre[0]]||null}if(s.st){const S=JSTY[s.job]&&JSTY[s.job][s.si];if(S&&S.sk[1]===s)return S.sk[0]}return null}
+function skPreLv(s){return s.x&&s.x.pre?s.x.pre[1]:3}
 /* Lv100 以後的強化核心：每升 1 級得 1 點，強化一招 每級 +2% 傷害（最多 20 級） */
 const CORE_PER=.02,CORE_MAX=20,corePts=()=>Math.max(0,(SV.blv||1)-99),coreSpent=()=>Object.values(SV.core||{}).reduce((a,b)=>a+b,0),coreLeft=()=>corePts()-coreSpent();
 function coreHTML(){if(blvCap()<=99&&!coreSpent())return '';const left=coreLeft(),C=SV.core||{},sk=jtSkills().filter(styOn);
@@ -1244,10 +1358,9 @@ const JPAS={
  gs:[['槍術精通','🔫','atk',1.5],['快速上膛','⏱️','cd',1],['掩護','🔰','dr',.8],['鎖定','🎯','crit'],['神槍手','💥','critD',3],['疾行','💨','speed'],['穿透','🌀','area',1.5],['傳奇','🔫','atk',1]],
  sn:[['全能','🌈','atk',1.5],['好奇心','📚','exp',3],['韌性','❤️','hp',20],['興奮','💪','atk'],['超越','🌟','crit',1],['守護','🛡️','guard'],['奇蹟','💥','critD',3],['極限','🌈','atk',1]]};
 const JMODN={atk:'傷害',regen:'每秒回復',cd:'冷卻縮短',crit:'爆擊率',critD:'爆擊傷害',dr:'受到傷害 −',spd:'移動速度',zeny:'金幣',exp:'經驗',area:'範圍',hp:'生命'},JMODU={regen:'',hp:''};
-function jpq(jid,i){const J=JM[jid];if(!J||J.tier<1)return null;const R=(JPAS[J.line]||[])[(Math.min(4,J.tier)-1)*2+(+i||0)];if(!R)return null;const [n,g,k,per]=R;
-  if(per==null){const B=BFN[k]||['✨',''];return {n,g,mx:5,buf:k,d:v=>v?`每 28 秒自動開 ${B[0]} ${B[1]}，持續 ${jbDur(v)} 秒`:`${B[0]} ${B[1]}（每 28 秒自動開）`,ap:(st,v)=>{(st.jbuf=st.jbuf||[]).push([k,jbDur(v)])}}}
-  const u=JMODU[k]??'%';return {n,g,mx:10,d:v=>`${JMODN[k]} +${Math.round(per*v*10)/10}${u}`,ap:(st,v)=>{if(k==='cd')st.cd*=1-per*v/100;else applyMod(st,k,per*v)}}}
-const jpqs=jid=>[0,1].filter(i=>jpq(jid,i));
+function jpq(jid,i){const L=JPS[jid];const R=L&&L[+i||0];if(!R)return null;const [n,g,k,per,mx]=R;const u=JMODU[k]??'%';
+  return {n,g,mx,d:v=>`${JMODN[k]} +${Math.round(per*v*10)/10}${u}`,ap:(st,v)=>{if(k==='cd')st.cd*=1-per*v/100;else applyMod(st,k,per*v)}}}
+const jpqs=jid=>(JPS[jid]||[]).map((_,i)=>i);
 const jbDur=v=>4+1.2*v;
 function jbTick(dt){const L=G.st&&G.st.jbuf;if(!L||!L.length||G.coop)return;G.jbT=(G.jbT??6)-dt;if(G.jbT<=0){G.jbT=28;L.forEach((B,i)=>ultLater(i*1.5,()=>{try{bfOn(B[0],B[1],'#ffe27a')}catch(e){}}))}}
 /* 招式改造：每種招式 3 個改造，點滿招式後選 1 個（換選免費） */
@@ -1346,11 +1459,11 @@ const genRows=()=>{const o=[];JT_ROWS.forEach((rs,t)=>{for(const r of rs)o.push(
 const genSpent=()=>{let n=0;for(const k in (SV.jst||{}))if(k.startsWith('p:'))n+=SV.jst[k]||0;return n};
 const genOpen=t=>jobTier()>=t&&genSpent()>=JT_REQ[t];
 function jtSpent(){let n=0;for(const k in (SV.jst||{})){if(k.startsWith('js:'))continue;const v=SV.jst[k]||0;n+=/^(m|rk):/.test(k)?(v?1:0):v}return n}
-const jtSkills=()=>chain(SV.job).filter(id=>id!=='novice'||SV.job==='novice').slice().reverse().flatMap(id=>[...(JM[id].sk||[]),...(styOf(id)?styOf(id).sk:[])].filter(Boolean));
+const jtSkills=()=>chain(SV.job).filter(id=>id!=='novice'||SV.job==='novice').slice().reverse().flatMap(id=>[...(JM[id].sk||[]),...(JSTY[id]||[]).flatMap(S=>S.sk)].filter(Boolean));
 function jtNode(id){const [p,a]=id.split(':'),cur=rtCur();
-  if(p==='k'){const s=SKL[a];if(!s)return null;const pr=skPre(s);return {max:skMax(s),open:chain(SV.job).includes(s.job)&&styOn(s)&&(!pr||jsr('k:'+pr.id)>=3),pre:pr}}
-  if(p==='q'){const J=JM[a],qi=+id.split(':')[2]||0,Q=jpq(a,qi);if(!Q)return null;const s0=(J.sk||[])[0];if(qi){const Q0=jpq(a,0);return {max:Q.mx,open:chain(SV.job).includes(a)&&jsr('q:'+a+':0')>=3,pre:Q0}}return {max:Q.mx,open:chain(SV.job).includes(a)&&(!s0||jsr('k:'+s0.id)>=3),pre:s0}}
-  if(p==='m'){const s=SKL[a];return s&&SKMOD[s.k]?{max:3,pick:1,open:chain(SV.job).includes(s.job)&&styOn(s)&&jsr('k:'+a)>=skMax(s)}:null}
+  if(p==='k'){const s=SKL[a];if(!s)return null;const pr=skPre(s);return {max:skMax(s),open:chain(SV.job).includes(s.job)&&(!pr||jsr('k:'+pr.id)>=skPreLv(s)),pre:pr,plv:skPreLv(s)}}
+  if(p==='q'){const J=JM[a],qi=+id.split(':')[2]||0,Q=jpq(a,qi);if(!Q)return null;const s0=(J.sk||[])[0];if(qi){const Q0=jpq(a,qi-1);return {max:Q.mx,open:chain(SV.job).includes(a)&&jsr('q:'+a+':'+(qi-1))>=3,pre:Q0}}return {max:Q.mx,open:chain(SV.job).includes(a)&&(!s0||jsr('k:'+s0.id)>=3),pre:s0}}
+  if(p==='m'){const s=SKL[a];return s&&SKMOD[s.k]?{max:3,pick:1,open:chain(SV.job).includes(s.job)&&jsr('k:'+a)>=skMax(s)}:null}
   if(p==='p'){const P=JP[a],r=genRows().find(r=>r.nodes.includes(a));return P&&r?{max:P[2],open:genOpen(r.t)}:null}
   if(p==='js')return JSTY[a]?{max:3,pick:1,open:1}:null;return null;
   if(p==='r')return {max:1,open:!cur||cur===a};
@@ -1365,10 +1478,11 @@ function jstAdd(id,d){const N=jtNode(id);if(!N)return false;SV.jst=SV.jst||{};co
 function jstPick(id,v){const N=jtNode(id);if(!N||!N.pick)return false;SV.jst=SV.jst||{};const cur=jsr(id);if(cur===v){delete SV.jst[id];jtFix();return true}if(!N.open)return false;if(!cur&&SV.tpe-jtSpent()<=0)return false;SV.jst[id]=v;return true}
 function rtSet(b){SV.jst=SV.jst||{};for(const x of ROUTES)if(x!==b)for(const k of Object.keys(SV.jst))if(k==='r:'+x||k.startsWith('rs:'+x+':')||k==='rk:'+x||k==='rc:'+x)delete SV.jst[k];if(ROUTES.includes(b)&&!jsr('r:'+b)){if(SV.tpe-jtSpent()<=0)return false;SV.jst['r:'+b]=1}return true}
 function jstMig3(){if(!(SV.jstV>=2)||SV.jstV>=3)return;SV.jstV=3;const J=SV.jst||{};const b=ROUTES.find(x=>J['r:'+x]);if(b)SV.styDef=b;for(const k of Object.keys(J))if(/^(r|rs|rk|rc):/.test(k))delete J[k];SV.styNew=1;SV.bm=SV.bm||{};SV.bm.balance=Math.max(...['balance','melee','ranged','area','crit'].map(x=>SV.bm[x]||0))}
-function jstMigrate(){jstMig3();if(SV.jstV>=2)return;SV.jstV=2;SV.jstMig=1;const had=Object.keys(SV.jst||{}).length;SV.jst={};const b=(SV.builds||{})[(JM[SV.job]||{}).line];if(ROUTES.includes(b)&&(SV.tpe||0)>0)SV.jst['r:'+b]=1;if(had)SV.jstNote=2}
+function jstMig4(){if(!(SV.jstV>=3)||SV.jstV>=4)return;SV.jstV=4;const J=SV.jst||{};for(const k of Object.keys(J))if(/^q:/.test(k))delete J[k]}
+function jstMigrate(){jstMig3();jstMig4();if(SV.jstV>=2)return;SV.jstV=2;SV.jstMig=1;const had=Object.keys(SV.jst||{}).length;SV.jst={};const b=(SV.builds||{})[(JM[SV.job]||{}).line];if(ROUTES.includes(b)&&(SV.tpe||0)>0)SV.jst['r:'+b]=1;if(had)SV.jstNote=2}
 function jstApply(st){jstMigrate();if(SV.jmode!=='manual'&&SV.tpe-jtSpent()>0)try{jstAutoStyle(null,true)}catch(e){}const ok=new Set(chain(SV.job)),cb=curBuild();st.skn={};
   for(const id in (SV.jst||{})){const v=SV.jst[id];if(!v)continue;const [p,a,i]=id.split(':');
-    if(p==='k'){const s=SKL[a];if(s&&ok.has(s.job)&&styOn(s)){st.skn[s.id]=v*5/skMax(s);if(v>=skMax(s))(st.skm=st.skm||{})[s.id]=1}}
+    if(p==='k'){const s=SKL[a];if(s&&ok.has(s.job)){st.skn[s.id]=v*5/skMax(s);if(v>=skMax(s))(st.skm=st.skm||{})[s.id]=1}}
     else if(p==='q'){const Q=jpq(a,i);if(Q&&ok.has(a))Q.ap(st,Math.min(v,Q.mx))}
     else if(p==='p'){const P=JP[a];if(P)P[4](st,v)}
     else if(p==='rs'&&a===cb){const R=rtOf(SV.job,a),k=R&&R.st[+i];if(k&&RST[k[1]])RST[k[1]][2](st,v)}}
@@ -1438,7 +1552,7 @@ const JPN={sw:{atk:'劍術修練',hp:'騎士體魄',crit:'弱點看破'},mg:{atk
 const jpName=pk=>((JPN[JM[SV.job].line]||{})[pk])||JP[pk][0];
 const jtB=(sel,cls,c,g,nm,sub,attr)=>`<button class="jtn${cls}${jtSel===sel?' sel':''}" ${attr} style="--c:${c}"><i>${g}</i><b>${nm}</b>${sub!==''?`<small>${sub}</small>`:''}</button>`;
 function jtSkHTML(){let h='';for(const jid of chain(SV.job).filter(id=>id!=='novice'||SV.job==='novice').slice().reverse()){const J=JM[jid];
-  h+=`<div class="jsk"><div class="jskh">${TIERN[J.tier]||''}・${J.n}</div><div class="jskr">${[...(J.sk||[]),...(styOf(jid)?styOf(jid).sk:[])].filter(Boolean).map(s=>{const v=jsr('k:'+s.id),mx=skMax(s),full=v>=mx,mv=jsr('m:'+s.id);
+  h+=`<div class="jsk"><div class="jskh">${TIERN[J.tier]||''}・${J.n}</div><div class="jskr">${[...(J.sk||[]),...(JSTY[jid]||[]).flatMap(S=>S.sk)].filter(Boolean).map(s=>{const v=jsr('k:'+s.id),mx=skMax(s),full=v>=mx,mv=jsr('m:'+s.id);
     return `<div class="jskc">${jtB('k:'+s.id,`${v?' on':''}${full?' mx':''}`,s.c,s.g,s.n,`${v}/${mx}`,`data-jtn="k:${s.id}"`)}<div class="jmods${full?'':' lock'}">${(SKMOD[s.k]||[]).map((m,i)=>`<button class="jmod${mv===i+1?' on':''}${jtSel==='m:'+s.id+'#'+(i+1)?' sel':''}" data-jtp="m:${s.id}#${i+1}" style="--c:${s.c}" title="${m[0]}">${full?m[1]:'🔒'}</button>`).join('')}</div></div>`}).join('')}${jpqs(jid).map(i=>{const Q=jpq(jid,i),id='q:'+jid+':'+i,N=jtNode(id),v=jsr(id);return `<div class="jskc">${jtB(id,`${v?' on':''}${v>=Q.mx?' mx':''}${N&&N.open?'':' lock'}`,'#ffe27a',N&&N.open?Q.g:'🔒',Q.n,`${v}/${Q.mx}`,`data-jtn="${id}"`)}</div>`}).join('')}</div></div>`}
   return h}
 function jtRtHTML(){const cur=rtCur(),ln=(JM[SV.job]||{}).line;let h=`<div class="rtg">`;
@@ -1455,7 +1569,7 @@ function jtGenHTML(){let h='<div class="jtgrid">';genRows().forEach((r,ri)=>{con
 function jtDet(){const left=SV.tpe-jtSpent();if(!jtSel)return `<p class="note jthint">👆 點圖示看說明｜再點一下 = ＋1</p>`;
   const [id,pv]=jtSel.split('#'),[p,a,i]=id.split(':'),N=p==='ks'||p==='el'?{open:1,max:1}:jtNode(id);if(!N)return '';const v=jsr(id);let ic='',t='',d='',btn='';
   const plus=`<button class="btn sm" data-jtadd="${id}" ${N.open&&left>0&&v<N.max?'':'disabled'}>＋1</button><button class="btn sm ghost" data-jtsub="${id}" ${v>0?'':'disabled'}>－1</button>`;
-  if(p==='k'){const s=SKL[a],mx=skMax(s),pr=skPre(s);ic=s.g;t=s.n;d=`每點 傷害 +${50/mx}%｜每 ${mx*2/5} 點 → 局內學到時直接 +1 級（最高 Lv3）、升級時更常出現｜${mx} 點 → 冷卻 −15%、🔓 改造${pr&&!N.open?`<br>🔒 ${pr.n} Lv3`:''}`;btn=plus}
+  if(p==='k'){const s=SKL[a],mx=skMax(s),pr=skPre(s);ic=s.g;t=s.n;d=`每點 傷害 +${50/mx}%｜每 ${mx*2/5} 點 → 局內學到時直接 +1 級（最高 Lv3）、升級時更常出現｜${mx} 點 → 冷卻 −15%、🔓 改造${pr&&!N.open?`<br>🔒 ${pr.n} Lv${N.plv||3}`:''}`;btn=plus}
   else if(p==='q'){const Q=jpq(a,i);ic=Q.g;t=Q.n;d=`${Q.d(v)}${v<Q.mx?`<br>＋1 → ${Q.d(v+1)}`:''}${N.open?'':`<br>🔒 ${N.pre?N.pre.n:''} Lv3`}`;btn=plus}
   else if(p==='m'){const s=SKL[a],m=SKMOD[s.k][+pv-1];ic=m[1];t=`${s.n} → ${m[0]}`;d=m[2]+(N.open?'':`<br>🔒 ${s.n} 點滿 ${skMax(s)}`);btn=`<button class="btn sm" data-jtpk="${jtSel}" ${N.open&&(v||left>0)?'':'disabled'}>${v===+pv?'取消':'選這個'}</button>`}
   else if(p==='p'){const P=JP[a];ic=P[1];t=jpName(a);d=`${v?P[3](v):'還沒點'}${v<P[2]?`<br>＋1 → ${P[3](v+1)}`:''}`;btn=plus}
@@ -3449,7 +3563,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach','有成就可以領','到<b>「成就」</b>分頁領取狗骨頭，骨頭可以拿去抽時裝、毛色或孵寵物蛋。')}
 
 /* ---------- changelog ---------- */
-const VERSION='0.95.0';
+const VERSION='0.96.0';
 /* 版本檢查：只在主城、沒有任何視窗開著時才提醒，絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3463,6 +3577,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.96.0',d:'12/03',t:'每個職業技能重新設計（對照 RO 原職業）',items:[['新增','每個職業都有自己的完整技能組：主動招式 8～19 個（RO 原職業技能改成狗狗版）＋1～3 個職業專屬被動'],['調整','3 個流派的招式都能點，不用先選流派'],['調整','局內只會出現已經學會的招式（還沒點的不會跳出來）'],['調整','被動改成每個職業各自的（例：長槍精通、騎乘精通），舊的被動點數已自動退回']]},
  {v:'0.95.0',d:'12/03',t:'技能樹大改版（參考 RO）',items:[['調整','攻擊招式最高 10 級（輔助類 5 級）：每點傷害效果變一半、點滿總效果更高；每 4 點 → 局內學到時 +1 級'],['新增','每個職業多 2 個職業技能：精通／專長類被動（傷害、爆擊、回復、冷卻…）＋增益（局內每 28 秒自動開，例如雙手快攻、集中、魔力增幅）'],['新增','前置技能：流派第 2 招要第 1 招 Lv3；職業技能要職業招 Lv3，第 2 個要第 1 個 Lv3'],['新增','💎 強化核心：10 轉 Lv 100 以後每升 1 級得 1 點，強化任一招式（每級 +2% 傷害，最多 20 級）'],['調整','卡片副本：魔王卡改成 20%，沒掉給 15 個卡片碎片，5 次一定掉'],['調整','天空之城推薦等級 60 → 55，怪物變弱一點']]},
  {v:'0.94.1',d:'12/03',t:'必殺技冷卻縮短・前期減壓',items:[['調整','必殺技冷卻：一～三轉 90 → 45 秒、四轉 75 → 50 秒，開局 15 秒就能放'],['調整','幽暗森林、熔岩洞窟變簡單一點；樹蛛、石像鬼、玩具箱怪傷害降低；等級壓制每級 2% → 1.5%'],['修正','Job 經驗顯示超過門檻卻沒升級（例如 90438/60520）：回到城鎮會自動補升級']]},
  {v:'0.94.0',d:'12/03',t:'爽感強化',items:[['新增','一轉～三轉也有必殺技（依職業線，冷卻 90 秒，越後面越強）；四轉換成專屬必殺技'],['調整','第 4～6 關怪物變弱一點，不會一直卡關；等級壓制改成低 8 級以內不影響'],['調整','傷害數字：同一個位置的數字合併成一個，畫面不再被數字蓋滿'],['新增','短時間大量擊殺跳出「💥 連殺！」＋震動音效；打倒關卡魔王有慢動作＋閃光']]},
