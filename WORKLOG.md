@@ -936,3 +936,9 @@
 - 圖示：game-icons.net（CC BY 3.0）→ tools/gi_build.py 產生 gi.js（397 個），DOM 用 <use> sprite、HUD canvas 用 Path2D；被動（PD/JP/JPS）用 PSI。設定頁加署名。
 - 特性（TRN）：依招式名自動分配 燃燒/緩速/連鎖/中毒/吸血/斬殺/爆擊/破綻/暈眩（小數值），在 jtRunInit 合併進 smod.hit。
 - 模擬：劍士線最終關首通 #59；法師線 #47、#58。
+
+## V0.98.0 (12/03)
+- 爆擊星芒（critBurst）：雙層橘＋金星芒、白字；同時最多 4 個（最新的爆擊），其餘維持原樣。
+- 屬性特效：SKR 第 4 欄 = 屬性（火/冰/雷/毒/聖/土/水/風/影/音/花/愛心/金屬/物理，依招式名判定）。hurt() → hitFx（每幀最多 9 個、FXLOW 時略過）；新 fx：emb/ish/snow/flash/bub/twk/rk/drop/gust/wsp/snd/ptl/slx。
+- 子彈／法球依屬性換外觀（drawElProj）；風暴（stormEl）、落雷（lovEl）、天降魔法（fallEl）、隕石、隕石預警圈重畫；ring 光暈調淡。
+- 效能：36 隻怪＋7 招同時，headless 約 55 fps。
