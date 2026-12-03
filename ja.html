@@ -298,7 +298,7 @@ kbd{font:700 13px Fredoka,sans-serif;background:#24452d;border-radius:6px;paddin
       <div id="joy" class="joy hide"><i></i></div>
       <button id="pbtn" class="pbtn hide" aria-label="一時停止">II</button><button id="lvb" class="lvb hide" aria-label="強化を選ぶ">レベルアップ</button>
       <button id="sbtn" class="sbtn" aria-label="ミュート">♪</button>
-      <button id="dashb" class="dashb hide" aria-label="ダッシュ">衝</button><button id="ultb" class="ultb hide" aria-label="奥義"></button>
+      <button id="dashb" class="dashb hide" aria-label="ダッシュ">衝</button><button id="ultb" class="ultb hide" aria-label="必殺技"></button>
       <button id="lootb" class="pbtn hide" style="top:92px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:auto;height:42px;padding:0 20px;font-size:16px;font-weight:900;z-index:6;background:#f5c542;color:#3a2a10;box-shadow:0 4px 0 #b8861a">結果 ▶</button>
 <button id="spdb" class="pbtn hide" style="top:auto;bottom:12px;right:60px;z-index:6" aria-label="速度切り替え">×1</button><button id="autob" class="pbtn hide" style="top:auto;bottom:12px;right:108px;z-index:6;width:auto;padding:0 8px;font-size:12px" aria-label="オートバトル">手動</button>
       <div id="townui" class="townui hide"><div id="npcpop" class="npcpop hide"></div><div class="tinfo" id="tinfo" style="cursor:pointer" title="キャラのステータスを見る"></div><div class="tinfo t2 hide" id="tinfo2"></div><button id="talkb" class="btn talkb hide"></button><div id="editbar" class="editbar hide"></div><div id="netchip" class="netchip hide"></div><div id="emoteb" class="emoteb hide"></div><div id="peerm" class="peerm hide"></div><div id="invpop" class="invpop hide"></div><div class="tbtns" id="tbtns"></div><button class="setb" id="setb" aria-label="設定">⚙️</button><button class="setb artb" id="artb" aria-label="画風"><span>🎨</span><small>画風</small></button></div>
@@ -860,7 +860,7 @@ const dogName=()=>cleanName(SV.name)||SKM[curSkin()].n;
 const curSkin=()=>(SV.skin&&SV.skin[SV.breed])||BASE[SV.breed||'shiba'];
 const owns=id=>SKM[id]&&(SKM[id].rar===0||SV.owned.includes(id));
 /* 練等速度：一轉約 5 局、二轉約 35 局、三轉約 75 局、四轉約 160 局 */
-const JNM=[8,4.3,8.5,99,175],bNeed0=l=>Math.floor(42*l**1.5*1.05**Math.max(0,l-40)*(6.4+.4*l)),bNeed=l=>l<99?bNeed0(l):Math.floor(bNeed0(98)*.5*(1+.05*(l-99))*1.008**(l-99)),jNeed=(l,t)=>Math.floor((25+22*t)*l**1.5*(JNM[t]||45));
+const JNM=[8,4.3,8.5,99,175],bNeedA=l=>Math.floor(42*l**1.5*1.05**Math.max(0,l-40)*(6.4+.4*l)),bNeed0=l=>l<72?bNeedA(l):Math.floor(1.8e6*(2.4+.142*(l-72))),bNeed=l=>l<99?bNeed0(l):Math.floor(bNeed0(98)*(1+.05*(l-98))*1.008**(l-98)),jNeed=(l,t)=>Math.floor((25+22*t)*l**1.5*(JNM[t]||45));
 
 /* ---------- talents ---------- */
 const TB=[
@@ -1108,7 +1108,7 @@ const STAT_DT={phy:{str:3,vit:2,agi:1},rng:{dex:3,agi:2,luk:1},mag:{int:3,dex:1,
 function statAuto(){SV.stats=SV.stats||{};const w=JM[SV.job].line==='sn'?STAT_REC.sn:STAT_DT[jobDT(SV.job)];let guard=2000;while(guard--){let best=null,bs=1e9;for(const k in w){const v=stv(k);if(v>=STAT_MAX||statLeft()<statCost(v))continue;const sc=v/w[k];if(sc<bs){bs=sc;best=k}}if(!best)break;SV.stats[best]=stv(best)+1}}
 /* 巔峰等級：Base Lv 99 之後多出來的經驗變成巔峰點，每點一點小加成，沒有上限 */
 const PARA=[['atk',"攻撃","全ダメージ",.6,'%'],['hp',"体格","HP",1,'%'],['cd',"集中","CT短縮",.3,'%',15],['crit',"精密","会心率",.25,'%',20]];
-const pNeed=p=>Math.floor((blvCap()>99?bNeed(299)*.5:bNeed0(98)*.35)*(1+p*.06));
+const pNeed=p=>Math.floor((blvCap()>99?bNeed(299)*.5:bNeed0(98))*(1+p*.06));
 function paraGain(){if(SV.blv<blvCap()){return}SV.para=SV.para||0;SV.pxp=(SV.pxp||0)+Math.max(0,SV.bxp);SV.bxp=0;while(SV.pxp>=pNeed(SV.para)){SV.pxp-=pNeed(SV.para);SV.para++}}
 const paraLeft=()=>(SV.para||0)-Object.values(SV.pAlloc||{}).reduce((a,b)=>a+b,0);
 function paraMods(st){const A=SV.pAlloc||{};for(const [k,,,per,,cap] of PARA){const n=A[k]||0;if(!n)continue;let v=n*per;if(cap)v=Math.min(cap,v);if(k==='atk')st.dmg+=v/100;else if(k==='hp')st.hpPct+=v/100;else if(k==='cd')st.cd*=1-v/100;else if(k==='crit')st.crit+=v/100}}
@@ -1116,7 +1116,7 @@ function paraMods(st){const A=SV.pAlloc||{};for(const [k,,,per,,cap] of PARA){co
 const REB_PERKS=[[1,"経験値 +20%、スキルポイント +1、奥義 3 枠目"],[2,"経験値さらに +10%（以降の転生ごとに +10%）"],[3,"称号「転生勇者」、毎ラン開始時にレベルアップ選択 +1"],[7,"称号「伝説の犬」"],[10,"称号「虹の橋の守護神」、金色の光輪"]];
 const rebTitle=r=>r>=10?"虹の橋の守護神":r>=7?"伝説の犬":r>=3?"転生勇者":'';
 function rebMods(st){const r=SV.reb||0;if(!r)return;st.exp+=.2+.1*(r-1);if(r>=3)st.freePick=1;st.fdm*=1+REB_DM*r;st.hpPct+=REB_HP*r;rbtMods(st)}
-/* 四轉職業專屬奧義：每個四轉職業一招，冷卻長、全屏特效、按鈕或自動施放 */
+/* 四轉職業必殺技：每個四轉職業一招，冷卻長、全屏特效、按鈕或自動施放 */
 const ULT_CD=75,ULT_FIRST=25;
 const JULT={
  dknight:{g:'⚔️',n:"戦神裂地斬",c:'#e0503a',d:"十字の地割れ ×30、3 秒無敵",f:B=>{ultCross(B*30,70);ultInv(3)}},
@@ -3415,7 +3415,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
- {v:'0.93.0',d:'12/03',t:'四轉專屬奧義・10 轉開放 Lv 300',items:[['新增','✨ 四轉職業專屬奧義：15 個四轉職業各有一招大招，冷卻 75 秒，放的時候全屏特效＋短暫停頓；右下角奧義鈕（電腦按 R），自動戰鬥時會自己放'],['新增','10 轉之後 Base Lv 上限 99 → 300：Lv 99 之後每級 屬性點 +8、傷害 +0.6%、生命 +3；巔峰等級改成在等級上限才累積'],['調整','轉生後經驗 ×3 一直到練回轉生前的最高等級'],['調整','排行榜：轉生 → 等級 → 巔峰 依序排名']]},
+ {v:'0.93.0',d:'12/03',t:'四轉專屬奧義・10 轉開放 Lv 300',items:[['新增','✨ 四轉職業必殺技：15 個四轉職業各有一招，冷卻 75 秒，放的時候全屏特效＋短暫停頓；右下角必殺技鈕（電腦按 R），自動戰鬥時會自己放'],['調整','Lv 72～98 升級經驗下修、變得平均：Lv 1→99 大約少 4 成時間'],['新增','10 轉之後 Base Lv 上限 99 → 300：Lv 99 之後每級 屬性點 +8、傷害 +0.6%、生命 +3；巔峰等級改成在等級上限才累積'],['調整','轉生後經驗 ×3 一直到練回轉生前的最高等級'],['調整','排行榜：轉生 → 等級 → 巔峰 依序排名']]},
  {v:'0.92.1',d:'12/03',t:'轉生可以換職業',items:[['調整','轉生像 RO 一樣：回到見習、Job Lv 1、技能樹清空，可以重選職業線（練回 Lv99 前 Base／Job 經驗都 ×3）'],['調整','裝備、卡片、時裝、寵物、巔峰、彩虹之印都保留；之前已經轉生的狗狗職業不受影響']]},
  {v:'0.92.0',d:'12/03',t:'轉生大改・流派技能點提示',items:[['新增','🌈 轉生：每轉永久 ❤️ 生命 +5%、⚔️ 最終傷害 +3%（10 轉 = +50%／+30%）'],['新增','🌈 彩虹之印：每轉 +3 點，自己選 傷害／生命／冷卻／爆擊／金幣／掉寶／經驗／撿取範圍（每項最多 5 點，重置免費）；已經轉生過的狗狗直接補發'],['調整','轉生後練回 Lv99 前經驗 ×3；裝備等級需求 −(25 + 5×轉)'],['修正','5 轉、10 轉原本寫「傷害 +10%」實際只有 ×1.03，改成上面的新加成'],['新增','點選流派時會跳出技能點順序：先點哪幾招、目前點了幾點'],['調整','轉職要 Job 滿等才能轉（一轉 40、二轉 50、三轉 50），每級經驗同步下修，總時間差不多'],['調整','後段關卡掉的金幣變少；金幣商店每日數量增加'],['調整','招式平衡微調：隕石、蓄力、風暴調弱；連鎖閃電、召喚、光環、標記、反擊調強']]},
  {v:'0.91.0',d:'12/03',t:'平衡大調整',items:[['調整','開局只帶 2 招（職業招＋流派第 1 招），其他招式升級時再挑'],['調整','技能樹：每 2 點 → 局內學到時直接 +1 級（最高 Lv3）、升級時更常出現'],['調整','Job 經驗需求下修：二轉、三轉都更快'],['調整','招式平衡：風暴、隕石、光柱、落雷、蓄力調弱；突刺、連斬、召喚、連鎖閃電、獵鷹、環繞球、光環等調強'],['調整','獵鷹俯衝會波及周圍；連鎖閃電範圍變大'],['調整','幾個特別強／特別弱的流派個別調整'],['調整','雷鳥：雷雲、旋轉光束、落雷變慢、更好閃'],['調整','自動戰鬥：近戰會貼近打怪；會閃子彈、躲自爆怪和快爆的紅圈'],['新增','💰 金幣商店：每天用金幣買礦石、碎片、保護卷、升階石、深淵結晶（限量）'],['調整','出戰頁：目前關卡排最上面，已通關的收進 ✅'],['修正','小屋的「出門」按鈕不再重複；轉職所頁面整理']]},
