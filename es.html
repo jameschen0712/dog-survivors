@@ -130,6 +130,7 @@ h1{font:900 clamp(28px,4vw,40px)/1.05 "Noto Sans TC",sans-serif;margin:0;color:v
 .spk{font-size:10.5px;font-weight:800;color:#7a5a1a;background:#fff0c8;border-radius:8px;padding:3px 5px;line-height:1.2;width:100%;box-sizing:border-box}.spk u{text-decoration:none;margin-right:3px}
 .spok{position:absolute;top:-8px;right:-6px;background:#2f9e4a;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
 .spn{margin:4px 0 0}
+.ulr{display:flex;gap:8px;align-items:stretch;margin-top:8px}.ulr.off{opacity:.45}.ulr>b.ult{writing-mode:horizontal-tb;min-width:44px;display:grid;place-items:center;font-weight:900;color:#8a5ad8}.ulg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ulc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 3px;border-radius:12px;border:2px solid #e3d3b0;background:#fffaf0;font:inherit;cursor:pointer;text-align:center}.ulc.on{border-color:#c9a2ff;background:linear-gradient(160deg,#fff5f5,#fffbe6,#f2fff0,#eef8ff,#f7f0ff);box-shadow:0 0 0 2px #e8d8ff}.ulc i{font-style:normal;font-size:24px}.ulc b{font-size:13px}.ulc small{font-size:11px;color:#6a5a3a;line-height:1.3}
 .rbg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.rbc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:2px solid #e3d3b0;background:#fffaf0;font:inherit;cursor:pointer}.rbc.on{border-color:#c9a2ff;background:linear-gradient(160deg,#fff5f5,#fffbe6,#f2fff0,#eef8ff,#f7f0ff)}.rbc:disabled{opacity:.75;cursor:default}.rbc i{font-style:normal;font-size:22px}.rbc b{font-size:13px}.rbc small{font-weight:800;color:#5a4a34}.rbc u{text-decoration:none;font-size:11px;color:#8a7a5a}@media(max-width:420px){.rbg{grid-template-columns:repeat(4,1fr)}.rbc b{font-size:12px}}
 .spl{display:flex;flex-direction:column;gap:6px}.splr{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:#f6efe0}.splr.hot{background:#fff3c4;box-shadow:inset 0 0 0 2px #e8b93a}.splr u{text-decoration:none;font-weight:900;min-width:16px;color:#8a6a2a}.splr em{font-style:normal;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:18px;flex:none}.splr b{flex:1;font-size:15px}.splr small{font-weight:800;color:#6a5a3a;white-space:nowrap}
 .stgdone{grid-column:1/-1;margin-top:6px}.stgdone>summary{cursor:pointer;font-weight:900;padding:6px 10px;border-radius:10px;background:#f3ead6;list-style:none}.stgdone>.stages{margin-top:8px}
@@ -832,7 +833,7 @@ let MOVED=0;
   localStorage.setItem(SAVE_KEY,JSON.stringify(d.s));if(d.r)localStorage.setItem('dog-run-v1',d.r);else localStorage.removeItem('dog-run-v1');MOVED=1}catch(e){}})();
 let SV=loadSave();
 /* ---------- 多隻狗狗角色: 每隻各自的職業, 等級, 技能樹, 屬性, 身上裝備；其他東西帳號共用 ---------- */
-const CHAR_KEYS=['cid','para','pxp','pAlloc','inv','name','breed','job','blv','bxp','jlv','jxp','tpe','tal','stats','reb','eq','wear','maxTier','tierLv','jobsGot','builds','towerBest','best','elem','keys','bm','rbt'];
+const CHAR_KEYS=['cid','para','pxp','pAlloc','inv','name','breed','job','blv','bxp','jlv','jxp','tpe','tal','stats','reb','eq','wear','maxTier','tierLv','jobsGot','builds','towerBest','best','elem','keys','bm','rbt','rult','bpk'];
 const SLOT_MAX=9,SLOT_COSTS=[20,30,45,60,80,100],slotCost=()=>SLOT_COSTS[Math.max(0,Math.min(SLOT_COSTS.length-1,(SV.slots||3)-3))];
 const newCharData=()=>({cid:Math.random().toString(36).slice(2,10),para:0,pxp:0,pAlloc:{},inv:[],name:'',breed:null,job:'novice',blv:1,bxp:0,jlv:1,jxp:0,tpe:0,tal:{},stats:{},reb:0,eq:{weapon:null,armor:null,acc:null},wear:{},maxTier:0,tierLv:{},jobsGot:[],builds:{},towerBest:0,best:{}});
 function charSnap(){const o={};for(const k of CHAR_KEYS)o[k]=SV[k]===undefined?null:JSON.parse(JSON.stringify(SV[k]));return o}
@@ -857,7 +858,7 @@ const dogName=()=>cleanName(SV.name)||SKM[curSkin()].n;
 const curSkin=()=>(SV.skin&&SV.skin[SV.breed])||BASE[SV.breed||'shiba'];
 const owns=id=>SKM[id]&&(SKM[id].rar===0||SV.owned.includes(id));
 /* 練等速度: 一轉約 5 局, 二轉約 35 局, 三轉約 75 局, 四轉約 160 局 */
-const JNM=[8,4.3,8.5,99,175],bNeed=l=>Math.floor(42*l**1.5*1.05**Math.max(0,l-40)*(6.4+.4*l)),jNeed=(l,t)=>Math.floor((25+22*t)*l**1.5*(JNM[t]||45));
+const JNM=[8,4.3,8.5,99,175],bNeed0=l=>Math.floor(42*l**1.5*1.05**Math.max(0,l-40)*(6.4+.4*l)),bNeed=l=>l<99?bNeed0(l):Math.floor(bNeed0(98)*.5*(1+.05*(l-99))*1.008**(l-99)),jNeed=(l,t)=>Math.floor((25+22*t)*l**1.5*(JNM[t]||45));
 
 /* ---------- talents ---------- */
 const TB=[
@@ -874,7 +875,7 @@ const RAR=[{n:"Común",c:'#a8a8a8',m:1,mm:1,a:0},{n:"Bueno",c:'#4fb84f',m:1.3,mm
 const REFS=[.06,.06,.06,.06,.10,.10,.10,.16,.16,.16],STARS=[.08,.10,.12,.15,.20];
 const refMul=r=>1+REFS.slice(0,Math.max(0,Math.min(10,r||0))).reduce((a,b)=>a+b,0),eqStarMul=n=>1+STARS.slice(0,Math.max(0,Math.min(5,n||0))).reduce((a,b)=>a+b,0);
 /* 防禦 → 防禦減傷 (越堆越難加；等級越高需要越多防禦；上限 50%), 跟其他減傷分開相乘 */
-const DEF_CAP=.6,defK=()=>100+8*(SV&&SV.blv||1),defDr=d=>d>0?Math.min(DEF_CAP,d/(d+defK())):0;
+const DEF_CAP=.6,defK=()=>100+8*Math.min(99,SV&&SV.blv||1),defDr=d=>d>0?Math.min(DEF_CAP,d/(d+defK())):0;
 const rarFx=r=>r===7?`hsl(${(performance.now()/7)%360},95%,66%)`:(RAR[r]||RAR[0]).g||(RAR[r]||RAR[0]).c;
 const ABX={fury:{n:"Furia",d:k=>`Daño +${Math.round(16*k)}%, daño recibido +10%`,f:(st,k)=>{st.dmg+=.16*k;st.tkn=(st.tkn||1)*1.1}},glass:{n:"Corazón de cristal",d:k=>`Daño crítico +${Math.round(40*k)}%, PV máx. −10%`,f:(st,k)=>{st.critD+=.4*k;st.hpPct-=.1}},haste:{n:"Impaciente",d:k=>`Enfriamiento −${Math.round(10*k)}%, velocidad −8%`,f:(st,k)=>{st.cd*=1-.1*k;st.spd-=.08}}},ABX_K=Object.keys(ABX);
 const abxTxt=it=>{const A=it&&it.abx&&ABX[it.abx[0]];return A?`Abismo · ${A.n}: ${A.d(it.abx[1])}`:''};
@@ -1092,10 +1093,10 @@ function paintItems(root){for(const pc of (root||document).querySelectorAll('can
 /* ---------- base stats ---------- */
 const STATI={str:['💪',[['⚔️',"Físico",'+0.8%']]],agi:['🐾',[['👟',"Velocidad",'+0.25%'],['💨',"Esquiva",'+0.15%'],['⏱',"Enfriamiento",'−0.1%']]],vit:['❤️',[['❤️',"PV",'+3・+0.6%'],['🛡️',"Daño recibido",'−0.1%']]],int:['🔮',[['🔮',"Magia",'+0.8%'],['⭕',"Área",'+0.3%']]],dex:['🎯',[['🏹',"A distancia",'+0.8%'],['⏱',"Enfriamiento",'−0.15%']]],luk:['🍀',[['💥',"Crítico",'+0.2%'],['💢',"Daño crít.",'+0.4%'],['💰',"Oro",'+0.3%']]]};
 const STATS=[['str',"Fuerza",'STR',"Físico +0,8%"],['agi',"Agilidad",'AGI',"Velocidad +0,25% · Esquiva +0,15% · Enfriamiento −0,1%"],['vit',"Vitalidad",'VIT',"PV +3 y +0,6% · Daño recibido −0,1%"],['int',"Inteligencia",'INT',"Magia +0,8% · Área +0,3%"],['dex',"Destreza",'DEX',"A distancia +0,8% · Enfriamiento −0,15%"],['luk',"Suerte",'LUK',"Crítico +0,2% · Daño crít. +0,4% · Oro +0,3%"]];
-const STAT_MAX=99,REB_MAX=10,REB_PTS=60,REB_RELV=3;
+const STAT_MAX=99,REB_MAX=10,REB_PTS=60,REB_RELV=3,BLV_MAX=300;
 const statCost=x=>Math.floor((x-1)/10)+2;
 const stv=k=>Math.max(1,Math.min(STAT_MAX,((SV.stats||{})[k])|0||1));
-function statTotal(){let t=48;for(let l=1;l<SV.blv;l++)t+=Math.floor(l/5)+3;return t+REB_PTS*Math.min(REB_MAX,SV.reb||0)}
+function statTotal(){let t=48;for(let l=1;l<Math.min(SV.blv,99);l++)t+=Math.floor(l/5)+3;t+=8*Math.max(0,SV.blv-99);return t+REB_PTS*Math.min(REB_MAX,SV.reb||0)}
 function statSpent(){let s=0;for(const [k] of STATS)for(let x=1;x<stv(k);x++)s+=statCost(x);return s}
 const statLeft=()=>statTotal()-statSpent();
 function statAdd(k,n){SV.stats=SV.stats||{};let added=0;for(let i=0;i<n;i++){const v=stv(k);if(v>=STAT_MAX||statLeft()<statCost(v))break;SV.stats[k]=v+1;added++}return added}
@@ -1105,14 +1106,41 @@ const STAT_DT={phy:{str:3,vit:2,agi:1},rng:{dex:3,agi:2,luk:1},mag:{int:3,dex:1,
 function statAuto(){SV.stats=SV.stats||{};const w=JM[SV.job].line==='sn'?STAT_REC.sn:STAT_DT[jobDT(SV.job)];let guard=2000;while(guard--){let best=null,bs=1e9;for(const k in w){const v=stv(k);if(v>=STAT_MAX||statLeft()<statCost(v))continue;const sc=v/w[k];if(sc<bs){bs=sc;best=k}}if(!best)break;SV.stats[best]=stv(best)+1}}
 /* 巔峰等級: Base Lv 99 之後多出來的經驗變成巔峰點, 每點一點小加成, 沒有上限 */
 const PARA=[['atk',"Ataque","Todo el daño",.6,'%'],['hp',"Físico","PV",1,'%'],['cd',"Concentración","Enfriamiento",.3,'%',15],['crit',"Precisión","Prob. crítico",.25,'%',20]];
-const pNeed=p=>Math.floor(bNeed(98)*.35*(1+p*.06));
-function paraGain(){if(SV.blv<99){return}SV.para=SV.para||0;SV.pxp=(SV.pxp||0)+Math.max(0,SV.bxp);SV.bxp=0;while(SV.pxp>=pNeed(SV.para)){SV.pxp-=pNeed(SV.para);SV.para++}}
+const pNeed=p=>Math.floor(bNeed(299)*.5*(1+p*.06));
+function paraGain(){if(SV.blv<BLV_MAX){return}SV.para=SV.para||0;SV.pxp=(SV.pxp||0)+Math.max(0,SV.bxp);SV.bxp=0;while(SV.pxp>=pNeed(SV.para)){SV.pxp-=pNeed(SV.para);SV.para++}}
 const paraLeft=()=>(SV.para||0)-Object.values(SV.pAlloc||{}).reduce((a,b)=>a+b,0);
 function paraMods(st){const A=SV.pAlloc||{};for(const [k,,,per,,cap] of PARA){const n=A[k]||0;if(!n)continue;let v=n*per;if(cap)v=Math.min(cap,v);if(k==='atk')st.dmg+=v/100;else if(k==='hp')st.hpPct+=v/100;else if(k==='cd')st.cd*=1-v/100;else if(k==='crit')st.crit+=v/100}}
 /* 轉生里程碑 */
 const REB_PERKS=[[1,"EXP +20%, punto de habilidad +1, 3.ª ranura de clave"],[2,"EXP otro +10% (+10% en cada renacimiento posterior)"],[3,"Título «Héroe renacido», una elección de nivel extra cada partida"],[7,"Título «Perro legendario»"],[10,"Título «Guardián del Puente Arcoíris», halo dorado"]];
 const rebTitle=r=>r>=10?"Guardián del Puente Arcoíris":r>=7?"Perro legendario":r>=3?"Héroe renacido":'';
 function rebMods(st){const r=SV.reb||0;if(!r)return;st.exp+=.2+.1*(r-1);if(r>=3)st.freePick=1;st.fdm*=1+REB_DM*r;st.hpPct+=REB_HP*r;rbtMods(st)}
+/* 轉生奧義: 3 / 6 / 10 轉各從 3 招挑 1 招, 局內自動施放 */
+const ULT_T=[3,6,10],ULT={
+ rbw:{t:3,g:'🌈',n:"Impacto arcoíris",d:"Cada 12 s｜gran área a tu alrededor ×6",cd:12},
+ grd:{t:3,g:'🛡️',n:"Aura guardiana",d:"Cada 20 s｜3 s invencible + cura 25% PV",cd:20},
+ pack:{t:3,g:'🐾',n:"Asalto de la manada",d:"Cada 14 s｜8 más cercanos ×4 c/u",cd:14},
+ met:{t:6,g:'☄️',n:"Lluvia de meteoros",d:"Cada 16 s｜8 meteoros ×4 c/u",cd:16},
+ stop:{t:6,g:'⏱️',n:"Tiempo detenido",d:"Cada 24 s｜enemigos congelados 3 s, jefes ralentizados",cd:24},
+ tor:{t:6,g:'🌪️',n:"Vórtice",d:"Cada 15 s｜atrae enemigos ×5",cd:15},
+ jdg:{t:10,g:'🌟',n:"Juicio arcoíris",d:"Cada 30 s｜todo en pantalla ×10 (jefe ×5)",cd:30},
+ rev:{t:10,g:'👼',n:"Ángel guardián",d:"+1 resurrección por partida",cd:0},
+ ovr:{t:10,g:'💫',n:"Sobremarcha",d:"Cada 25 s｜enfriamientos ×2 durante 6 s",cd:25}};
+const ultOf=t=>{const u=(SV.rult||{})[t];return (SV.reb||0)>=t&&ULT[u]&&ULT[u].t===t?u:null},ultList=()=>ULT_T.map(ultOf).filter(Boolean),ultNeed=()=>ULT_T.filter(t=>(SV.reb||0)>=t&&!ultOf(t));
+function ultBase(){let b=0;for(const w of Object.values(G.wep||{}))if(w&&w.s&&MECH[w.s.k])try{b=Math.max(b,skDmg(w.s,w.l,true))}catch(e){}return Math.max(20,b)}
+function ultInit(g){g.ult={};if(g.coop)return;for(const u of ultList()){if(u==='rev'){g.revive=(g.revive||0)+1;continue}g.ult[u]=ULT[u].cd*.5}}
+function ultTick(dt){if(!G.ult||G.coop)return;if(G.ovrT>0)G.ovrT-=dt;const p=G.p;for(const u in G.ult){G.ult[u]-=dt;if(G.ult[u]>0)continue;
+  const live=G.E.filter(e=>!e.dead&&!e.under&&!e.ally);if(!live.length&&u!=='grd'&&u!=='ovr'){G.ult[u]=1;continue}G.ult[u]=ULT[u].cd;const B=ultBase(),sk=G.curSk;G.curSk=null;txt(p.x,p.y-40,ULT[u].g+' '+ULT[u].n,'#ffe27a');
+  try{if(u==='rbw'){fx({k:'ring',x:p.x,y:p.y,R:260,c:'#ff9ad8',life:.6,max:.6,fill:1});areaHit(p.x,p.y,260,B*6,220)}
+  else if(u==='grd'){p.inv=Math.max(p.inv||0,3);heal(p.max*.25);fx({k:'ring',x:p.x,y:p.y,R:90,c:'#9be3ff',life:.8,max:.8,fill:1})}
+  else if(u==='pack'){for(const e of nearestN(p.x,p.y,8,500)){sparks(e.x,e.y,8,'#ffd36b',160,.4);hurt(e,B*4,e.x-p.x,e.y-p.y,120,'#ffd36b')}}
+  else if(u==='met'){for(let i=0;i<8;i++){const e=live[Math.floor(Math.random()*live.length)];if(!e||Math.hypot(e.x-p.x,e.y-p.y)>520)continue;fx({k:'ring',x:e.x,y:e.y,R:90,c:'#ff8a3a',life:.5,max:.5,fill:1});areaHit(e.x,e.y,90,B*4,90)}}
+  else if(u==='stop'){for(const e of live){if(e.boss)e.slow=Math.max(e.slow||0,3);else e.stun=Math.max(e.stun||0,3)}fx({k:'ring',x:p.x,y:p.y,R:420,c:'#bfefff',life:.7,max:.7})}
+  else if(u==='tor'){for(const e of live){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy);if(d<350&&d>1&&!e.boss){e.x+=dx/d*Math.min(d-30,d*.7);e.y+=dy/d*Math.min(d-30,d*.7)}}fx({k:'ring',x:p.x,y:p.y,R:140,c:'#b7f0c8',life:.6,max:.6,fill:1});areaHit(p.x,p.y,140,B*5,40)}
+  else if(u==='jdg'){G.shake=Math.max(G.shake||0,.4);for(const e of live){if(Math.abs(e.x-p.x)>W/S/2+40||Math.abs(e.y-p.y)>H/S/2+40)continue;hurt(e,B*(e.boss?5:10),0,-1,60,'#fff27a')}fx({k:'ring',x:p.x,y:p.y,R:520,c:'#fff27a',life:.8,max:.8})}
+  else if(u==='ovr'){G.ovrT=6;sparks(p.x,p.y,24,'#c9a2ff',200,.6)}}catch(e){}G.curSk=sk}}
+function ultBox(){const r=SV.reb||0;if(r<1)return '';return `<div class="box ult"><strong>✨ Definitivas de renacimiento</strong>${itip('ult',"✨ Definitivas de renacimiento","<p>Renacimientos 3, 6 y 10 desbloquean una ranura｜elige 1 de 3｜se lanza sola｜cámbiala cuando quieras</p>")}
+  ${ULT_T.map(t=>{const on=r>=t,cur=ultOf(t);return `<div class="ulr${on?'':' off'}"><b class="ult">R${t}</b><div class="ulg">${Object.entries(ULT).filter(([,U])=>U.t===t).map(([id,U])=>`<button class="ulc${cur===id?' on':''}" data-ult="${t}:${id}" ${on?'':'disabled'}><i>${U.g}</i><b>${U.n}</b><small>${U.d}</small></button>`).join('')}</div></div>`}).join('')}</div>`}
+
 /* 轉生: 每轉固定 生命 +5%, 最終傷害 +3%, 再給 3 點"彩虹之印"自己選 */
 const REB_HP=.05,REB_DM=.03,RBT_PER=3,RBT=[['atk','⚔️',"Daño",2,5],['hp','❤️',"PV",3,5],['cd','⏱️',"Enfriamiento",-1.5,5],['crit','🎯',"Prob. crítico",1,5],['zeny','💰',"Oro",6,5],['drop','🍀',"Botín",4,5],['exp','📚',"EXP",6,5],['mag','🧲',"Radio de recogida",8,5]];
 const rbtLeft=()=>(SV.reb||0)*RBT_PER-Object.values(SV.rbt||{}).reduce((a,b)=>a+b,0),rbtN=k=>(SV.rbt||{})[k]||0;
@@ -1383,7 +1411,7 @@ function jstHTML(){jstMigrate();if(SV.jmode!=='manual'){if(SV.tpe-jtSpent()>0){j
 
 function calcStats0(){
   const t=k=>0;
-  const st={fdm:1,dmg:1+(SV.blv-1)*.022+t('a1')*.04,crit:.05+t('a2')*.02,critD:1.5+t('a4')*.1,sig:1+t('a3')*.08,cd:1-t('b1')*.02,area:1+t('b2')*.04,mag:75*(1+t('b3')*.1),exp:1+t('b3')*.05,zeny:1+t('b4')*.1,hp:100+(SV.blv-1)*6+t('c1')*15,regen:t('c2')*.3,spd:1+t('c3')*.03,dr:t('c4')*.03,revive:t('c5'),bonusLv:t('a5'),freePick:t('b5'),bossDmg:t('a6')*.03,hpPct:t('c6')*.02,leech:t('c7')*.3};
+  const st={fdm:1,dmg:1+(Math.min(SV.blv,99)-1)*.022+Math.max(0,SV.blv-99)*.006+t('a1')*.04,crit:.05+t('a2')*.02,critD:1.5+t('a4')*.1,sig:1+t('a3')*.08,cd:1-t('b1')*.02,area:1+t('b2')*.04,mag:75*(1+t('b3')*.1),exp:1+t('b3')*.05,zeny:1+t('b4')*.1,hp:100+(Math.min(SV.blv,99)-1)*6+Math.max(0,SV.blv-99)*3+t('c1')*15,regen:t('c2')*.3,spd:1+t('c3')*.03,dr:t('c4')*.03,revive:t('c5'),bonusLv:t('a5'),freePick:t('b5'),bossDmg:t('a6')*.03,hpPct:t('c6')*.02,leech:t('c7')*.3};
   st.crit+=t('a7')*.01;st.dmg+=t('a8')*.005;st.zeny+=t('b6')*.05;st.exp+=t('b6')*.03;st.cd*=1-t('b7')*.015;st.area+=t('b8')*.005;st.hp+=t('c8')*5;jstApply(st);
   for(const s of EQK){const it=SV.eq[s];if(!it||!lvOK(it))continue;if(it.uq)st.fdm*=1.02;const mv=mainVal(it),mk=MAINK[it.slot]||'hp';
     if(mk==='atk')st.dmg+=mv/100;else if(mk==='hp')st.hp+=mv;else if(mk==='def')st.def=(st.def||0)+mv;else st.crit+=mv/100;
@@ -1395,7 +1423,7 @@ function calcStats0(){
   guildMods(st);rebMods(st);paraMods(st);
   {const a=k=>stv(k)-1;st.phy=1+a('str')*.008;st.rng=1+a('dex')*.008;st.mgc=1+a('int')*.008;st.spd+=a('agi')*.0025;st.dodge=a('agi')*.0015;st.cd*=1-a('agi')*.001;st.hp+=a('vit')*3;st.hpPct+=a('vit')*.006;st.dr+=a('vit')*.001;st.area+=a('int')*.003;st.cd*=1-a('dex')*.0015;st.crit+=a('luk')*.002;st.critD+=a('luk')*.004;st.zeny+=a('luk')*.003}
   st.lo=Math.min(.95,.72+(stv('dex')-1)*.0015+(JM[SV.job]?JM[SV.job].tier:0)*.035);
-  st.exp+=comfortExp()/100;if(SV.reb&&SV.blv<99)st.exp*=REB_RELV;
+  st.exp+=comfortExp()/100;if(SV.reb&&SV.blv<Math.max(99,SV.bpk||0))st.exp*=REB_RELV;
   if(SV.pet&&PM[SV.pet]){const [k,v]=petBon(SV.pet);applyMod(st,k,v)}
   {const r=1-st.cd;st.cdRaw=r;if(r>.3)st.cd=1-(.3+(r-.3)*.45)}st.def=Math.round(st.def||0);st.ddr=defDr(st.def);st.drRaw=st.dr;st.dr=DR_CAP*(1-Math.exp(-Math.max(0,st.dr)/DR_CAP));st.dodgeRaw=st.dodge;st.dodge=DG_CAP*(1-Math.exp(-Math.max(0,st.dodge)/DG_CAP));st.hp=Math.round(st.hp*(1+st.hpPct));st.hp=Math.round(st.hp*(JHP[SV.job]||1));return st;
 }
@@ -1951,7 +1979,7 @@ function newRun(stage,trialJob,o){
     st:mkRunSt(st),
     pet:SV.pet&&PM[SV.pet]&&!trialJob?{id:SV.pet,x:-30,y:10,cd:1,dmg:(10+SV.blv*1.2)*(1+.2*((SV.pets[SV.pet]||1)-1))}:null,revive:st.revive,wep:{},pas:{},E:[],P:[],B:[],J:[],Z:[],FX:[],TX:[],spawn:1,eliteT:60,boss:null,bossDone:false,winT:0,shake:0,banner:null,ring2:0,ring4:0,
     rw:{bxp:0,jxp:0,zeny:0,items:[],cards:[],bones:0}};initPicks(G);G.xmasRun=!!(o&&o.xmas&&xmasOn());if(G.xmasRun)G.xtier=G.stage;if(G.xmasRun)G.xsg=Object.assign({},STAGES[G.stage],{n:`Pueblo Navideño ${xtLab(G.stage)}`,boss:"Caballero de Hielo Husky",bt:'xknight',pool:['xginger','xsock','xcandy','xsnow','xgift'],g:STAGES[3].g,col:'#2e8a4a'});G.tBeat=jtFlag('beat')&&!trialJob;G.tAfter=jtFlag('after')&&!trialJob;G.tCounter=jtFlag('counter')&&!trialJob;try{$('lvb').classList.add('hide')}catch(_){};
-  G.ss=(trialJob||mode==='raid'||mode==='def')?null:styMapNow(job);const lv0=1+st.bonusLv;initLoadout(G,job,trialJob?'balance':curBuild(job),lv0);G.skn0=trialJob?{}:Object.assign({},st.skn||{});if(!trialJob&&mode!=='raid'&&mode!=='def')applyStyle(G,curBuild(job));try{jtRunInit(G,!!trialJob)}catch(e){console.warn(e)}
+  G.ss=(trialJob||mode==='raid'||mode==='def')?null:styMapNow(job);const lv0=1+st.bonusLv;initLoadout(G,job,trialJob?'balance':curBuild(job),lv0);G.skn0=trialJob?{}:Object.assign({},st.skn||{});try{if(!trialJob)ultInit(G);else G.ult={}}catch(e){}if(!trialJob&&mode!=='raid'&&mode!=='def')applyStyle(G,curBuild(job));try{jtRunInit(G,!!trialJob)}catch(e){console.warn(e)}
   if(st.freePick)G.pend=1;
   G.cur.drop*=guildDrop()*rbtDrop()*(1+.2*(G.heat||0));
   if(mode==='stage'&&!trialJob){const M=SV.mods||{};let lb=0;if(M.crowd){G.cur.spawn*=1.4;lb+=.25}if(M.swift){G.espd=1.15;lb+=.2}if(M.elite){G.eliteGap*=.6;lb+=.25}if(M.glass){G.cur.taken*=1.3;lb+=.3}if(lb){G.modLoot=1+lb;G.cur.drop*=1+lb;G.mul.zeny*=1+lb*.6}}
@@ -2490,7 +2518,7 @@ const skNameOf=id=>{const w=G.wep[id];if(w)return w.s;for(const j in JM){const f
 function dmgTable(){const D=G.dst||{},ks=Object.keys(D).sort((a,b)=>D[b]-D[a]);if(!ks.length)return '';const tot=ks.reduce((a,k)=>a+D[k],0),mx=D[ks[0]],T=Math.max(1,G.t);
   return `<div class="dtab"><h4>Estadísticas de daño <small>Total ${fmtN(tot)} · por s ${fmtN(tot/T)}</small></h4>`+ks.slice(0,8).map(k=>{const s=skNameOf(k),n=s?s.n:k,c=s?s.c:'#bbb',g=s?s.g:'?';return `<div class="drow"><b style="background:${c}">${g}</b><span class="dn">${n}</span><span class="db"><i style="width:${(D[k]/mx*100).toFixed(1)}%;background:${c}"></i></span><span class="dv">${(D[k]/tot*100).toFixed(0)}%</span></div>`}).join('')+'</div>'}
 const fmtN=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(1)+'K':Math.round(v)+'';
-function updWeapons(dt){const p=G.p;
+function updWeapons(dt){const p=G.p;try{ultTick(dt)}catch(e){}
   const ar=G.st.area;tagMark();
   try{jtTick(dt)}catch(e){}
   if(!G.coop){try{bfTick(dt);ctrTick()}catch(e){}}
@@ -2500,7 +2528,7 @@ function updWeapons(dt){const p=G.p;
       for(let i=0;i<n;i++){const [ox,oy,a]=orbPos(w,i);near(ox,oy,M,e=>{if(e.dead||e.orbT>0)return;if(Math.hypot(e.x-ox,e.y-oy)<e.r+11){e.orbT=.4;hurt(e,skDmg(s,l,1),Math.cos(a),Math.sin(a),60);sparks(ox,oy,3,s.c,120)}})}
       continue}
     if(k==='aura'||k==='sanct'){w.tick-=dt;w.a+=dt;if(w.tick<=0){w.tick=.5;areaHit(p.x,p.y,auraR(w),skDmg(s,l,1),25);if(k==='sanct')heal(skLine(s)==='ac'?.18+.15*l:.3+.25*l,1)}continue}
-    w.cd-=dt;if(w.cd>0)continue;w.cd=Math.max(.15,MECH[k].cd*(1-.03*(l-1)))*Math.max(.38,G.st.cd)*(G.bfav&&G.bfav.includes(k)?G.bcd:1)*(G.st.skm&&G.st.skm[id]?.85:1)*smCd(id);if(G.tBeat){w.cast=(w.cast||0)+1;if(w.cast%4===0){G.castMul=1.6;if(G.FX.length<200)fx({k:'ring',x:p.x,y:p.y,R:34,c:s.c,life:.22,max:.22})}}FIRE[k](w,l,ar*smAr(id));smRep(id,k,l,ar*smAr(id));skillSfx(s);try{animStart(k,s)}catch(e){}if(G.rel&&G.rel.echo&&Math.random()<.2){FIRE[k](w,l,ar);if(Math.random()<.3)txt(p.x,p.y-40,"¡Eco!",'#c8b0ff')}G.castMul=0;
+    w.cd-=dt*(G.ovrT>0?2:1);if(w.cd>0)continue;w.cd=Math.max(.15,MECH[k].cd*(1-.03*(l-1)))*Math.max(.38,G.st.cd)*(G.bfav&&G.bfav.includes(k)?G.bcd:1)*(G.st.skm&&G.st.skm[id]?.85:1)*smCd(id);if(G.tBeat){w.cast=(w.cast||0)+1;if(w.cast%4===0){G.castMul=1.6;if(G.FX.length<200)fx({k:'ring',x:p.x,y:p.y,R:34,c:s.c,life:.22,max:.22})}}FIRE[k](w,l,ar*smAr(id));smRep(id,k,l,ar*smAr(id));skillSfx(s);try{animStart(k,s)}catch(e){}if(G.rel&&G.rel.echo&&Math.random()<.2){FIRE[k](w,l,ar);if(Math.random()<.3)txt(p.x,p.y-40,"¡Eco!",'#c8b0ff')}G.castMul=0;
   }
   tagNew();G.curSk=null;
   if(G.rel&&G.rel.spec){G.focT=(G.focT||0)-dt;if(G.focT<=0){G.focT=2;const D=G.dst||{};let b=null,bv=0;for(const k in D)if(D[k]>bv&&G.wep[k]){bv=D[k];b=k}G.focSk=b}}
@@ -2683,7 +2711,7 @@ const sweepLeft=()=>{const d=todayKey();if(!SV.swp||SV.swp.d!==d)SV.swp={d,n:0};
 function sweepBtns(i){if(((SV.stgStar||{})[i]||0)!==7)return '';const L=sweepLeft();if(!(SV.swRw||{})[i])return `<small class="note" style="display:block">⚡ ¡3 estrellas! Supérala otra vez en dificultad normal para desbloquear el Barrido</small>`;return `<span class="swb"><button class="btn sm ghost" data-sweep="${i}:1" ${L<1?'disabled':''}>⚡ Barrido</button><button class="btn sm ghost" data-sweep="${i}:5" ${L<5?'disabled':''}>⚡×5</button><small class="note">${L} restantes hoy · ~60% de la recompensa normal</small></span>`}
 function doSweep(i,n,ok){const r=(SV.swRw||{})[i];if(!r||((SV.stgStar||{})[i]||0)!==7)return;n=Math.min(n,sweepLeft());if(n<1)return;if(!ok){srvGate('sweep',n).then(g=>{if(g)doSweep(i,n,1);else{SV.swp.n=SWEEP_MAX;save();renderHub()}});return}SV.swp.n+=n;
   const bx=Math.round(r.bx*SWEEP_K*n),jx=Math.round(r.jx*SWEEP_K*n),zn=Math.round(r.zn*SWEEP_K*n),b0=SV.blv,j0=SV.jlv;
-  SV.bxp+=bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<99){SV.bxp-=bNeed(SV.blv);SV.blv++}try{paraGain()}catch(e){}
+  SV.bxp+=bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<BLV_MAX){SV.bxp-=bNeed(SV.blv);SV.blv++}try{paraGain()}catch(e){}
   const tier=JM[SV.job].tier,cap=JCAP[tier];if(SV.jlv<cap){SV.jxp+=jx;while(SV.jlv<cap&&SV.jxp>=jNeed(SV.jlv,tier)){SV.jxp-=jNeed(SV.jlv,tier);SV.jlv++;SV.tpe++}if(SV.jlv>=cap)SV.jxp=0}
   SV.zeny+=zn;const M=m2(),mg=[];for(const k in r.m2){const v=Math.floor(r.m2[k]*SWEEP_K*n+Math.random());if(v>0){M[k]=(M[k]||0)+v;mg.push(`${M2N[k][1]} ${M2N[k][0]} +${v}`)}}
   const its=[];for(let q=0;q<n;q++)if(Math.random()<.3&&SV.inv.length<BAG){const it=genItem(i,0);SV.inv.push(it);its.push(it)}
@@ -2717,7 +2745,7 @@ function end(win){
   else{
     const bx=Math.round(rw.bxp*(win?1.3:1)),jx=Math.round(rw.jxp*(win?1.3:1)),zn=Math.round(rw.zeny*(win?1.3:1));
     if(G.mode==='stage'&&win&&!G.heat&&!G.coop&&!G.xmasRun){SV.swRw=SV.swRw||{};SV.swRw[G.stage]={bx,jx,zn,m2:Object.assign({},rw.m2||{})}}
-    const b0=SV.blv,j0=SV.jlv,p0=SV.para||0;SV.bxp+=bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<99){SV.bxp-=bNeed(SV.blv);SV.blv++}paraGain();
+    const b0=SV.blv,j0=SV.jlv,p0=SV.para||0;SV.bxp+=bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<BLV_MAX){SV.bxp-=bNeed(SV.blv);SV.blv++}paraGain();
     const tier=JM[SV.job].tier,cap=JCAP[tier];if(SV.jlv<cap){SV.jxp+=jx;while(SV.jlv<cap&&SV.jxp>=jNeed(SV.jlv,tier)){SV.jxp-=jNeed(SV.jlv,tier);SV.jlv++;SV.tpe++}if(SV.jlv>=cap)SV.jxp=0}
     const firstClear=G.mode==='stage'&&!G.xmasRun&&win&&!(SV.cleared>G.stage);SV.heat=SV.heat||{};const heatFirst=G.mode==='stage'&&win&&G.heat>0&&G.heat>(SV.heat[G.stage]||0);if(heatFirst)SV.heat[G.stage]=G.heat;const fl=G.mode==='tower'?Math.max(0,G.floor-(G.startFloor||1)):0,played=win||G.t>=60||fl>0;let bones=(played?1:0)+(win?3:0)+(firstClear?10:0)+(heatFirst?5*G.heat:0)+(SV.blv-b0)+rw.bones;SV.bones+=bones;
     SV.st=SV.st||{};const ST=SV.st;ST.kills=(ST.kills||0)+G.kills;if(played)ST.runs=(ST.runs||0)+1;if(win)ST.wins=(ST.wins||0)+1;ST.bosses=(ST.bosses||0)+(G.bossKills||0);if(G.mode==='dungeon')ST.dungeons=(ST.dungeons||0)+1;
@@ -2737,7 +2765,7 @@ function end(win){
     if(G.mode==='tower')lines.push(`<div><b>Superaste ${fl} pisos esta vez</b>${towerNew?" (¡nuevo récord!)":''}　Récord ${SV.towerBest||0} pisos</div>`);
     const nearMiss=[];
     try{const q=questsNow();for(const it of q.day.list){const d=qDef(it.id);if(!it.c&&it.p<d[3]&&it.p/d[3]>=.5)nearMiss.push(`Misión diaria «${d[1]}»: solo faltan ${(d[3]-it.p).toLocaleString()}`)}
-      if(SV.blv<99){const need=bNeed(SV.blv),pr=SV.bxp/need;if(pr>=.8)nearMiss.push(`${Math.max(1,Math.round((1-pr)*100))}% más de EXP para Base Lv ${SV.blv+1}`)}
+      if(SV.blv<BLV_MAX){const need=bNeed(SV.blv),pr=SV.bxp/need;if(pr>=.8)nearMiss.push(`${Math.max(1,Math.round((1-pr)*100))}% más de EXP para Base Lv ${SV.blv+1}`)}
       if(G.sty){const m=bmInfo(G.sty.bk);if(m.l<10&&m.x/m.need>=.7)nearMiss.push(`Maestría de estilo: faltan ${m.need-m.x} para Lv ${m.l+1}`)}
       if(!weeklyDone()&&SV.cleared>=1&&G.mode!=='weekly')nearMiss.push("Aún no has derrotado al jefe semanal (página de combate)")}catch(e){}
     const RWT=[];RWT.push(['📈','+'+bigN(bx),'Base',SV.blv>b0?`Lv ${SV.blv}!`:(SV.para||0)>p0?`★${SV.para}!`:'']);
@@ -2780,7 +2808,7 @@ let tipPrev=null;
 const TIPQ=[];
 function showTip(id,title,html,force){if(!force&&(SV.tut||{})[id])return;if(G&&G.coop&&!G.coop.ended&&state!=='over')return;SV.tut=SV.tut||{};SV.tut[id]=1;save();if(!$('tipov').classList.contains('hide')||!$('nameov').classList.contains('hide')){TIPQ.push([id,title,html]);return}$('tipT').textContent=title;$('tipB').innerHTML=html;$('tipov').classList.remove('hide');if(state==='play'){tipPrev='play';state='tip';keys.clear()}}
 function closeTip(){$('tipov').classList.add('hide');if(TIPQ.length){const q=TIPQ.shift();setTimeout(()=>showTip(q[0],q[1],q[2],true),120)}if(state==='tip'){state='play';last=performance.now()}}
-function idleIncome(){if(!SV.breed||!SV.seen)return;const h=Math.min(12,(Date.now()-SV.seen)/3600000);if(h<.25)return;const zn=Math.round(h*120*(1+SV.stage*1.6)*(1+comfortIdle())),bx=Math.round(h*40*(1+SV.stage));SV.zeny+=zn;SV.bxp+=bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<99){SV.bxp-=bNeed(SV.blv);SV.blv++}paraGain();save();
+function idleIncome(){if(!SV.breed||!SV.seen)return;const h=Math.min(12,(Date.now()-SV.seen)/3600000);if(h<.25)return;const zn=Math.round(h*120*(1+SV.stage*1.6)*(1+comfortIdle())),bx=Math.round(h*40*(1+SV.stage));SV.zeny+=zn;SV.bxp+=bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<BLV_MAX){SV.bxp-=bNeed(SV.blv);SV.blv++}paraGain();save();
   showTip('idle',"¡Tu perro volvió del paseo!",`Mientras estuviste fuera <b>${h.toFixed(1)} horas</b>, tu perro paseó por el pueblo y encontró <b>${zn.toLocaleString()} de oro</b> y <b>${bx} de EXP Base</b>.<br><span class="note">Los ingresos sin conexión se acumulan hasta 12 horas; más fases superadas = más botín.</span>`,true)}
 let bossPickOpen=null;
 function takeBossPick(i){if(!bossPickOpen)return;const it=bossPickOpen[i];bagAdd(it);bossPickOpen=null;if(SV.autoEq)autoEquip();save();const bp=$('bpick');if(bp)bp.innerHTML=`<p>Te llevaste: <b style="color:${RAR[it.rar].c}">${RAR[it.rar].n} ${esc(it.n)}</b></p>`;sfx('drop')}
@@ -2853,7 +2881,7 @@ function myProfile(){const st=calcStats();return{n:dogName(),sk:curSkin(),j:SV.j
 function cleanProfile(pf){pf=pf||{};const s=pf.st||{},L={dmg:[.5,30,1],cd:[.2,1.5,1],area:[.5,5,1],mag:[30,800,75],regen:[0,60,0],spd:[.5,3,1],crit:[0,1.5,.05],critD:[1,12,1.5],sig:[1,5,1],dr:[0,.8,0],exp:[.5,6,1],zeny:[.5,12,1],bossDmg:[0,3,0],leech:[0,30,0],phy:[1,3,1],rng:[1,3,1],mgc:[1,3,1],dodge:[0,.35,0]},st={};
   for(const k in L)st[k]=numIn(s[k],L[k][0],L[k][1],L[k][2]);
   const w={};for(const k in (pf.w||{}))if(CSM&&CSM[pf.w[k]])w[k]=pf.w[k];
-  return{n:cleanName(pf.n)||"Perro",sk:SKM[pf.sk]?pf.sk:BASE.shiba,j:JM[pf.j]?pf.j:'novice',w,lv:numIn(pf.lv,1,99,1)|0,rb:numIn(pf.rb,0,5,0)|0,b:BUILDS[pf.b]?pf.b:'balance',hp:numIn(pf.hp,50,30000,100),lv0:numIn(pf.lv0,1,4,1)|0,st}}
+  return{n:cleanName(pf.n)||"Perro",sk:SKM[pf.sk]?pf.sk:BASE.shiba,j:JM[pf.j]?pf.j:'novice',w,lv:numIn(pf.lv,1,300,1)|0,rb:numIn(pf.rb,0,10,0)|0,b:BUILDS[pf.b]?pf.b:'balance',hp:numIn(pf.hp,50,30000,100),lv0:numIn(pf.lv0,1,4,1)|0,st}}
 const AI_NAMES=[];const shortN=n=>String(n).split('・').pop();
 function aiPick(){if(!AI_NAMES.length){const a=[...TDOG_DEF.map(d=>({n:shortN(d[1]),sk:d[0],w:d[2]||{}})),...NPCS.filter(n=>n.skin&&n.id!=='didi').map(n=>({n:shortN(n.n),sk:n.skin,w:{},j:n.job}))].filter(o=>SKM[o.sk]);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}AI_NAMES.push(...a)}return AI_NAMES.pop()}
 function aiProfile(base,i){const t=JM[SV.job].tier,pool=JOBS.filter(r=>r[3]===t).map(r=>r[0]),j=pool[Math.floor(Math.random()*pool.length)]||'novice';
@@ -2875,7 +2903,7 @@ function newCoopRun(o){
   newRun(tier.stage,null,{mode:o.mode==='def'?'def':'raid'});
   G.pet=null;G.bossT=1e9;G.eliteGap=50;G.eliteT=50;
   G.mul.hp*=1+.4*(n-1);G.cur.spawn*=1+.15*(n-1);
-  {const lvs=o.roster.map(r=>numIn((r.pf||{}).lv,1,99,1)),avg=lvs.reduce((a,b)=>a+b,0)/lvs.length;applyGap(G.mul,Math.max(0,Math.round(tier.rec-avg)))}
+  {const lvs=o.roster.map(r=>numIn((r.pf||{}).lv,1,300,1)),avg=lvs.reduce((a,b)=>a+b,0)/lvs.length;applyGap(G.mul,Math.max(0,Math.round(tier.rec-avg)))}
   const room=o.room||NOROOM;
   G.coop={role:o.role,room,me:room.me,host:o.host||room.me,mates:[],byId:new Map(),emap:new Map(),tsnap:0,hits:[],heal:0,ht:0,pt:0,lv:null,mode:o.mode,tier:o.tier,n,ended:false,wsT:0,since:0};
   G.me={id:G.coop.me,p:G.p,st:G.st,wep:G.wep,pas:G.pas,bfav:G.bfav,bdm:G.bdm,bcd:G.bcd,build:G.build,bsk:G.bsk,vis:false,name:dogName(),sk:G.skin,j:G.job,w:SV.wear||{}};
@@ -3317,9 +3345,9 @@ const lastWeekKey=()=>{const d=new Date(weekKey());d.setDate(d.getDate()-7);retu
 async function weekReward(){try{if(!DogCloud.topWeek||!DogCloud.status().loggedIn)return;const lw=lastWeekKey();if(SV.wkRw===lw)return;const L=await DogCloud.topWeek(lw,10),me=DogCloud_me();SV.wkRw=lw;const i=L.findIndex(r=>r.user_id===me);if(i>=0){const b=[30,20,15,8,8,8,8,8,8,8][i];SV.bones+=b;save();say(`🏆 Temporada de la Torre Infinita: ¡quedaste n.º ${i+1}!
 Obtienes 🦴 ${b}`)}else save()}catch(e){}}let rankKey='',rankKeyC='';
 function myBest(){try{syncChar()}catch(e){}const cs=(SV.chars&&SV.chars.length?SV.chars:[charSnap()]).filter(c=>c&&c.breed);if(!cs.length)return null;const sc=c=>(c.reb||0)*1e6+(c.blv||1)*1e4+(c.para||0);const b=cs.slice().sort((x,y)=>sc(y)-sc(x))[0];
-  return{name:cleanName(b.name)||"Perro",sk:(SV.skin&&SV.skin[b.breed])||BASE[b.breed]||BASE.shiba,j:b.job||'novice',w:Object.assign({},b.wear||{},{wk:weekKey(),wt:(SV.wkt&&SV.wkt.k===weekKey())?SV.wkt.best:0,wbk:twWeek(),wbv:wbBest()}),reb:Math.min(10,b.reb||0),lv:Math.min(99,Math.max(1,b.blv||1)),para:b.para||0,tower:Math.max(0,...cs.map(c=>c.towerBest||0),SV.towerBest||0)}}
+  return{name:cleanName(b.name)||"Perro",sk:(SV.skin&&SV.skin[b.breed])||BASE[b.breed]||BASE.shiba,j:b.job||'novice',w:Object.assign({},b.wear||{},{wk:weekKey(),wt:(SV.wkt&&SV.wkt.k===weekKey())?SV.wkt.best:0,wbk:twWeek(),wbv:wbBest()}),reb:Math.min(10,b.reb||0),lv:Math.min(BLV_MAX,Math.max(1,b.blv||1)),para:b.para||0,tower:Math.max(0,...cs.map(c=>c.towerBest||0),SV.towerBest||0)}}
 function rankPush(){if(!CLOUD()||!DogCloud.status().loggedIn||!DogCloud.putScore)return;const r=myBest();if(!r)return;const k=JSON.stringify(r);if(k===rankKey){rankPushChars();return}rankKey=k;DogCloud.putScore(r).then(()=>{RANK.t=0}).catch(()=>{rankKey=''});rankPushChars()}
-function rankPushChars(){if(!DogCloud.putChars)return;const rows=(SV.chars||[]).map((c,i)=>c&&c.breed?{slot:i,name:cleanName(c.name)||"Perro",sk:(SV.skin&&SV.skin[c.breed])||BASE[c.breed]||BASE.shiba,j:c.job||'novice',reb:Math.min(10,c.reb||0),lv:Math.min(99,Math.max(1,c.blv||1)),para:c.para||0,tower:c.towerBest||0}:null).filter(Boolean).slice(0,9);const k=JSON.stringify(rows);if(k===rankKeyC)return;rankKeyC=k;DogCloud.putChars(rows).then(()=>{RANK.t=0}).catch(()=>{rankKeyC=''})}
+function rankPushChars(){if(!DogCloud.putChars)return;const rows=(SV.chars||[]).map((c,i)=>c&&c.breed?{slot:i,name:cleanName(c.name)||"Perro",sk:(SV.skin&&SV.skin[c.breed])||BASE[c.breed]||BASE.shiba,j:c.job||'novice',reb:Math.min(10,c.reb||0),lv:Math.min(BLV_MAX,Math.max(1,c.blv||1)),para:c.para||0,tower:c.towerBest||0}:null).filter(Boolean).slice(0,9);const k=JSON.stringify(rows);if(k===rankKeyC)return;rankKeyC=k;DogCloud.putChars(rows).then(()=>{RANK.t=0}).catch(()=>{rankKeyC=''})}
 async function rankLoad(force){if(!CLOUD()||!DogCloud.topScores)return;if(!force&&Date.now()-RANK.t<90000)return;RANK.t=Date.now();try{const [a,b,ch,wk]=await Promise.all([DogCloud.topScores('lv',50),DogCloud.topScores('tower',50),DogCloud.topChars?DogCloud.topChars(200).catch(()=>[]):[],DogCloud.topWeek?DogCloud.topWeek(weekKey(),50).catch(()=>[]):[]]);RANK.lv=a;RANK.tower=b;RANK.ch=ch;RANK.week=wk;weekReward();try{RANK.wb=DogCloud.topWB?await DogCloud.topWB(twWeek(),50):[]}catch(e){RANK.wb=[]}wbReward();RANK.err=''}catch(e){RANK.err=e.message||String(e)}rankStatues();if(!$('rankov').classList.contains('hide'))renderRank()}
 function rankStatues(){for(let i=NPCS.length-1;i>=0;i--)if(NPCS[i].rank!==undefined)NPCS.splice(i,1);const pos=PODIUM.map(q=>[q[0],q[1]]);
   RANK.lv.slice(0,3).forEach((r,i)=>NPCS.push({id:'rank'+i,n:r.name||r.username||"Perro",r:'',x:pos[i][0],y:pos[i][1],skin:SKM[r.sk]?r.sk:BASE.shiba,job:JM[r.j]?r.j:'novice',rank:i,rd:r,open:()=>openRank('lv')}))}
@@ -3350,7 +3378,7 @@ function toTown(){if(bossPickOpen)takeBossPick(bossPickOpen.reduce((b,it,i,a)=>i
   else if(achReady().length)showTip('ach',"Logros por reclamar","Reclama huesos en la pestaña <b>«Logros»</b>; gástalos en atuendos, pelajes o huevos de mascota.")}
 
 /* ---------- changelog ---------- */
-const VERSION='0.92.1';
+const VERSION='0.93.0';
 /* 版本檢查: 只在主城, 沒有任何視窗開著時才提醒, 絕不在戰鬥或強化中打斷 */
 const UPD={nv:null,snooze:0,last:0};
 function applyUi(){try{document.body.classList.toggle('lefty',!!SV.lefty);document.body.classList.toggle('bigtxt',!!SV.bigTxt)}catch(e){}}setTimeout(applyUi,0);setInterval(applyUi,3000);
@@ -3364,6 +3392,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(()=>checkVer(true),4000);
 document.addEventListener('click',e=>{if(e.target.closest('#updGo'))doUpdate();else if(e.target.closest('#updLater')){UPD.snooze=Date.now()+20*60000;updMaybeShow()}});
 const NEWS=[
+ {v:'0.93.0',d:'12/03',t:'等級開到 300・轉生奧義',items:[['新增','Base Lv 上限 99 → 300：Lv 99 之後每級 屬性點 +8、傷害 +0.6%、生命 +3；巔峰等級改成 Lv 300 之後才累積（已經有的巔峰點保留）'],['新增','✨ 轉生奧義：3 轉、6 轉、10 轉各解鎖一格，每格 3 招挑 1，局內自動施放（彩虹衝擊、守護光環、群犬突擊、流星雨、時間暫停、吸引龍捲、彩虹橋審判、守護天使、超速）'],['調整','轉生後經驗 ×3 一直到練回轉生前的最高等級'],['調整','排行榜：轉生 → 等級 → 巔峰 依序排名']]},
  {v:'0.92.1',d:'12/03',t:'轉生可以換職業',items:[['調整','轉生像 RO 一樣：回到見習、Job Lv 1、技能樹清空，可以重選職業線（練回 Lv99 前 Base／Job 經驗都 ×3）'],['調整','裝備、卡片、時裝、寵物、巔峰、彩虹之印都保留；之前已經轉生的狗狗職業不受影響']]},
  {v:'0.92.0',d:'12/03',t:'轉生大改・流派技能點提示',items:[['新增','🌈 轉生：每轉永久 ❤️ 生命 +5%、⚔️ 最終傷害 +3%（10 轉 = +50%／+30%）'],['新增','🌈 彩虹之印：每轉 +3 點，自己選 傷害／生命／冷卻／爆擊／金幣／掉寶／經驗／撿取範圍（每項最多 5 點，重置免費）；已經轉生過的狗狗直接補發'],['調整','轉生後練回 Lv99 前經驗 ×3；裝備等級需求 −(25 + 5×轉)'],['修正','5 轉、10 轉原本寫「傷害 +10%」實際只有 ×1.03，改成上面的新加成'],['新增','點選流派時會跳出技能點順序：先點哪幾招、目前點了幾點'],['調整','轉職要 Job 滿等才能轉（一轉 40、二轉 50、三轉 50），每級經驗同步下修，總時間差不多'],['調整','後段關卡掉的金幣變少；金幣商店每日數量增加'],['調整','招式平衡微調：隕石、蓄力、風暴調弱；連鎖閃電、召喚、光環、標記、反擊調強']]},
  {v:'0.91.0',d:'12/03',t:'平衡大調整',items:[['調整','開局只帶 2 招（職業招＋流派第 1 招），其他招式升級時再挑'],['調整','技能樹：每 2 點 → 局內學到時直接 +1 級（最高 Lv3）、升級時更常出現'],['調整','Job 經驗需求下修：二轉、三轉都更快'],['調整','招式平衡：風暴、隕石、光柱、落雷、蓄力調弱；突刺、連斬、召喚、連鎖閃電、獵鷹、環繞球、光環等調強'],['調整','獵鷹俯衝會波及周圍；連鎖閃電範圍變大'],['調整','幾個特別強／特別弱的流派個別調整'],['調整','雷鳥：雷雲、旋轉光束、落雷變慢、更好閃'],['調整','自動戰鬥：近戰會貼近打怪；會閃子彈、躲自爆怪和快爆的紅圈'],['新增','💰 金幣商店：每天用金幣買礦石、碎片、保護卷、升階石、深淵結晶（限量）'],['調整','出戰頁：目前關卡排最上面，已通關的收進 ✅'],['修正','小屋的「出門」按鈕不再重複；轉職所頁面整理']]},
@@ -3686,7 +3715,7 @@ function renderHub(){renderHub0();try{for(const el of $('hbody').querySelectorAl
 function renderHub0(){
   const j=JM[SV.job],tier=j.tier,cap=JCAP[tier],pts=SV.tpe-tSpent();
   $('hinfo').innerHTML=`<strong class="${starTot()>=STAR_MAXT()?'goldname':''}">${esc(dogName())}</strong><small>${TIERN[tier]} · ${j.n}</small>
-    <div class="blab"><span>Base Lv ${SV.blv}${SV.para?` ★${SV.para}`:''}${rebTitle(SV.reb||0)?`・${rebTitle(SV.reb)}`:''}${starTitle()?`・${starTitle()}`:''}${wbTitle()?`・🏆${wbTitle()}`:''}</span><span>${SV.blv>=99?`Paragón ${SV.pxp||0}/${pNeed(SV.para||0)}`:`${SV.bxp}/${bNeed(SV.blv)}`}</span></div><div class="bar"><i style="width:${Math.min(100,SV.blv>=99?(SV.pxp||0)/pNeed(SV.para||0)*100:SV.bxp/bNeed(SV.blv)*100)}%"></i></div>
+    <div class="blab"><span>Base Lv ${SV.blv}${SV.para?` ★${SV.para}`:''}${rebTitle(SV.reb||0)?`・${rebTitle(SV.reb)}`:''}${starTitle()?`・${starTitle()}`:''}${wbTitle()?`・🏆${wbTitle()}`:''}</span><span>${SV.blv>=BLV_MAX?`Paragón ${SV.pxp||0}/${pNeed(SV.para||0)}`:`${SV.bxp}/${bNeed(SV.blv)}`}</span></div><div class="bar"><i style="width:${Math.min(100,SV.blv>=BLV_MAX?(SV.pxp||0)/pNeed(SV.para||0)*100:SV.bxp/bNeed(SV.blv)*100)}%"></i></div>
     <div class="blab"><span>Job Lv ${SV.jlv}/${cap}</span><span>${SV.jlv>=cap?'MAX':SV.jxp+'/'+jNeed(SV.jlv,tier)}</span></div><div class="bar j"><i style="width:${SV.jlv>=cap?100:Math.min(100,SV.jxp/jNeed(SV.jlv,tier)*100)}%"></i></div>`;
   $('hzeny').textContent=`${SV.zeny.toLocaleString()} de oro　🦴 ${SV.bones}`;
   $('tabs').innerHTML=TABS.map(([k,n,ic])=>`<button class="tab${tab===k?' on':''}" data-tab="${k}"><span class="tic">${ic}</span>${n}${(k==='char'&&canJob())||(k==='tal'&&pts>0)||(k==='ach'&&(achReady().length||questReady()||bpReady()))?'<i class="dot"></i>':''}</button>`).join('');
@@ -3863,6 +3892,7 @@ function hubClick(e){
   if(e.target.id==='autoSellChk'){SV.autoSell=e.target.checked;save();return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tm){teamClick(b,d.tm);return}
+  if(d.ult){const [t,u]=d.ult.split(':');if(ULT[u]&&ULT[u].t===+t&&(SV.reb||0)>=+t){SV.rult=SV.rult||{};SV.rult[t]=u;save();sfx('job');const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc}return}
   if(d.rbt){SV.rbt=SV.rbt||{};if(d.rbt==='reset')SV.rbt={};else{const R=RBT.find(x=>x[0]===d.rbt);if(R&&rbtLeft()>0&&rbtN(R[0])<R[4])SV.rbt[R[0]]=rbtN(R[0])+1}save();sfx('click');const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.para){SV.pAlloc=SV.pAlloc||{};if(d.para==='reset')SV.pAlloc={};else if(paraLeft()>0)SV.pAlloc[d.para]=(SV.pAlloc[d.para]||0)+1;save();const sc=$('hbody').scrollTop;renderHub();$('hbody').scrollTop=sc;return}
   if(d.ch){charClick(d.ch);return}
@@ -4117,16 +4147,16 @@ function openStoryLog(){const av=STORY_ORDER.filter(storyAvail);$('stLogL').inne
 
 let bldOpen=false;
 function drawHalo(c,x,y,t,n){if(!n)return;c.save();c.translate(x,y);const cols=n>=10?['#fff6b0','#ffe27a','#ffd35a','#f5c542','#e8b030','#ffe27a']:['#ff7a7a','#ffb347','#ffe066','#7fd86a','#6bb8ff','#b48cff'];c.lineWidth=2;for(let i=0;i<Math.min(6,n+1);i++){c.strokeStyle=cols[i];c.globalAlpha=.85;c.beginPath();c.ellipse(0,0,11-i*1.2,3.6-i*.35,0,0,TAU);c.stroke()}c.globalAlpha=1;for(let i=0;i<n;i++){const a=t*2+i*TAU/n;circ(c,Math.cos(a)*12,Math.sin(a)*4,1.6,'#fff')}c.restore()}
-function openRebirth(){const r=(SV.reb||0)+1;$('rebT').textContent=`Renacimiento n.º ${r}`;$('rebB').innerHTML=`<p>Cruza la luz del Puente Arcoíris y vuelve a empezar como cachorro.</p><ul style="text-align:left;line-height:1.7;margin:6px 0"><li>🔄 <b>Nivel base → 1</b>, se devuelven los puntos de atributo</li><li>❤️ PV +${REB_HP*100}% · ⚔️ daño final +${REB_DM*100}% (total tras renacer +${Math.round(REB_HP*r*100)}% / +${Math.round(REB_DM*r*100)}%)</li><li>🌈 Sellos arcoíris +${RBT_PER} puntos (elige tu bonificación)</li><li>📊 Puntos de atributo +${REB_PTS} (total +${REB_PTS*r})</li><li>⏩ Hasta volver a Nv99: EXP ×${REB_RELV}</li><li>🛡️ Requisito de nivel del equipo −${25+5*r}</li><li>🐣 Vuelves a <b>Novato</b>, nivel de clase 1, árbol reiniciado → <b>elige otra ruta de clase</b></li><li>✅ Equipo, cartas, atuendos, mascotas, Cumbre y Sellos arcoíris <b>se conservan</b></li>${REB_PERKS.filter(x=>x[0]===r).map(x=>`<li>🎁 <b>${x[1]}</b></li>`).join('')}</ul>`;$('rebov').classList.remove('hide')}
-function doRebirth(){if(SV.blv<99||(SV.reb||0)>=REB_MAX)return;SV.reb=(SV.reb||0)+1;SV.blv=1;SV.bxp=0;SV.stats={};
+function openRebirth(){const r=(SV.reb||0)+1;$('rebT').textContent=`Renacimiento n.º ${r}`;$('rebB').innerHTML=`<p>Cruza la luz del Puente Arcoíris y vuelve a empezar como cachorro.</p><ul style="text-align:left;line-height:1.7;margin:6px 0"><li>🔄 <b>Nivel base → 1</b>, se devuelven los puntos de atributo</li><li>❤️ PV +${REB_HP*100}% · ⚔️ daño final +${REB_DM*100}% (total tras renacer +${Math.round(REB_HP*r*100)}% / +${Math.round(REB_DM*r*100)}%)</li><li>🌈 Sellos arcoíris +${RBT_PER} puntos (elige tu bonificación)</li><li>📊 Puntos de atributo +${REB_PTS} (total +${REB_PTS*r})</li><li>⏩ Hasta volver a Nv99: EXP ×${REB_RELV}</li>${ULT_T.includes(r)?`<li>✨ <b>Desbloquea la ranura definitiva ${ULT_T.indexOf(r)+1}</b> (${Object.values(ULT).filter(U=>U.t===r).map(U=>U.g+U.n).join(' / ')})</li>`:''}<li>🛡️ Requisito de nivel del equipo −${25+5*r}</li><li>🐣 Vuelves a <b>Novato</b>, nivel de clase 1, árbol reiniciado → <b>elige otra ruta de clase</b></li><li>✅ Equipo, cartas, atuendos, mascotas, Cumbre y Sellos arcoíris <b>se conservan</b></li>${REB_PERKS.filter(x=>x[0]===r).map(x=>`<li>🎁 <b>${x[1]}</b></li>`).join('')}</ul>`;$('rebov').classList.remove('hide')}
+function doRebirth(){if(SV.blv<99||(SV.reb||0)>=REB_MAX)return;SV.bpk=Math.max(SV.bpk||0,SV.blv);SV.reb=(SV.reb||0)+1;SV.blv=1;SV.bxp=0;SV.stats={};
   /* 像 RO: 回到見習, 可以重選職業線；裝備, 卡片, 時裝, 寵物, 巔峰, 彩虹之印保留 */
-  SV.job='novice';SV.jlv=1;SV.jxp=0;SV.tpe=1;SV.jst={};SV.tal={};SV.tierLv={};SV.maxTier=0;SV.styNew=0;save();$('rebov').classList.add('hide');sfx('win');try{netRetrack()}catch(e){}renderHub();showTip('reb'+SV.reb,"¡Renacimiento completado!",`Ahora eres un perro de <b>renacimiento ${SV.reb}</b>: ❤️ +${Math.round(REB_HP*SV.reb*100)}% · ⚔️ +${Math.round(REB_DM*SV.reb*100)}% · ⏩ EXP ×${REB_RELV}<br>🐣 Empiezas de nuevo como Novato: en clase 10, elige una nueva ruta<br>🌈 Tienes ${rbtLeft()} puntos de Sellos arcoíris, ¡y reasigna tus 📊 atributos!`,true)}
+  SV.job='novice';SV.jlv=1;SV.jxp=0;SV.tpe=1;SV.jst={};SV.tal={};SV.tierLv={};SV.maxTier=0;SV.styNew=0;save();$('rebov').classList.add('hide');sfx('win');try{netRetrack()}catch(e){}renderHub();showTip('reb'+SV.reb,"¡Renacimiento completado!",`Ahora eres un perro de <b>renacimiento ${SV.reb}</b>: ❤️ +${Math.round(REB_HP*SV.reb*100)}% · ⚔️ +${Math.round(REB_DM*SV.reb*100)}% · ⏩ EXP ×${REB_RELV}<br>🐣 Empiezas de nuevo como Novato: en clase 10, elige una nueva ruta<br>🌈 Tienes ${rbtLeft()} puntos de Sellos arcoíris, ¡y reasigna tus 📊 atributos!${ULT_T.includes(SV.reb)?"<br>✨ Nueva definitiva desbloqueada: ¡elige una en la página «Atributos»!":''}`,true)}
 function statBox(){const left=statLeft(),reb=SV.reb||0,c0=calcStats(),lo=c0.lo||.75;
   const info=itip('stat',"📊 Atributos",`<p>Puntos por nivel = 3 + ⌊Nv ÷ 5⌋<br>Coste por punto = 2 + ⌊(atributo − 1) ÷ 10⌋｜máx. ${STAT_MAX}</p><p>⚔️ Rango de daño ${Math.round(lo*DMG_NORM*100)}%–${Math.round(DMG_NORM*100)}% (crítico = máximo)｜más DES y clases = más estable</p><p>${reb<REB_MAX?`Renacer (Base Lv 99): Lv → 1, puntos de atributo +${REB_PTS} (máx. ${REB_MAX})`:"Renacimiento máximo alcanzado"}${reb?`<br>Renacimiento ${reb}: EXP +${Math.round((.2+.1*(reb-1))*100)}%${reb>=3?", una subida de nivel extra al inicio":''}${reb>=5?", daño de habilidades +10%":''}${reb>=7?", PV +10%":''}${reb>=10?", daño otro +10%":''}`:''}</p>`);
   return `<div class="box statbox"><div class="sth"><strong>📊 Atributos${reb?`<span class="rebb">R${reb}</span>`:''}</strong>${info}<span class="sdt">Principal ${dtTag({dt:jobDT(SV.job)})}</span><span class="jpts${left?' has':''}">⭐ ${left}</span></div>
    <div class="sgrid">${STATS.map(([k,n,en])=>{const v=stv(k),c=statCost(v),can=v<STAT_MAX&&left>=c,I=STATI[k];return `<div class="srow2"><i class="sic">${I[0]}</i>${/^(zh|ja)/.test(typeof LANG!=="undefined"?LANG:"zh")?`<b class="sn">${n}<small>${en}</small></b>`:`<b class="sn">${en}<small>${n}</small></b>`}<b class="sv">${v}</b><span class="sch">${I[1].map(([g,t,x])=>`<span>${g}<small>${t}</small>${x}</span>`).join('')}</span><span class="sb"><button class="btn sm" data-st="${k}" data-n="1" ${can?'':'disabled'} aria-label="${n} +1 punto">+1<small>${v>=STAT_MAX?'MAX':'⭐'+c}</small></button><button class="btn sm ghost" data-st="${k}" data-n="10" ${can?'':'disabled'} aria-label="${n} +10 puntos">+10</button></span></div>`}).join('')}</div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="stAuto" ${left>=2?'':'disabled'}>⚡ Auto</button><button class="btn sm ghost" id="stReset">↺ Reiniciar</button>${SV.blv>=99&&reb<REB_MAX?`<button class="btn sm" id="rebBtn" style="background:linear-gradient(90deg,#ff9a9a,#ffd36b,#9be36b,#6bc8ff,#c9a2ff)">🌈 Renacer</button>`:''}</div></div>${rbtBox()}${paraBox()}`}
-function paraBox(){const lv=SV.para||0;if(SV.blv<99&&!lv)return '';const left=paraLeft(),A=SV.pAlloc||{};return `<div class="box"><strong>Nivel de Paragón ★${lv}</strong>　<span class="note">La EXP tras Base Lv 99 se acumula en niveles de Paragón; cada uno da 1 punto para cualquier atributo de abajo (sin límite)　Quedan <b style="font-size:16px;color:${left?'#c0392b':'#5a4a34'}">${left}</b></span><div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,(SV.pxp||0)/pNeed(lv)*100)}%"></i></div><div class="sgrid">${PARA.map(([k,n,d,per,u,cap])=>{const c=A[k]||0,v=cap?Math.min(cap,c*per):c*per;return `<div class="srow"><b class="sn">${n}<small>${d}</small></b><b class="sv">${c}</b><span class="sd">${d} +${Math.round(v*10)/10}${u}${cap?` (máx. ${cap}${u})`:''}</span><span class="sb"><button class="btn sm" data-para="${k}" ${left>0&&!(cap&&c*per>=cap)?'':'disabled'}>+1</button></span></div>`}).join('')}</div><button class="btn sm ghost" data-para="reset">Reiniciar puntos de Paragón (gratis)</button></div>`}
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="stAuto" ${left>=2?'':'disabled'}>⚡ Auto</button><button class="btn sm ghost" id="stReset">↺ Reiniciar</button>${SV.blv>=99&&reb<REB_MAX?`<button class="btn sm" id="rebBtn" style="background:linear-gradient(90deg,#ff9a9a,#ffd36b,#9be36b,#6bc8ff,#c9a2ff)">🌈 Renacer</button>`:''}</div></div>${rbtBox()}${ultBox()}${paraBox()}`}
+function paraBox(){const lv=SV.para||0;if(SV.blv<BLV_MAX&&!lv)return '';const left=paraLeft(),A=SV.pAlloc||{};return `<div class="box"><strong>Nivel de Paragón ★${lv}</strong>　<span class="note">La EXP tras Base Lv 300 se acumula en niveles de Paragón; cada uno da 1 punto para cualquier atributo de abajo (sin límite)　Quedan <b style="font-size:16px;color:${left?'#c0392b':'#5a4a34'}">${left}</b></span><div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,(SV.pxp||0)/pNeed(lv)*100)}%"></i></div><div class="sgrid">${PARA.map(([k,n,d,per,u,cap])=>{const c=A[k]||0,v=cap?Math.min(cap,c*per):c*per;return `<div class="srow"><b class="sn">${n}<small>${d}</small></b><b class="sv">${c}</b><span class="sd">${d} +${Math.round(v*10)/10}${u}${cap?` (máx. ${cap}${u})`:''}</span><span class="sb"><button class="btn sm" data-para="${k}" ${left>0&&!(cap&&c*per>=cap)?'':'disabled'}>+1</button></span></div>`}).join('')}</div><button class="btn sm ghost" data-para="reset">Reiniciar puntos de Paragón (gratis)</button></div>`}
 const RNAMES=["Mochi","Pudín","Tofu","Mijo","Sésamo","Tangyuan","Cola","Boba","Bollito","Dango","Bobo","Galleta","Pelusa","Cacahuete","Melaza","Bola de nieve","Ah-Fu","Bolita","Tutú","Pipo","Suertudo","Café","Queso","Brownie"];
 let nameAfter=null;
 function openName(after){nameAfter=after||null;$('nameIn').value=cleanName(SV.name);$('nameMsg').textContent='';$('nameT').textContent=SV.name?"Cambiar el nombre del perro":"Ponle nombre a tu perro";portrait($('nameDog'),curSkin(),SV.job);$('nameov').classList.remove('hide');setTimeout(()=>{try{$('nameIn').focus()}catch(e){}},50)}
@@ -5512,7 +5542,7 @@ async function idleOpen(){if(ONL()){try{IDLE_SH=await DogCloud.idlePeek()}catch(
    <p class="note">24 h = ${IDLE_RUNS} victorias normales${comfortIdle()?` · Comodidad de la caseta: oro +${Math.round(comfortIdle()*100)}%`:''}</p>
    ${srvOK()?`<button class="btn" data-idle="1" ${I.bx+I.zn<1?'disabled':''}>Reclamar</button>`:"<p class=\"note\">⚠️ Conectando: podrás reclamar al recibir la hora del servidor</p>"}`);if(!srvOK())srvSync().then(()=>{if(srvOK()&&!$('tipov').classList.contains('hide')&&$('tipT').textContent.includes("Patrulla"))idleOpen()})}
 async function idleClaim(){if(!srvOK()||NETG.off)return;let hs;if(ONL()){try{hs=await DogCloud.idleClaim()}catch(e){if(!noRpc(e)){openTipRaw("🐾 Patrulla","<p>Error de conexión. Inténtalo más tarde.</p>");return}}}const I=idleState(hs);if(I.bx+I.zn<1)return;SV.idle={t:sNow()};const b0=SV.blv,j0=SV.jlv;
-  SV.bxp+=I.bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<99){SV.bxp-=bNeed(SV.blv);SV.blv++}try{paraGain()}catch(e){}
+  SV.bxp+=I.bx;while(SV.bxp>=bNeed(SV.blv)&&SV.blv<BLV_MAX){SV.bxp-=bNeed(SV.blv);SV.blv++}try{paraGain()}catch(e){}
   const tier=JM[SV.job].tier,cap=JCAP[tier];if(SV.jlv<cap){SV.jxp+=I.jx;while(SV.jlv<cap&&SV.jxp>=jNeed(SV.jlv,tier)){SV.jxp-=jNeed(SV.jlv,tier);SV.jlv++;SV.tpe++}if(SV.jlv>=cap)SV.jxp=0}
   SV.zeny+=I.zn;const its=[];for(let q=0;q<I.its;q++)if(Math.random()<.5&&SV.inv.length<BAG){const it=genItem(I.s,0);SV.inv.push(it);its.push(it)}
   save();sfx('coin');try{renderTownUI()}catch(e){}
@@ -5645,7 +5675,7 @@ const PHRASES=["¡Hola!","¡Qué mono!","¿Vamos a la torre?","¡Gracias!","¡Á
 const NET={ctl:null,status:'off',err:'',peers:new Map(),retry:0,away:0,sendT:0,lastDest:null,emCd:0,sayCd:0,itCd:0,me:{em:null,say:null},menu:null,busy:false,balls:[],walk:null,inv:null};
 const netCan=()=>!!(window.DogCloud&&DogCloud.townEnabled&&DogCloud.townEnabled()&&DogCloud.status().loggedIn);
 function netMeta(){return{rb:SV.reb||0,n:dogName(),u:(DogCloud.status().username||'').slice(0,16),sk:curSkin(),j:SV.job,w:SV.wear||{},pt:SV.pet||'',lv:SV.blv,tb:SV.towerBest||0,cc:(SV.cown||[]).length,dnd:!!SV.dnd,x:Math.round(TP.x),y:Math.round(TP.y)}}
-function cleanPeer(m){const w={};for(const k in (m.w||{}))if(CSM[m.w[k]]&&CSM[m.w[k]].slot===k)w[k]=m.w[k];return{rb:Math.max(0,Math.min(REB_MAX,m.rb|0)),n:cleanName(m.n)||"Perro",u:String(m.u||'').replace(/[^a-z0-9_]/gi,'').slice(0,16),sk:SKM[m.sk]?m.sk:BASE.shiba,j:JM[m.j]?m.j:'novice',w,pt:PM[m.pt]?m.pt:'',lv:Math.max(1,Math.min(99,m.lv|0)),tb:Math.max(0,m.tb|0),cc:Math.max(0,m.cc|0),dnd:!!m.dnd}}
+function cleanPeer(m){const w={};for(const k in (m.w||{}))if(CSM[m.w[k]]&&CSM[m.w[k]].slot===k)w[k]=m.w[k];return{rb:Math.max(0,Math.min(REB_MAX,m.rb|0)),n:cleanName(m.n)||"Perro",u:String(m.u||'').replace(/[^a-z0-9_]/gi,'').slice(0,16),sk:SKM[m.sk]?m.sk:BASE.shiba,j:JM[m.j]?m.j:'novice',w,pt:PM[m.pt]?m.pt:'',lv:Math.max(1,Math.min(300,m.lv|0)),tb:Math.max(0,m.tb|0),cc:Math.max(0,m.cc|0),dnd:!!m.dnd}}
 const clampX=v=>Math.max(TOWN.x0+20,Math.min(TOWN.x1-20,+v||0)),clampY=v=>Math.max(TOWN.y0+40,Math.min(TOWN.y1-20,+v||0));
 function netPeers(list){const seen=new Set();let fresh=false;for(const m of list){seen.add(m.id);let p=NET.peers.get(m.id);const c=cleanPeer(m);if(!p){fresh=true;p={id:m.id,x:clampX(m.x),y:clampY(m.y),tx:clampX(m.x),ty:clampY(m.y),face:1,mv:false,em:null,say:null,heart:0};NET.peers.set(m.id,p)}Object.assign(p,c)}for(const id of [...NET.peers.keys()])if(!seen.has(id))NET.peers.delete(id);if(NET.menu&&!NET.peers.has(NET.menu))closePeerMenu();if(fresh&&NET.ctl)NET.force=.3+Math.random()*1.2;netChip()}
 function netEvent(ev,d){const p=NET.peers.get(d.id);if(!p)return;if((SV.block||[]).includes(p.u||p.n))return;

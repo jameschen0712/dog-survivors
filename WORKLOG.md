@@ -902,3 +902,9 @@
 
 ## V0.92.1（12/03）轉生可以換職業
 - doRebirth：job→novice、jlv 1、tpe 1、jst/tal/tierLv 清空、maxTier 0；裝備／卡片／巔峰／彩虹之印保留
+
+## V0.93.0（12/03）等級開到 300・轉生奧義（需先跑 supabase/v7_lv300.sql）
+- BLV_MAX 300；bNeed 99 以後 = bNeed0(98)×.5×(1+.05(l−99))×1.008^(l−99)；巔峰只在 300 之後
+- 99 以後每級：屬性點 +8、傷害 +0.6%、生命 +3；defK 用 min(blv,99)
+- 轉生奧義 ULT（3/6/10 轉各 3 選 1，自動施放）；SV.rult、SV.bpk（練回最高等級前經驗 ×3）
+- v7 SQL：stat_total、saves_guard blv≤300、leaderboard lv≤300、score 轉生×1e9＋等級×1e6＋巔峰、wb_cap
