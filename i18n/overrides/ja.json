@@ -1242,5 +1242,19 @@
  "<br>🔓 Base Lv 上限開到 300！": "<br>🔓 Base Lv 上限が 300 に！",
  "<div class=\"box\"><strong>巔峰等級 ★{0}</strong>　<span class=\"note\">Base Lv {1} 之後的經驗會累積成巔峰等級，每升一級得 1 點，可以加在下面任一項（沒有上限）　剩餘 <b style=\"font-size:16px;color:{2}\">{3}</b></span><div class=\"bar\" style=\"margin:6px 0\"><i style=\"width:{4}%\"></i></div><div class=\"sgrid\">{5}</div><button class=\"btn sm ghost\" data-para=\"reset\">重置巔峰點（免費）</button></div>": "<div class=\"box\"><strong>パラゴンレベル ★{0}</strong>　<span class=\"note\">Base Lv {1} 以降の経験値はパラゴンレベルとしてたまり、1 上がるごとに 1 ポイント、下のどれにでも振れる（上限なし）　残り <b style=\"font-size:16px;color:{2}\">{3}</b></span><div class=\"bar\" style=\"margin:6px 0\"><i style=\"width:{4}%\"></i></div><div class=\"sgrid\">{5}</div><button class=\"btn sm ghost\" data-para=\"reset\">パラゴンポイントをリセット（無料）</button></div>",
  "<div class=\"jdh\"><canvas width=\"300\" height=\"250\" data-dog=\"{0}\"></canvas><div style=\"flex:1;min-width:200px\"><h3>{1}<span class=\"tier\">{2}</span></h3><p><b>{3}</b>：{4}</p>\n   <div class=\"meter\">{5}</div>{6}</div></div>\n   <div class=\"jsec\"><strong>🐾 招式</strong><div class=\"skl\">{7}</div>{8}</div>\n   {9}\n   <div class=\"jsec\"><strong>🛤️ 流派 <small class=\"note\">（技能樹裡每一轉選 1 個）</small></strong><div class=\"sp3 ro\">{10}</div></div>\n   <div class=\"jsec\"><strong>🌳 轉職路線</strong><div class=\"jtree\">{11}</div></div>": "<div class=\"jdh\"><canvas width=\"300\" height=\"250\" data-dog=\"{0}\"></canvas><div style=\"flex:1;min-width:200px\"><h3>{1}<span class=\"tier\">{2}</span></h3><p><b>{3}</b>：{4}</p>\n   <div class=\"meter\">{5}</div>{6}</div></div>\n   <div class=\"jsec\"><strong>🐾 技</strong><div class=\"skl\">{7}</div>{8}</div>\n   {9}\n   <div class=\"jsec\"><strong>🛤️ 流派 <small class=\"note\">（スキルツリーで転職ごとに 1 つ）</small></strong><div class=\"sp3 ro\">{10}</div></div>\n   <div class=\"jsec\"><strong>🌳 転職ルート</strong><div class=\"jtree\">{11}</div></div>",
- "必殺技": "必殺技"
+ "必殺技": "必殺技",
+ "怒吼震地": "咆哮震地",
+ "身邊大範圍 ×{0}、小怪暈 1 秒": "周囲の広範囲 ×{0}、雑魚 1 秒気絶",
+ "10 顆流星 各 ×{0}": "流星 10 個 各 ×{0}",
+ "16 支箭 各 ×{0}": "矢 16 本 各 ×{0}",
+ "聖光降臨": "聖光降臨",
+ "畫面上全部 ×{0}、回復 30%": "画面上すべて ×{0}、HP 30% 回復",
+ "影分身斬": "影分身斬",
+ "無敵 2 秒、6 連斬 每下最近 5 隻 ×{0}": "2 秒無敵、6 連斬 毎回近くの 5 体 ×{0}",
+ "爆裂工具箱": "爆裂ツールボックス",
+ "8 顆炸彈 各 ×{0}": "爆弾 8 個 各 ×{0}",
+ "彈幕掃射": "弾幕掃射",
+ "10 輪掃射 每輪最近 4 隻 ×{0}": "10 回掃射 毎回近くの 4 体 ×{0}",
+ "身邊大範圍 ×{0}、回復 20%": "周囲の広範囲 ×{0}、HP 20% 回復",
+ "💥 {0} 連殺！": "💥 {0} 連続撃破！"
 }
